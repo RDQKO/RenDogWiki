@@ -4,7 +4,7 @@ import type { Descendant } from 'slate';
 export function* flattenCollapsibleBlocks(nodes: Descendant[]): Generator<Descendant> {
   for (const node of nodes) {
     if ('type' in node && node.type === 'collapsible') {
-      yield { type: 'paragraph', children: [{ text: String(node.title || '펼침·접힘') }] };
+      yield { type: 'paragraph', children: [{ text: String(node.title ?? '').trim() || '제목' }] };
       yield* flattenCollapsibleBlocks(node.children);
     } else {
       yield node;

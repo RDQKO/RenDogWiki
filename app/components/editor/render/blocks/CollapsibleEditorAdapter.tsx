@@ -32,8 +32,10 @@ export default function CollapsibleEditorAdapter({ attributes, children, element
     if (!menu) return;
     const rect = menuRef.current?.getBoundingClientRect();
     if (rect) {
-      const x = Math.max(8, Math.min(menu.x, window.innerWidth - rect.width - 8));
-      const y = Math.max(8, Math.min(menu.y, window.innerHeight - rect.height - 8));
+      const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
+      const viewportHeight = document.documentElement.clientHeight || window.innerHeight;
+      const x = Math.max(8, Math.min(menu.x, viewportWidth - rect.width - 8));
+      const y = Math.max(8, Math.min(menu.y, viewportHeight - rect.height - 8));
       if (x !== menu.x || y !== menu.y) { setMenu({ x, y }); return; }
     }
     const close = () => setMenu(null);
@@ -77,9 +79,9 @@ export default function CollapsibleEditorAdapter({ attributes, children, element
       <button type="button" className={styles.editorToggle} onMouseDown={event => event.preventDefault()} onClick={toggle}
         aria-expanded={expanded} aria-controls={bodyId} aria-label={expanded ? '편집 영역 접기' : '편집 영역 펼치기'}>
         <CollapsibleIcon name="chevron" className={styles.chevron} />
-        <span className={styles.label}>{String(element.title ?? '').trim() || '펼침·접힘'}</span>
+        <span className={styles.label}>{String(element.title ?? '').trim() || '제목'}</span>
       </button>
-      <span className={styles.hint} title="독자가 문서를 처음 열었을 때 표시되는 상태">처음에는 {element.defaultOpen !== false ? '펼침' : '접힘'}</span>
+      <span className={styles.hint} title="독자가 문서를 처음 열었을 때 표시되는 상태">{element.defaultOpen !== false ? '펼침' : '접힘'}</span>
       <button type="button" className={styles.menuTrigger} aria-label="펼침·접힘 영역 메뉴" title="영역 관리" aria-haspopup="menu" aria-expanded={!!menu}
         onMouseDown={event => event.preventDefault()}
         onClick={event => { const rect = event.currentTarget.getBoundingClientRect(); openMenu(rect.left, rect.bottom + 6); }}><CollapsibleIcon name="more" /></button>
@@ -88,11 +90,10 @@ export default function CollapsibleEditorAdapter({ attributes, children, element
     {menu && createPortal(<div ref={menuRef} className={styles.menu} role="menu" aria-label="펼침·접힘 영역 관리" style={{ left: menu.x, top: menu.y }}
       onContextMenu={event => event.preventDefault()}>
       <div className={styles.menuHeading} aria-hidden="true">접기·펼치기 영역</div>
-      <button type="button" role="menuitem" autoFocus onClick={() => act(() => setSettings(true))}><CollapsibleIcon name="settings" />제목·기본 상태 변경</button>
-      <button type="button" role="menuitem" onClick={() => act(toggle)}><CollapsibleIcon name="chevron" />{expanded ? '편집 영역 접기' : '편집 영역 펼치기'}</button>
+      <button type="button" role="menuitem" autoFocus onClick={() => act(() => setSettings(true))}><CollapsibleIcon name="pencil" />제목 변경</button>
       <button type="button" role="menuitem" onClick={() => act(() => Transforms.setNodes(editor, { defaultOpen: element.defaultOpen === false }, { at: path() }))}><CollapsibleIcon name="eye" />기본 상태를 {element.defaultOpen === false ? '펼침' : '접힘'}으로</button>
       <div className={styles.separator} role="separator" />
-      <button type="button" role="menuitem" onClick={() => act(insertAfter)}><CollapsibleIcon name="paragraph" />아래에 빈 문단 생성</button>
+      <button type="button" role="menuitem" onClick={() => act(insertAfter)}><CollapsibleIcon name="text-add" />아래에 빈 문단 생성</button>
       <button type="button" role="menuitem" onClick={() => act(() => unwrapCollapsible(editor, path()))}><CollapsibleIcon name="unwrap" />영역 해제 (내용 유지)</button>
       <div className={styles.separator} role="separator" />
       <button type="button" role="menuitem" className={styles.danger} onClick={() => act(() => {
@@ -102,9 +103,9 @@ export default function CollapsibleEditorAdapter({ attributes, children, element
         });
       })}><CollapsibleIcon name="trash" />영역과 내용 삭제</button>
     </div>, document.body)}
-    <CollapsibleSettingsModal open={settings} initial={element} onClose={() => setSettings(false)} onSave={options => {
+    <CollapsibleSettingsModal open={settings} initial={element} titleOnly onClose={() => setSettings(false)} onSave={({ title }) => {
       const at = path();
-      if (Node.has(editor, at)) Transforms.setNodes(editor, options, { at });
+      if (Node.has(editor, at)) Transforms.setNodes(editor, { title }, { at });
       setSettings(false);
     }} />
   </div>;

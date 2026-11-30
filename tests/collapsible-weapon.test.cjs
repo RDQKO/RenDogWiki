@@ -51,6 +51,7 @@ test('regions can nest and empty regions normalize to an editable paragraph', ()
   Editor.normalize(blank, { force: true });
   assert.equal(blank.children[0].children[0].type, 'paragraph');
   const fresh = editorWith([]); wrapInCollapsible(fresh, null);
+  assert.equal(fresh.children[0].title, '제목');
   assert.equal(fresh.children[0].children[0].type, 'paragraph');
 });
 

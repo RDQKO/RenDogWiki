@@ -3,7 +3,7 @@ import { HistoryEditor } from 'slate-history';
 import type { CollapsibleElement } from '@/types/slate';
 
 export type CollapsibleOptions = { title: string; defaultOpen: boolean };
-export const DEFAULT_COLLAPSIBLE: CollapsibleOptions = { title: '펼침·접힘', defaultOpen: true };
+export const DEFAULT_COLLAPSIBLE: CollapsibleOptions = { title: '제목', defaultOpen: true };
 const paragraph = (): Descendant => ({ type: 'paragraph', children: [{ text: '' }] });
 
 export function withCollapsible(editor: Editor): Editor {

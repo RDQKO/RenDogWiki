@@ -13,7 +13,7 @@ export default function CollapsibleBlock({ title, defaultOpen = true, children }
   return <details ref={ref} className={styles.region} data-wiki-collapsible open={defaultOpen}>
     <summary className={styles.summary}>
       <CollapsibleIcon name="chevron" className={styles.chevron} />
-      <span className={styles.label}>{String(title ?? '').trim() || '펼침·접힘'}</span>
+      <span className={styles.label}>{String(title ?? '').trim() || '제목'}</span>
       <span className={styles.readerAction} aria-hidden="true">
         <span className={styles.whenClosed}>펼치기</span><span className={styles.whenOpen}>접기</span>
       </span>

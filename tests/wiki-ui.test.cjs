@@ -131,26 +131,26 @@ test('reader toggles regions, keeps its choice through rerenders, and TOC reveal
   assert.equal(outer.open, true); assert.equal(inner.open, true);
 });
 
-test('collapsible settings preview follows the title and initial state without changing the saved region until submit', async () => {
+test('collapsible creation has no preview and submits the title and initial state only on confirmation', async () => {
   await cleanup();
   const Settings = load('app/components/editor/CollapsibleSettingsModal.tsx').default;
   const { Simulate } = require('react-dom/test-utils');
   let saved;
-  const ui = await render(h(Settings, { open: true, initial: { title: '추가 안내', defaultOpen: false }, onClose() {}, onSave: value => { saved = value; } }));
-  const preview = document.querySelector('[role=dialog] details');
+  const ui = await render(h(Settings, { open: true, onClose() {}, onSave: value => { saved = value; } }));
   const title = document.querySelector('[role=dialog] input[type=text], [role=dialog] input:not([type])');
-  assert.equal(preview.open, false);
-  assert.equal(document.querySelector('input[value=closed]').checked, true);
+  assert.equal(title.value, '제목');
+  assert.equal(document.querySelector('[role=dialog] details'), null);
+  assert.equal(document.querySelector('[role=dialog]').textContent.includes('문서 미리보기'), false);
+  assert.equal(document.querySelector('input[value=open]').checked, true);
   await act(async () => Simulate.change(title, { target: { value: '입장 조건과 보상 안내' } }));
-  assert.match(preview.querySelector('summary').textContent, /입장 조건과 보상 안내/);
-  await act(async () => Simulate.change(document.querySelector('input[value=open]')));
-  assert.equal(preview.open, true); assert.equal(saved, undefined);
+  await act(async () => Simulate.change(document.querySelector('input[value=closed]')));
+  assert.equal(saved, undefined);
   await act(async () => document.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })));
-  assert.deepEqual(JSON.parse(JSON.stringify(saved)), { title: '입장 조건과 보상 안내', defaultOpen: true });
+  assert.deepEqual(JSON.parse(JSON.stringify(saved)), { title: '입장 조건과 보상 안내', defaultOpen: false });
   await ui.rerender(h(Settings, { open: false, initial: { title: '새 영역', defaultOpen: false }, onClose() {}, onSave() {} }));
   await ui.rerender(h(Settings, { open: true, initial: { title: '새 영역', defaultOpen: false }, onClose() {}, onSave() {} }));
-  assert.equal(document.querySelector('[role=dialog] details').open, false);
-  assert.match(document.querySelector('[role=dialog] summary').textContent, /새 영역/);
+  assert.equal(document.querySelector('input[value=closed]').checked, true);
+  assert.equal(document.querySelector('[role=dialog] input:not([type])').value, '새 영역');
 });
 
 test('FAQ uses shared auth with null page user and exposes edit/delete only through context menu', async () => {
@@ -260,7 +260,7 @@ test('document navigation clears stale TOC hashes, stays at the top, and shows t
   }
 });
 
-test('real Slate editor creates a region, changes its saved default state, folds it and unwraps without losing text', async () => {
+test('real Slate editor creates, renames without changing default state, folds and unwraps without losing text', async () => {
   await cleanup();
   const { createEditor, Editor, Transforms, Node: SlateNode } = require('slate');
   const { withHistory } = require('slate-history');
@@ -281,7 +281,23 @@ test('real Slate editor creates a region, changes its saved default state, folds
   });
   await act(async () => document.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })));
   assert.equal(editor.children[0].type, 'collapsible'); assert.equal(editor.children[0].defaultOpen, false);
+  assert.equal(editor.children[0].title, '제목');
   assert.equal(SlateNode.string(editor.children[0]), 'alphabeta');
+  assert.equal(document.querySelector('[data-wiki-collapsible="edit"] .hint').textContent, '접힘');
+  await click(document.querySelector('[aria-label="펼침·접힘 영역 메뉴"]'));
+  assert.deepEqual([...document.querySelectorAll('[role=menuitem]')].map(el => el.textContent.trim()),
+    ['제목 변경', '기본 상태를 펼침으로', '아래에 빈 문단 생성', '영역 해제 (내용 유지)', '영역과 내용 삭제']);
+  await click(button('제목 변경'));
+  assert.equal(document.querySelector('[role=dialog] h2').textContent, '제목 변경');
+  assert.equal(document.querySelector('[role=dialog] input[type=radio]'), null);
+  await act(async () => Simulate.change(document.querySelector('[role=dialog] input:not([type])'), { target: { value: '  입장 조건  ' } }));
+  await act(async () => document.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })));
+  assert.equal(editor.children[0].title, '입장 조건');
+  assert.equal(editor.children[0].defaultOpen, false, 'renaming must preserve the saved reader state');
+  const reader = await render(h(CollapsibleBlock, editor.children[0], SlateNode.string(editor.children[0])));
+  assert.equal(reader.container.querySelector('details').open, false);
+  assert.equal(reader.container.querySelector('.label').textContent, '입장 조건');
+  assert.match(reader.container.querySelector('.body').textContent, /alphabeta/);
   await click(document.querySelector('[aria-label="편집 영역 접기"]'));
   assert.equal(document.querySelector('[data-wiki-collapsible="edit"] .body').hidden, true);
   assert.equal(editor.selection, null);
@@ -290,6 +306,9 @@ test('real Slate editor creates a region, changes its saved default state, folds
   assert.ok(document.querySelector('[role=menu]'), 'scrolling a short-screen menu must keep it open');
   await click(button('기본 상태를 펼침으로'));
   assert.equal(editor.children[0].defaultOpen, true);
+  assert.equal(document.querySelector('[data-wiki-collapsible="edit"] .hint').textContent, '펼침');
+  await reader.rerender(h(CollapsibleBlock, editor.children[0], SlateNode.string(editor.children[0])));
+  assert.equal(reader.container.querySelector('details').open, true);
   await click(document.querySelector('[aria-label="펼침·접힘 영역 메뉴"]'));
   await click(button('영역 해제 (내용 유지)'));
   assert.deepEqual(JSON.parse(JSON.stringify(editor.children)), initial);
