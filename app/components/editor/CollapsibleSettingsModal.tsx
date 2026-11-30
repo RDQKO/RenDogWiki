@@ -1,24 +1,43 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useId, useState } from 'react';
 import { ModalCard } from '@/components/common/Modal';
 import { DEFAULT_COLLAPSIBLE, type CollapsibleOptions } from './helpers/collapsible';
+import styles from './CollapsibleSettingsModal.module.css';
 
-export default function CollapsibleSettingsModal({ open, initial = DEFAULT_COLLAPSIBLE, onClose, onSave }: {
-  open: boolean; initial?: CollapsibleOptions; onClose: () => void; onSave: (value: CollapsibleOptions) => void;
+export default function CollapsibleSettingsModal({ open, initial = DEFAULT_COLLAPSIBLE, titleOnly = false, onClose, onSave }: {
+  open: boolean; initial?: CollapsibleOptions; titleOnly?: boolean; onClose: () => void; onSave: (value: CollapsibleOptions) => void;
 }) {
+  const id = useId();
   const [title, setTitle] = useState(initial.title);
-  const [defaultOpen, setDefaultOpen] = useState(initial.defaultOpen);
+  const [defaultOpen, setDefaultOpen] = useState(initial.defaultOpen !== false);
   useEffect(() => {
-    if (open) { setTitle(initial.title); setDefaultOpen(initial.defaultOpen); }
+    if (open) { setTitle(initial.title); setDefaultOpen(initial.defaultOpen !== false); }
   }, [open, initial.title, initial.defaultOpen]);
   const save = () => onSave({ title: title.trim() || DEFAULT_COLLAPSIBLE.title, defaultOpen });
-  return <ModalCard open={open} title="펼침·접힘 영역 설정" onClose={onClose}
-    actions={<><button type="button" className="rd-btn secondary" onClick={onClose}>취소</button><button type="button" className="rd-btn primary" onClick={save}>확인</button></>}>
-    <label>영역 제목<input className="rd-input" value={title} maxLength={200} onChange={event => setTitle(event.target.value)} /></label>
-    <label>문서를 열었을 때<select className="rd-input" value={defaultOpen ? 'open' : 'closed'} onChange={event => setDefaultOpen(event.target.value === 'open')}>
-      <option value="open">펼침</option><option value="closed">접힘</option>
-    </select></label>
-    <p>선택한 본문을 한 영역으로 묶습니다. 제목을 누르면 내용을 펼치거나 접을 수 있습니다.</p>
+  return <ModalCard open={open} title={titleOnly ? '제목 변경' : '접기·펼치기 설정'} width={titleOnly ? 480 : 560} onClose={onClose}
+    actions={<><button type="button" className="rd-btn secondary" onClick={onClose}>취소</button><button type="submit" form={id} className="rd-btn primary">확인</button></>}>
+    <form id={id} className={styles.form} onSubmit={event => { event.preventDefault(); save(); }}>
+      {!titleOnly && <p className={styles.description}>긴 설명이나 추가 정보를 한 영역으로 묶어 보여줄 수 있습니다.</p>}
+      <div className={styles.field}>
+        <label className={styles.fieldLabel} htmlFor={`${id}-title`}>영역 제목</label>
+        <input id={`${id}-title`} className="rd-input" value={title} maxLength={200}
+          placeholder={DEFAULT_COLLAPSIBLE.title} onChange={event => setTitle(event.target.value)} />
+      </div>
+      {!titleOnly && <fieldset className={styles.choices}>
+        <legend className={styles.legend}>문서를 처음 열었을 때</legend>
+        <div className={styles.options}>
+          {[true, false].map(value => <label key={String(value)} className={styles.option} data-selected={defaultOpen === value}>
+            <input type="radio" name={`${id}-initial-state`} value={value ? 'open' : 'closed'} checked={defaultOpen === value}
+              onChange={() => setDefaultOpen(value)} />
+            <span className={styles.optionText}>
+              <span className={styles.optionTitle}>{value ? '펼쳐서 표시' : '접어서 표시'}</span>
+              <span className={styles.optionDescription}>{value ? '제목과 내용을 함께 보여줍니다.' : '제목을 누르면 내용이 나타납니다.'}</span>
+            </span>
+          </label>)}
+        </div>
+      </fieldset>}
+      {!titleOnly && <p className={styles.help}>독자는 언제든 제목을 눌러 상태를 바꿀 수 있습니다.</p>}
+    </form>
   </ModalCard>;
 }
