@@ -131,6 +131,28 @@ test('reader toggles regions, keeps its choice through rerenders, and TOC reveal
   assert.equal(outer.open, true); assert.equal(inner.open, true);
 });
 
+test('collapsible settings preview follows the title and initial state without changing the saved region until submit', async () => {
+  await cleanup();
+  const Settings = load('app/components/editor/CollapsibleSettingsModal.tsx').default;
+  const { Simulate } = require('react-dom/test-utils');
+  let saved;
+  const ui = await render(h(Settings, { open: true, initial: { title: '추가 안내', defaultOpen: false }, onClose() {}, onSave: value => { saved = value; } }));
+  const preview = document.querySelector('[role=dialog] details');
+  const title = document.querySelector('[role=dialog] input[type=text], [role=dialog] input:not([type])');
+  assert.equal(preview.open, false);
+  assert.equal(document.querySelector('input[value=closed]').checked, true);
+  await act(async () => Simulate.change(title, { target: { value: '입장 조건과 보상 안내' } }));
+  assert.match(preview.querySelector('summary').textContent, /입장 조건과 보상 안내/);
+  await act(async () => Simulate.change(document.querySelector('input[value=open]')));
+  assert.equal(preview.open, true); assert.equal(saved, undefined);
+  await act(async () => document.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })));
+  assert.deepEqual(JSON.parse(JSON.stringify(saved)), { title: '입장 조건과 보상 안내', defaultOpen: true });
+  await ui.rerender(h(Settings, { open: false, initial: { title: '새 영역', defaultOpen: false }, onClose() {}, onSave() {} }));
+  await ui.rerender(h(Settings, { open: true, initial: { title: '새 영역', defaultOpen: false }, onClose() {}, onSave() {} }));
+  assert.equal(document.querySelector('[role=dialog] details').open, false);
+  assert.match(document.querySelector('[role=dialog] summary').textContent, /새 영역/);
+});
+
 test('FAQ uses shared auth with null page user and exposes edit/delete only through context menu', async () => {
   await cleanup();
   const item = { id: 1, title: '테스트 질문', content: '답변', tags: [], uploader: '관리자' };
@@ -255,15 +277,17 @@ test('real Slate editor creates a region, changes its saved default state, folds
   await act(async () => Transforms.select(editor, { anchor: { path: [0, 0], offset: 0 }, focus: { path: [1, 0], offset: 4 } }));
   await click(document.querySelector('[aria-label="펼침·접힘 영역 추가"]'));
   await act(async () => {
-    Simulate.change(document.querySelector('select'), { target: { value: 'closed' } });
+    Simulate.change(document.querySelector('input[type=radio][value=closed]'));
   });
-  await click(button('확인'));
+  await act(async () => document.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })));
   assert.equal(editor.children[0].type, 'collapsible'); assert.equal(editor.children[0].defaultOpen, false);
   assert.equal(SlateNode.string(editor.children[0]), 'alphabeta');
   await click(document.querySelector('[aria-label="편집 영역 접기"]'));
   assert.equal(document.querySelector('[data-wiki-collapsible="edit"] .body').hidden, true);
   assert.equal(editor.selection, null);
   await click(document.querySelector('[aria-label="펼침·접힘 영역 메뉴"]'));
+  await act(async () => document.querySelector('[role=menu]').dispatchEvent(new Event('scroll')));
+  assert.ok(document.querySelector('[role=menu]'), 'scrolling a short-screen menu must keep it open');
   await click(button('기본 상태를 펼침으로'));
   assert.equal(editor.children[0].defaultOpen, true);
   await click(document.querySelector('[aria-label="펼침·접힘 영역 메뉴"]'));

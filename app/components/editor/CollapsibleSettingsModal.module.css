@@ -1,0 +1,22 @@
+.form { display: grid; gap: 22px; min-width: 0; }
+.description, .help { margin: 0; color: var(--rd-ink-3, #66756a); font-size: 13px; line-height: 1.7; }
+.field { display: grid; gap: 8px; min-width: 0; }
+.fieldLabel, .legend { color: var(--rd-ink, #18231b); font-size: 13px; font-weight: 700; line-height: 1.6; }
+.field input { box-sizing: border-box; width: 100%; min-height: 44px; margin: 0; font-size: 14px; }
+.choices { min-width: 0; margin: 0; padding: 0; border: 0; }
+.legend { padding: 0; margin-bottom: 8px; }
+.options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.option { display: flex; position: relative; align-items: flex-start; gap: 9px; min-width: 0; padding: 12px; border: 1px solid var(--rd-line-strong, #cbd8c7); border-radius: 10px; background: var(--rd-panel, #fff); cursor: pointer; }
+.option[data-selected='true'] { border-color: var(--rd-brand, #3f9a55); background: var(--rd-brand-softer, #f4faf1); }
+.option:focus-within { outline: 2px solid var(--rd-brand, #3f9a55); outline-offset: 2px; }
+.option input { flex: 0 0 auto; width: 16px; height: 16px; margin: 3px 0 0; accent-color: var(--rd-brand-strong, #2c7a40); }
+.optionText { display: grid; gap: 4px; min-width: 0; }
+.optionTitle { color: var(--rd-ink, #18231b); font-size: 14px; font-weight: 700; line-height: 1.5; }
+.optionDescription { color: var(--rd-ink-3, #66756a); font-size: 12px; line-height: 1.65; word-break: keep-all; overflow-wrap: anywhere; }
+.preview { min-width: 0; padding-top: 16px; border-top: 1px solid var(--rd-line, #e1e9de); }
+.previewHeading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 10px; margin: 0 0 10px; }
+.previewHeading strong { color: var(--rd-ink-2, #3b4a3f); font-size: 12px; font-weight: 700; }
+.previewHeading span { color: var(--rd-ink-3, #66756a); font-size: 11px; line-height: 1.6; }
+.preview > details { margin: 0; }
+.previewText { margin: 0; color: var(--rd-ink-2, #3b4a3f); font-size: 13px; line-height: 1.7; }
+@media (max-width: 420px) { .options { grid-template-columns: 1fr; gap: 8px; } .option { padding: 10px 12px; } .form { gap: 18px; } }
