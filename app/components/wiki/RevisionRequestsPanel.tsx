@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { ModalCard } from '@/components/common/Modal';
 import WikiSelect from '@/components/common/WikiSelect';
@@ -13,7 +13,17 @@ import {
 import { formatWikiDate } from '@/wiki/lib/wikiDate';
 import styles from './revisionWorkflow.module.css';
 
-export default function RevisionRequestsPanel({ manage = false }: { manage?: boolean }) {
+export default function RevisionRequestsPanel({
+  manage = false,
+  icon,
+  className,
+}: {
+  manage?: boolean;
+  /** 제목 왼쪽에 놓을 장식 아이콘(마이페이지 등). */
+  icon?: ReactNode;
+  /** 패널을 감싸는 화면이 모양을 덧입힐 때 쓰는 클래스. */
+  className?: string;
+}) {
   const formId = useId();
   const [items, setItems] = useState<RevisionRequest[]>([]),
     [counts, setCounts] = useState<Record<string, number>>({}),
@@ -144,9 +154,13 @@ export default function RevisionRequestsPanel({ manage = false }: { manage?: boo
     if (!saving.current) setSelected(null);
   };
   return (
-    <section className={styles.panel} aria-label={manage ? '수정 요청 관리' : '내 수정 요청'}>
+    <section
+      className={className ? `${styles.panel} ${className}` : styles.panel}
+      aria-label={manage ? '수정 요청 관리' : '내 수정 요청'}
+    >
       <div className={styles.panelHeading}>
-        <div>
+        {icon}
+        <div className={styles.panelTitle}>
           <h2>{manage ? '수정 요청 관리' : '내 수정 요청'}</h2>
           {manage && <p>문서별 오류와 보완 요청을 확인하고 처리 결과를 남겨주세요.</p>}
         </div>
