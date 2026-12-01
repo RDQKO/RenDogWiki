@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ModalCard } from '@/components/common/Modal';
 import styles from './imageManager.module.css';
@@ -20,23 +20,39 @@ export default function ImageUsageModal({
   onClose: () => void;
 }) {
   const [items, setItems] = useState<Usage[]>([]),
+    [total, setTotal] = useState(0),
+    [next, setNext] = useState<number | null>(null),
     [name, setName] = useState(''),
     [scope, setScope] = useState(''),
     [error, setError] = useState(''),
+    [loaded, setLoaded] = useState(false),
     [loading, setLoading] = useState(true),
+    [more, setMore] = useState(false),
     [reload, setReload] = useState(0);
+  const generation = useRef(0);
   useEffect(() => {
-    const controller = new AbortController();
+    const controller = new AbortController(),
+      current = ++generation.current;
     setLoading(true);
+    setLoaded(false);
+    setMore(false);
     setError('');
-    void fetch(`/api/image/${imageId}/usage`, { cache: 'no-store', signal: controller.signal })
+    setItems([]);
+    setNext(null);
+    void fetch(`/api/image/${imageId}/usage${reload ? '?fresh=1' : ''}`, {
+      cache: 'no-store',
+      signal: controller.signal,
+    })
       .then(async (r) => {
-        const d = await r.json();
-        if (!r.ok) throw new Error(d.error);
-        if (controller.signal.aborted) return;
-        setItems(d.items);
-        setName(d.name);
-        setScope(d.scope || '');
+        const data = await r.json();
+        if (!r.ok) throw new Error(data.error);
+        if (controller.signal.aborted || current !== generation.current) return;
+        setItems(data.items);
+        setName(data.name);
+        setTotal(data.total ?? data.items.length);
+        setNext(data.nextOffset ?? null);
+        setScope(data.scope || '');
+        setLoaded(true);
       })
       .catch((e) => {
         if (!controller.signal.aborted) setError(e.message || '사용처를 확인하지 못했습니다.');
@@ -46,6 +62,26 @@ export default function ImageUsageModal({
       });
     return () => controller.abort();
   }, [imageId, reload]);
+  const loadMore = async () => {
+    if (next === null || more) return;
+    setMore(true);
+    const current = generation.current;
+    try {
+      const r = await fetch(`/api/image/${imageId}/usage?offset=${next}`, { cache: 'no-store' }),
+        data = await r.json();
+      if (!r.ok) throw new Error(data.error);
+      if (current === generation.current) {
+        setItems((old) => [...old, ...data.items]);
+        setNext(data.nextOffset);
+        setTotal(data.total);
+      }
+    } catch (e) {
+      if (current === generation.current)
+        setError(e instanceof Error ? e.message : '더 불러오지 못했습니다.');
+    } finally {
+      if (current === generation.current) setMore(false);
+    }
+  };
   return (
     <ModalCard
       open
@@ -53,30 +89,29 @@ export default function ImageUsageModal({
       title="미디어 사용처"
       width={580}
       actions={
-        <button className="rd-btn secondary" type="button" onClick={onClose}>
-          닫기
-        </button>
+        <>
+          <button className="rd-btn secondary" type="button" onClick={onClose}>
+            닫기
+          </button>
+          <button
+            className="rd-btn primary"
+            type="button"
+            disabled={loading}
+            onClick={() => setReload((v) => v + 1)}
+          >
+            다시 조회
+          </button>
+        </>
       }
     >
       {loading ? (
         <p role="status">교체 전 이미지와 추가 이미지까지 사용처를 확인하고 있습니다…</p>
-      ) : error ? (
-        <p role="alert">
-          {error}
-          <button
-            type="button"
-            className="rd-btn secondary"
-            onClick={() => setReload((v) => v + 1)}
-          >
-            다시 확인
-          </button>
-        </p>
-      ) : (
+      ) : loaded ? (
         <>
           <p className={styles.usageName}>{name}</p>
           <p>
-            {items.length
-              ? `${items.length}곳에서 사용 중입니다.`
+            {total
+              ? `${total}곳에서 사용 중입니다.`
               : '확인한 범위에서 사용처가 발견되지 않았습니다.'}
           </p>
           <ul className={styles.usageList}>
@@ -89,8 +124,27 @@ export default function ImageUsageModal({
               </li>
             ))}
           </ul>
+          {next !== null && (
+            <button
+              className="rd-btn secondary"
+              type="button"
+              disabled={more}
+              onClick={() => void loadMore()}
+            >
+              {more ? '불러오는 중…' : `더 보기 (${items.length}/${total})`}
+            </button>
+          )}
           <p className={styles.note}>{scope}</p>
+          <p className={styles.note}>
+            조회 결과는 최대 30초 동안 재사용합니다. 최신 변경 사항은 ‘다시 조회’로 확인할 수
+            있습니다.
+          </p>
         </>
+      ) : null}
+      {error && (
+        <p className={styles.error} role="alert">
+          {error}
+        </p>
       )}
     </ModalCard>
   );

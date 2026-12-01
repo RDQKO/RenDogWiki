@@ -5,80 +5,43 @@
 
 'use client';
 
-import {
-  useState,
-  type ChangeEvent,
-  type FormEvent,
-} from 'react';
+import { useState, type ChangeEvent, type FormEvent } from 'react';
+import AccountRecoveryModal, { type RecoveryKind } from '@/components/auth/AccountRecoveryModal';
+import recoveryStyles from '@/components/auth/accountRecovery.module.css';
 import Link from 'next/link';
-import {
-  useRouter,
-} from 'next/navigation';
+import { useRouter } from 'next/navigation';
 
 import { useAuth } from '@/components/auth/AuthProvider';
 import WikiHeader from '@/components/common/Header';
-import {
-  DEFAULT_WIKI_DOCUMENT_URL,
-} from '@/wiki/lib/defaultWikiDocument';
+import { DEFAULT_WIKI_DOCUMENT_URL } from '@/wiki/lib/defaultWikiDocument';
 import '@/wiki/css/login.css';
 
-const HANGUL_GLOBAL =
-  /[\uAC00-\uD7A3\u1100-\u11FF\u3131-\u318E]/g;
+const HANGUL_GLOBAL = /[\uAC00-\uD7A3\u1100-\u11FF\u3131-\u318E]/g;
 
-const stripHangul = (
-  value: string,
-) =>
-  value.replace(
-    HANGUL_GLOBAL,
-    '',
-  );
+const stripHangul = (value: string) => value.replace(HANGUL_GLOBAL, '');
 
-type MessageTone =
-  | 'success'
-  | 'error'
-  | '';
+type MessageTone = 'success' | 'error' | '';
 
 export default function LoginPage() {
+  const [recovery, setRecovery] = useState<RecoveryKind | null>(null);
   const { setAuthFromPayload, refreshAuth } = useAuth();
-  const [
-    form,
-    setForm,
-  ] = useState({
+  const [form, setForm] = useState({
     username: '',
     password: '',
   });
 
-  const [
-    message,
-    setMessage,
-  ] = useState('');
+  const [message, setMessage] = useState('');
 
-  const [
-    messageTone,
-    setMessageTone,
-  ] = useState<MessageTone>('');
+  const [messageTone, setMessageTone] = useState<MessageTone>('');
 
-  const [
-    loading,
-    setLoading,
-  ] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-  const router =
-    useRouter();
+  const router = useRouter();
 
-  const handleChange = (
-    event: ChangeEvent<HTMLInputElement>,
-  ) => {
-    const {
-      name,
-      value,
-    } = event.target;
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const { name, value } = event.target;
 
-    const nextValue =
-      name === 'username' ||
-      name === 'password'
-        ? stripHangul(value)
-        : value;
+    const nextValue = name === 'username' || name === 'password' ? stripHangul(value) : value;
 
     setForm((current) => ({
       ...current,
@@ -91,9 +54,7 @@ export default function LoginPage() {
     }
   };
 
-  const handleSubmit = async (
-    event: FormEvent<HTMLFormElement>,
-  ) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     setLoading(true);
@@ -101,50 +62,35 @@ export default function LoginPage() {
     setMessageTone('');
 
     try {
-      const response = await fetch(
-        '/api/auth/login',
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type':
-              'application/json',
-          },
-          credentials: 'include',
-          body: JSON.stringify(
-            form,
-          ),
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
         },
-      );
+        credentials: 'include',
+        body: JSON.stringify(form),
+      });
 
-      const data =
-        await response
-          .json()
-          .catch(() => null);
+      const data = await response.json().catch(() => null);
 
       if (!response.ok) {
-        setMessage(
-          data?.error ??
-          '아이디 또는 비밀번호를 확인해주세요.',
-        );
+        setMessage(data?.error ?? '아이디 또는 비밀번호를 확인해주세요.');
         setMessageTone('error');
         return;
       }
 
-      setMessage(
-        '로그인되었습니다. 위키로 이동합니다.',
-      );
+      setMessage('로그인되었습니다. 위키로 이동합니다.');
       setMessageTone('success');
 
       if (data?.loggedIn && data?.user) setAuthFromPayload(data);
       else await refreshAuth({ force: true });
       const next = new URLSearchParams(window.location.search).get('next');
-      const safeNext = next && /^\/(?:wiki|mypage)(?:[/?]|$)/.test(next) && !/[\\\u0000-\u001f]/.test(next);
+      const safeNext =
+        next && /^\/(?:wiki|mypage)(?:[/?]|$)/.test(next) && !/[\\\u0000-\u001f]/.test(next);
       router.replace(safeNext ? next : DEFAULT_WIKI_DOCUMENT_URL);
       router.refresh();
     } catch {
-      setMessage(
-        '서버에 연결하지 못했습니다. 잠시 후 다시 시도해주세요.',
-      );
+      setMessage('서버에 연결하지 못했습니다. 잠시 후 다시 시도해주세요.');
       setMessageTone('error');
     } finally {
       setLoading(false);
@@ -156,20 +102,12 @@ export default function LoginPage() {
       <WikiHeader user={null} />
 
       <main className="login-bg">
-        <div
-          className="login-decoration login-decoration-one"
-          aria-hidden="true"
-        />
-        <div
-          className="login-decoration login-decoration-two"
-          aria-hidden="true"
-        />
+        <div className="login-decoration login-decoration-one" aria-hidden="true" />
+        <div className="login-decoration login-decoration-two" aria-hidden="true" />
 
         <section className="login-shell">
           <aside className="login-guide">
-            <span className="login-guide-kicker">
-              RENDOG WIKI
-            </span>
+            <span className="login-guide-kicker">RENDOG WIKI</span>
 
             <h1>
               렌독서버의 정보를
@@ -178,8 +116,8 @@ export default function LoginPage() {
             </h1>
 
             <p>
-              필요한 문서와 가이드를 빠르게 찾고,
-              작성 권한이 있다면 위키 관리 기능도 이용할 수 있습니다.
+              필요한 문서와 가이드를 빠르게 찾고, 작성 권한이 있다면 위키 관리 기능도 이용할 수
+              있습니다.
             </p>
 
             <div className="login-guide-points">
@@ -199,29 +137,17 @@ export default function LoginPage() {
           </aside>
 
           <div id="form-ui">
-            <form
-              id="form"
-              onSubmit={handleSubmit}
-              autoComplete="on"
-            >
+            <form id="form" onSubmit={handleSubmit} autoComplete="on">
               <div id="form-body">
                 <div id="welcome-lines">
-                  <span className="login-form-kicker">
-                    다시 만나서 반가워요
-                  </span>
-                  <div id="welcome-line-1">
-                    로그인
-                  </div>
-                  <div id="welcome-line-2">
-                    계정 정보를 입력해 위키를 이용하세요.
-                  </div>
+                  <span className="login-form-kicker">다시 만나서 반가워요</span>
+                  <div id="welcome-line-1">로그인</div>
+                  <div id="welcome-line-2">계정 정보를 입력해 위키를 이용하세요.</div>
                 </div>
 
                 <div id="input-area">
                   <label className="login-input-group">
-                    <span className="login-field-label">
-                      아이디
-                    </span>
+                    <span className="login-field-label">아이디</span>
 
                     <span className="login-input-box">
                       <svg
@@ -231,15 +157,8 @@ export default function LoginPage() {
                         strokeWidth="2"
                         aria-hidden="true"
                       >
-                        <circle
-                          cx="12"
-                          cy="8"
-                          r="4"
-                        />
-                        <path
-                          d="M4.5 20a7.5 7.5 0 0 1 15 0"
-                          strokeLinecap="round"
-                        />
+                        <circle cx="12" cy="8" r="4" />
+                        <path d="M4.5 20a7.5 7.5 0 0 1 15 0" strokeLinecap="round" />
                       </svg>
 
                       <input
@@ -260,9 +179,7 @@ export default function LoginPage() {
                   </label>
 
                   <label className="login-input-group">
-                    <span className="login-field-label">
-                      비밀번호
-                    </span>
+                    <span className="login-field-label">비밀번호</span>
 
                     <span className="login-input-box">
                       <svg
@@ -272,17 +189,8 @@ export default function LoginPage() {
                         strokeWidth="2"
                         aria-hidden="true"
                       >
-                        <rect
-                          x="4"
-                          y="10"
-                          width="16"
-                          height="10"
-                          rx="3"
-                        />
-                        <path
-                          d="M8 10V7a4 4 0 0 1 8 0v3"
-                          strokeLinecap="round"
-                        />
+                        <rect x="4" y="10" width="16" height="10" rx="3" />
+                        <path d="M8 10V7a4 4 0 0 1 8 0v3" strokeLinecap="round" />
                       </svg>
 
                       <input
@@ -302,42 +210,33 @@ export default function LoginPage() {
                 </div>
 
                 <div id="submit-button-cvr">
-                  <button
-                    id="submit-button"
-                    type="submit"
-                    disabled={loading}
-                  >
-                    {loading && (
-                      <span className="login-button-spinner" />
-                    )}
-                    {loading
-                      ? '로그인 중'
-                      : '로그인'}
+                  <button id="submit-button" type="submit" disabled={loading}>
+                    {loading && <span className="login-button-spinner" />}
+                    {loading ? '로그인 중' : '로그인'}
                   </button>
                 </div>
 
+                <div className={recoveryStyles.resetLinks}>
+                  <button type="button" onClick={() => setRecovery('username')}>
+                    아이디 찾기
+                  </button>
+                  <span aria-hidden="true">·</span>
+                  <button type="button" onClick={() => setRecovery('password')}>
+                    비밀번호 찾기
+                  </button>
+                </div>
                 <div className="login-links">
-                  <span>
-                    아직 계정이 없나요?
-                  </span>
-                  <Link href="/register">
-                    회원가입
-                  </Link>
+                  <span>아직 계정이 없나요?</span>
+                  <Link href="/register">회원가입</Link>
                 </div>
 
                 {message && (
-                  <p
-                    className={`login-message is-${messageTone}`}
-                    aria-live="polite"
-                  >
+                  <p className={`login-message is-${messageTone}`} aria-live="polite">
                     {message}
                   </p>
                 )}
 
-                <Link
-                  className="login-back-link"
-                  href="/"
-                >
+                <Link className="login-back-link" href="/">
                   ← 홈페이지로 돌아가기
                 </Link>
               </div>
@@ -345,6 +244,7 @@ export default function LoginPage() {
           </div>
         </section>
       </main>
+      {recovery && <AccountRecoveryModal kind={recovery} onClose={() => setRecovery(null)} />}
     </div>
   );
 }

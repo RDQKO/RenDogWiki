@@ -166,21 +166,6 @@ function normalizeDocumentContent(raw: unknown): Descendant[] {
   return Array.isArray(value) ? (value as Descendant[]) : [];
 }
 
-function formatDocUpdatedTooltip(value?: string | null) {
-  if (!value) return '';
-
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '';
-
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  const hh = String(date.getHours()).padStart(2, '0');
-  const mm = String(date.getMinutes()).padStart(2, '0');
-
-  return `${y}년 ${m}월 ${d}일 ${hh}:${mm} 수정됨`;
-}
-
 function getInitialMode(): string | null {
   if (typeof window === 'undefined') return null;
   const fromUrl = new URLSearchParams(window.location.search).get(MODE_PARAM);
@@ -2417,10 +2402,6 @@ export default function WikiPageInner({ user: initialUser }: Props) {
     [allDocuments, selectedDocId],
   );
 
-  const selectedDocUpdatedTooltip = useMemo(() => {
-    return formatDocUpdatedTooltip(currentDoc?.updated_at);
-  }, [currentDoc?.updated_at]);
-
   const currentDocFavorited = useMemo(() => {
     if (!selectedDocId) return false;
     return hasDocFavorite(docFavorites, selectedDocId);
@@ -2976,25 +2957,7 @@ export default function WikiPageInner({ user: initialUser }: Props) {
                         )
                       ) : null}
 
-                      <span
-                        className="wiki-doc-title-tooltip-anchor"
-                        tabIndex={selectedDocUpdatedTooltip ? 0 : undefined}
-                        aria-label={
-                          selectedDocUpdatedTooltip
-                            ? `마지막 수정: ${selectedDocUpdatedTooltip}`
-                            : undefined
-                        }
-                      >
-                        <span className="wiki-title-color">
-                          {selectedDocTitle || '렌독 위키'}
-                        </span>
-
-                        {selectedDocUpdatedTooltip ? (
-                          <span className="wiki-doc-updated-tooltip" role="tooltip">
-                            {selectedDocUpdatedTooltip}
-                          </span>
-                        ) : null}
-                      </span>
+                      <span className="wiki-title-color">{selectedDocTitle || '렌독 위키'}</span>
 
                       <button
                         type="button"
@@ -3025,11 +2988,12 @@ export default function WikiPageInner({ user: initialUser }: Props) {
                     </h2>
                   </div>
 
-                  {isFaq && canWrite && (
-                    <FaqAddButton onClick={() => setShowNewFaq(true)} />
-                  )}
+                  <div className="wiki-doc-header-actions">
+                    {selectedDocId && <DocumentMetaBar key={selectedDocId} documentId={selectedDocId} title={selectedDocTitle || '렌독 위키'} updatedAt={currentDoc?.updated_at} />}
+                    {isFaq && canWrite && <FaqAddButton onClick={() => setShowNewFaq(true)} />}
+                  </div>
                 </div>
-                {selectedDocId && <DocumentMetaBar key={selectedDocId} documentId={selectedDocId} title={selectedDocTitle || '렌독 위키'} updatedAt={currentDoc?.updated_at} />}
+
               </>
             )}
 
@@ -3299,7 +3263,10 @@ export default function WikiPageInner({ user: initialUser }: Props) {
           align-items: center;
           justify-content: space-between;
           gap: 12px;
+          margin-bottom: 28px;
         }
+        .wiki-doc-header-actions {display:flex;align-items:center;gap:8px;flex:0 0 auto;}
+        .wiki-doc-header .wiki-content-title-row {margin:0!important;}
 
         .wiki-doc-header > .wiki-doc-title-wrap {
           flex: 1;
@@ -3311,7 +3278,7 @@ export default function WikiPageInner({ user: initialUser }: Props) {
           align-items: center;
           justify-content: flex-start;
           gap: 6px;
-          padding-bottom: 10px;
+          padding-bottom: 0;
         }
 
         .wiki-content-title-row {
@@ -3321,61 +3288,6 @@ export default function WikiPageInner({ user: initialUser }: Props) {
           margin: 0;
           line-height: 1.1;
           padding: 2px 0;
-        }
-
-        .wiki-doc-title-tooltip-anchor {
-          position: relative;
-          display: inline-flex;
-          align-items: center;
-          min-width: 0;
-          cursor: help;
-        }
-
-        .wiki-doc-title-tooltip-anchor:focus {
-          outline: none;
-        }
-
-        .wiki-doc-updated-tooltip {
-          position: absolute;
-          left: 50%;
-          bottom: calc(100% + 10px);
-          transform: translate(-50%, 6px);
-          padding: 8px 11px;
-          border-radius: 12px;
-          background: rgba(17, 24, 39, 0.96);
-          color: #fff;
-          font-size: 12px;
-          font-weight: 700;
-          line-height: 1.25;
-          white-space: nowrap;
-          box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
-          border: 1px solid rgba(255, 255, 255, 0.08);
-          opacity: 0;
-          visibility: hidden;
-          pointer-events: none;
-          z-index: 30;
-          transition:
-            opacity 0.16s ease,
-            transform 0.16s ease,
-            visibility 0.16s ease;
-        }
-
-        .wiki-doc-updated-tooltip::after {
-          content: '';
-          position: absolute;
-          top: 100%;
-          left: 50%;
-          transform: translateX(-50%);
-          border-width: 6px 6px 0 6px;
-          border-style: solid;
-          border-color: rgba(17, 24, 39, 0.96) transparent transparent transparent;
-        }
-
-        .wiki-doc-title-tooltip-anchor:hover .wiki-doc-updated-tooltip,
-        .wiki-doc-title-tooltip-anchor:focus-visible .wiki-doc-updated-tooltip {
-          opacity: 1;
-          visibility: visible;
-          transform: translate(-50%, 0);
         }
 
         .wiki-doc-icon-img {

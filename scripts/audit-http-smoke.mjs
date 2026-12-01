@@ -20,7 +20,7 @@ try{
  await waitUntil(()=>db.logs().includes('fixture ready'));
  const app=start(['node_modules/next/dist/bin/next','start','-H','127.0.0.1','-p','3100']);
  await waitUntil(()=>app.logs().includes('Ready'));
- for(const path of ['/','/wiki?id=74&path=1','/login','/register','/wiki/write?path=1&id=74&title=Test'])await call('GET',path);
+ for(const path of ['/account/reset','/mypage','/','/wiki?id=74&path=1','/login','/register','/wiki/write?path=1&id=74&title=Test'])await call('GET',path);
  for(const path of ['/api/bootstrap','/api/categories','/api/faq','/api/npcs?village_id=1','/api/head?village_id=1','/api/villages','/api/home/faqs','/api/home/popular','/api/home/search-keywords'])await call('GET',path);
  const aliasBefore=(await call('GET','/api/image/replacements')).data.aliases;
  assert.match(aliasBefore['images/1/http-old.png'],/http-new\.png$/);
@@ -29,6 +29,9 @@ try{
  await call('PATCH','/api/head/1',{},401,false);
  await call('PUT','/api/faq/1',{title:'bad'},401,false);
  await call('POST','/api/chat/publish',{type:'new-message',data:{}},401,false);
+ await call('POST','/api/auth/recovery',{kind:'password',email:'invalid'},400,false);
+ await call('POST','/api/auth/reset-password',{token:'invalid',newPassword:'LocalAudit123!'},400,false);
+ await call('GET','/api/revision-requests/summary',undefined,401,false);
  const login=await call('POST','/api/auth/login',{username:'writer',password:'LocalAudit123!'});
  assert.equal(login.data.loggedIn,true);assert.equal(login.data.role,'writer');assert.ok(login.data.user.id);assert.equal(login.data.password_hash,undefined);
  cookie=login.r.headers.getSetCookie().map(c=>c.split(';')[0]).join('; ');
@@ -70,11 +73,15 @@ try{
  assert.equal((await call('GET','/api/revision-requests')).data.items.length,1);
  await call('GET','/api/revision-requests?scope=manage',undefined,403);
  await call('GET','/api/image/inventory?scope=all',undefined,403);
+ await call('GET','/api/revision-requests/summary',undefined,403);
+ await call('DELETE','/api/auth/me',{password:'wrong',confirm:true},401);
  cookie=writerCookie;
+ assert.equal((await call('GET','/api/revision-requests/summary')).data.pending,1);
  assert.ok((await call('GET','/api/revision-requests?scope=manage')).data.items.some(r=>Number(r.id)===correctionId));
  await call('PATCH','/api/revision-requests/'+correctionId,{expectedVersion:0,status:'reviewing',response:'확인 중입니다.'});
  await call('PATCH','/api/revision-requests/'+correctionId,{expectedVersion:0,status:'closed',response:'오래된 응답'},409);
  await call('PATCH','/api/revision-requests/'+correctionId,{expectedVersion:1,status:'resolved',response:'반영 결과를 확인해주세요.'});
+ assert.equal((await call('GET','/api/revision-requests/summary')).data.pending,0);
  cookie=guestCookie;assert.equal((await call('GET','/api/revision-requests/'+correctionId)).data.status,'resolved');
  cookie=writerCookie;
  await call('PATCH','/api/profile/minecraft-name',{newName:'Writer'});

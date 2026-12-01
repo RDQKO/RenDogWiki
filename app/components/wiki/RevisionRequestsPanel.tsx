@@ -130,6 +130,7 @@ export default function RevisionRequestsPanel({ manage = false }: { manage?: boo
         }),
         d = await r.json();
       if (!r.ok) throw new Error(d.error || '저장하지 못했습니다.');
+      window.dispatchEvent(new CustomEvent('rdwiki-revision-requests-changed'));
       setReload((v) => v + 1);
     } catch (e) {
       setDetailError(e instanceof Error ? e.message : '서버에 연결하지 못했습니다.');
@@ -291,7 +292,7 @@ export default function RevisionRequestsPanel({ manage = false }: { manage?: boo
               </p>
               {detail.section && (
                 <div>
-                  <h3>문서 내 위치</h3>
+                  <h3>목차</h3>
                   <p>{detail.section}</p>
                 </div>
               )}

@@ -3,6 +3,7 @@ import { useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { ModalCard } from '@/components/common/Modal';
+import WikiSelect from '@/components/common/WikiSelect';
 import { REVISION_KINDS, type RevisionKind } from '@/wiki/lib/revisionRequests';
 import { formatWikiDate, wikiDate } from '@/wiki/lib/wikiDate';
 import styles from './revisionWorkflow.module.css';
@@ -21,8 +22,7 @@ export default function DocumentMetaBar({
   const [open, setOpen] = useState(false),
     [kind, setKind] = useState<RevisionKind>('error');
   const [section, setSection] = useState(''),
-    [description, setDescription] = useState(''),
-    [suggestion, setSuggestion] = useState('');
+    [description, setDescription] = useState('');
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
     [resultId, setResultId] = useState<number | null>(null),
@@ -57,7 +57,6 @@ export default function DocumentMetaBar({
           kind,
           section,
           description,
-          suggestion,
           clientRequestId: requestId.current,
         }),
       });
@@ -67,8 +66,8 @@ export default function DocumentMetaBar({
         throw new Error(data?.error || '요청을 접수하지 못했습니다. 다시 시도해주세요.');
       }
       setResultId(Number(data.id));
+      window.dispatchEvent(new CustomEvent('rdwiki-revision-requests-changed'));
       setDescription('');
-      setSuggestion('');
       setSection('');
       requestId.current = '';
     } catch (error) {
@@ -84,22 +83,11 @@ export default function DocumentMetaBar({
   };
   return (
     <>
-      <div className={styles.meta}>
-        <span className={styles.updated}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="8.5" />
-            <path d="M12 7v5l3 2" />
-          </svg>
-          <span>
-            문서 마지막 수정{' '}
-            <time dateTime={date?.toISOString()} title="한국 표준시 (KST)">
-              {display || '수정 시간 정보 없음'}
-            </time>
-          </span>
-        </span>
+      <div className={styles.requestAction}>
         <button
           type="button"
           className={styles.requestButton}
+          aria-describedby={`${formId}-updated`}
           onClick={() => {
             setResultId(null);
             setOpen(true);
@@ -107,6 +95,11 @@ export default function DocumentMetaBar({
         >
           수정 요청
         </button>
+        <span id={`${formId}-updated`} role="tooltip" className={styles.updatedTooltip}>
+          <span>마지막 수정</span>
+          <time dateTime={date?.toISOString()}>{display || '수정 시간 정보 없음'}</time>
+          <small>한국 표준시 (KST)</small>
+        </span>
       </div>
       <ModalCard
         open={open}
@@ -127,9 +120,39 @@ export default function DocumentMetaBar({
                 내 요청 확인
               </Link>
             </>
-          ) : auth.loggedIn ? (
+          ) : auth.loading ? (
+            <button type="button" className="rd-btn secondary" onClick={close}>
+              닫기
+            </button>
+          ) : auth.degraded ? (
             <>
-              <button type="button" className="rd-btn secondary" onClick={close} disabled={busy}>
+              <button type="button" className="rd-btn secondary" onClick={close}>
+                닫기
+              </button>
+              <button
+                type="button"
+                className="rd-btn primary"
+                onClick={() => void auth.refreshAuth({ force: true })}
+              >
+                다시 확인
+              </button>
+            </>
+          ) : !auth.loggedIn ? (
+            <>
+              <button type="button" className="rd-btn secondary" onClick={close}>
+                닫기
+              </button>
+              <Link
+                href={`/login?next=${encodeURIComponent(`/wiki?id=${documentId}`)}`}
+                className="rd-btn primary"
+                prefetch={false}
+              >
+                로그인하기
+              </Link>
+            </>
+          ) : (
+            <>
+              <button type="button" className="rd-btn secondary" disabled={busy} onClick={close}>
                 취소
               </button>
               <button
@@ -141,10 +164,6 @@ export default function DocumentMetaBar({
                 {busy ? '접수 중…' : '요청 보내기'}
               </button>
             </>
-          ) : (
-            <button type="button" className="rd-btn secondary" onClick={close}>
-              닫기
-            </button>
           )
         }
       >
@@ -156,57 +175,44 @@ export default function DocumentMetaBar({
         ) : auth.loading ? (
           <p role="status">로그인 상태를 확인하고 있습니다.</p>
         ) : auth.degraded ? (
-          <div className={styles.help}>
-            계정 정보를 확인하지 못했습니다. 입력 전에 다시 확인해주세요.
-            <button
-              type="button"
-              className="rd-btn secondary"
-              onClick={() => void auth.refreshAuth({ force: true })}
-            >
-              다시 확인
-            </button>
-          </div>
+          <p className={styles.help}>계정 정보를 확인하지 못했습니다. 다시 확인해주세요.</p>
         ) : !auth.loggedIn ? (
-          <div className={styles.help}>
-            <p>로그인하면 이 문서의 오류나 보완할 내용을 남기고 처리 결과를 확인할 수 있습니다.</p>
-            <Link
-              href={`/login?next=${encodeURIComponent(`/wiki?id=${documentId}`)}`}
-              className="rd-btn primary"
-              prefetch={false}
-            >
-              로그인하기
-            </Link>
+          <div className={styles.guestPrompt}>
+            <span className={styles.guestIcon} aria-hidden="true">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M10 4H5v16h5M11 12h10m-4-4 4 4-4 4" />
+              </svg>
+            </span>
+            <p>
+              로그인하면 수정 요청을 보내고
+              <br />
+              처리 결과를 확인할 수 있습니다.
+            </p>
           </div>
         ) : (
           <form id={formId} className={styles.form} onSubmit={submit}>
             <p className={styles.documentName}>{title}</p>
             <p className={styles.help}>
-              틀린 내용과 위치를 알려주세요. 요청 내용은 본인과 작성자·관리자에게만 표시됩니다.
+              수정할 내용과 해당 목차를 알려주세요. 요청 내용은 본인과 작성자·관리자에게만
+              표시됩니다.
             </p>
+            <WikiSelect
+              label="요청 유형"
+              value={kind}
+              disabled={busy}
+              options={Object.entries(REVISION_KINDS).map(([value, label]) => ({ value, label }))}
+              onChange={(value) => {
+                setKind(value as RevisionKind);
+                changed();
+              }}
+            />
             <label>
-              요청 유형
-              <select
-                value={kind}
-                disabled={busy}
-                onChange={(e) => {
-                  setKind(e.target.value as RevisionKind);
-                  changed();
-                }}
-              >
-                {Object.entries(REVISION_KINDS).map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label>
-              문서 내 위치 <small>선택</small>
+              목차 <small>선택</small>
               <input
                 value={section}
                 maxLength={200}
                 disabled={busy}
-                placeholder="예: 입장 조건 → 필요 아이템"
+                placeholder="예: 이용 방법 → 입장 조건"
                 onChange={(e) => {
                   setSection(e.target.value);
                   changed();
@@ -214,7 +220,7 @@ export default function DocumentMetaBar({
               />
             </label>
             <label>
-              오류·수정 요청 내용 <small>필수 · 10~4,000자</small>
+              수정할 내용 <small>필수 · 10~4,000자</small>
               <textarea
                 value={description}
                 rows={5}
@@ -222,25 +228,11 @@ export default function DocumentMetaBar({
                 maxLength={4000}
                 required
                 disabled={busy}
-                placeholder="어떤 내용이 잘못되었거나 부족한지 구체적으로 알려주세요."
+                placeholder="수정이 필요한 내용을 구체적으로 알려주세요."
                 onChange={(e) => {
                   setDescription(e.target.value);
                   changed();
                 }}
-              />
-            </label>
-            <label>
-              수정 제안·참고 정보 <small>선택 · 최대 4,000자</small>
-              <textarea
-                value={suggestion}
-                rows={3}
-                maxLength={4000}
-                disabled={busy}
-                onChange={(e) => {
-                  setSuggestion(e.target.value);
-                  changed();
-                }}
-                placeholder="정확한 정보나 확인할 수 있는 링크가 있다면 남겨주세요."
               />
             </label>
             {error && (

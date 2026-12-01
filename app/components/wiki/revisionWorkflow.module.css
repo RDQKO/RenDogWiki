@@ -1,35 +1,3 @@
-.meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin: 0 0 24px;
-  padding: 12px 0 16px;
-  border-bottom: 1px solid var(--rev-line, #dce6dc);
-  font-size: 13px;
-  line-height: 1.6;
-  color: var(--rev-muted, #58665b);
-}
-.updated {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.updated svg {
-  width: 17px;
-  height: 17px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  flex: none;
-}
-.updated time {
-  margin-left: 7px;
-  color: var(--foreground, #233027);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
 .requestButton {
   border: 1px solid var(--rev-line, #cbdccb);
   border-radius: 9px;
@@ -120,11 +88,11 @@
   margin: 8px 0 0 8px;
 }
 .panel {
-  --rev-line: #dbe5d9;
-  --rev-surface: #fff;
-  --rev-soft: #f2f8ef;
-  --rev-muted: #617064;
-  --rev-accent: #327344;
+  --rev-line: var(--rd-line, #dbe5d9);
+  --rev-surface: var(--rd-panel, #fff);
+  --rev-soft: var(--rd-brand-softer, #f2f8ef);
+  --rev-muted: var(--rd-ink-3, #617064);
+  --rev-accent: var(--rd-brand-strong, #327344);
   background: var(--rev-surface);
   color: var(--foreground, #233027);
   border: 1px solid var(--rev-line);
@@ -316,34 +284,24 @@
   color: var(--rev-muted, #637166);
 }
 :global(:root[data-theme='dark']) .panel,
-:global(:root[data-theme='dark']) .meta,
 :global(:root[data-theme='dark']) .form,
 :global(:root[data-theme='dark']) .detail,
 :global(:root[data-theme='dark']) .help,
 :global(:root[data-theme='dark']) .error {
-  --rev-line: #3a4b3c;
-  --rev-surface: #202922;
-  --rev-soft: #293b2c;
-  --rev-muted: #afbdaf;
-  --rev-accent: #a3d6a3;
+  --rev-line: var(--rd-line, #3a4b3c);
+  --rev-surface: var(--rd-panel, #202922);
+  --rev-soft: var(--rd-brand-soft, #293b2c);
+  --rev-muted: var(--rd-ink-3, #afbdaf);
+  --rev-accent: var(--rd-brand-strong, #a3d6a3);
   --rev-error-bg: #422a2a;
   --rev-error: #ffb2ad;
 }
 :global(:root[data-theme='dark']) .requestButton {
   --rev-line: #4c6951;
-  --rev-soft: #293b2c;
-  --rev-accent: #a3d6a3;
+  --rev-soft: var(--rd-brand-soft, #293b2c);
+  --rev-accent: var(--rd-brand-strong, #a3d6a3);
 }
 @media (max-width: 600px) {
-  .meta {
-    margin-bottom: 18px;
-    font-size: 12px;
-    gap: 8px;
-  }
-  .updated time {
-    display: block;
-    margin-left: 0;
-  }
   .panel {
     padding: 18px 14px;
   }
@@ -367,4 +325,93 @@
   max-width: 1120px;
   margin: 0 auto;
   padding: calc(var(--header-h, 64px) + 32px) 20px 60px;
+}
+
+.requestAction {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+.updatedTooltip {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  display: grid;
+  gap: 4px;
+  width: max-content;
+  max-width: min(265px, calc(100vw - 24px));
+  box-sizing: border-box;
+  padding: 12px 15px;
+  border: 1px solid var(--rd-line-strong, #d0ded0);
+  border-radius: 11px;
+  background: var(--rd-panel, #fff);
+  color: var(--rd-ink, #24362a);
+  box-shadow: 0 10px 28px #193b2526;
+  font-size: 12px;
+  line-height: 1.6;
+  z-index: 20000;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-3px);
+  transition:
+    opacity 0.12s,
+    transform 0.12s;
+}
+.updatedTooltip time {
+  font-weight: 800;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.updatedTooltip small {
+  font-size: 10px;
+  color: var(--rd-ink-3, #6e7c71);
+}
+.requestAction:hover .updatedTooltip,
+.requestAction:focus-within .updatedTooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+.form {
+  padding: 2px;
+}
+.form input:focus,
+.form textarea:focus,
+.form select:focus {
+  outline: none;
+  box-shadow: inset 0 0 0 1px var(--rd-brand, #58a765);
+  border-color: var(--rd-brand, #58a765);
+}
+.guestPrompt {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0 18px;
+}
+.guestPrompt p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.9;
+  color: var(--rd-ink-2, #526557);
+}
+.guestIcon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  background: var(--rd-brand-soft, #edf7e9);
+  color: var(--rd-brand-strong, #347f43);
+  font-size: 24px;
+}
+
+.guestIcon svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
 }

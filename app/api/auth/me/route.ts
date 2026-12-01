@@ -15,7 +15,8 @@ import { getAuthUser } from '@/wiki/lib/auth';
 import bcrypt from 'bcryptjs';
 import { requireAuth } from '@/wiki/lib/requireRole';
 import { jsonOriginError } from '@/wiki/lib/requestSecurity';
-import { accountAttempt } from '@/wiki/lib/accountSecurity';
+import { accountAttempt, clearSessionCookies } from '@/wiki/lib/accountSecurity';
+import { transferContentOwnership } from '@/wiki/lib/contentOwnership';
 
 type Role = 'guest' | 'writer' | 'admin';
 
@@ -48,31 +49,43 @@ export async function GET(req: NextRequest) {
           roles: [],
           permissions: [],
         },
-        { status: 200, headers: noStoreHeaders() }
+        { status: 200, headers: noStoreHeaders() },
       );
     }
 
     // The role cookie is a UI hint only. Always load the current account/role.
     try {
-      const rows = await runDbRead('auth:me', () => sql<{
-        id: number;
-        username: string;
-        email: string;
-        minecraft_name: string;
-        role?: string | null;
-        verified: boolean;
-        auth_version?: number;
-        created_at?: string;
-      }[]>`
+      const rows = await runDbRead(
+        'auth:me',
+        () => sql<
+          {
+            id: number;
+            username: string;
+            email: string;
+            minecraft_name: string;
+            role?: string | null;
+            verified: boolean;
+            auth_version?: number;
+            created_at?: string;
+          }[]
+        >`
         SELECT id, username, email, minecraft_name, role, verified, auth_version, created_at
         FROM users
         WHERE id = ${auth.id}
         LIMIT 1
-      `);
+      `,
+      );
 
       const row = rows?.[0];
-      if (!row || !row.verified || Number(row.auth_version??0)!==Number(auth.auth_version??0)) {
-        const response = NextResponse.json({ loggedIn: false, user: null, role: 'guest', roles: [], permissions: [] }, { headers: noStoreHeaders() });
+      if (
+        !row ||
+        !row.verified ||
+        Number(row.auth_version ?? 0) !== Number(auth.auth_version ?? 0)
+      ) {
+        const response = NextResponse.json(
+          { loggedIn: false, user: null, role: 'guest', roles: [], permissions: [] },
+          { headers: noStoreHeaders() },
+        );
         response.cookies.delete('token');
         response.cookies.delete(ROLE_COOKIE);
         return response;
@@ -101,7 +114,7 @@ export async function GET(req: NextRequest) {
           permissions: role === 'guest' ? [] : [role],
           roleSource: 'db',
         },
-        { status: 200, headers: noStoreHeaders() }
+        { status: 200, headers: noStoreHeaders() },
       );
 
       res.cookies.set(ROLE_COOKIE, role, {
@@ -128,87 +141,53 @@ export async function GET(req: NextRequest) {
     console.error('[auth/me:GET] unexpected error:', err);
     return NextResponse.json(
       { error: '사용자 정보를 불러오는 중 오류가 발생했습니다.' },
-      { status: 500, headers: noStoreHeaders() }
+      { status: 500, headers: noStoreHeaders() },
     );
   }
 }
 
 export async function DELETE(req: NextRequest) {
-  const originError = jsonOriginError(req); if (originError) return originError;
+  const invalid = jsonOriginError(req);
+  if (invalid) return invalid;
+  const reply = (error: string, status: number) =>
+    NextResponse.json({ error }, { status, headers: noStoreHeaders() });
   try {
-    const verifiedAuth = await requireAuth();
-    if (!verifiedAuth.ok) {
-      return NextResponse.json(
-        { error: '인증 필요' },
-        { status: 401, headers: noStoreHeaders() }
-      );
-    }
-
-    const auth = verifiedAuth.user;
-    const limited = await accountAttempt(auth.id,'delete'); if (limited) return limited;
-    const body = await req.json().catch(() => null);
-    const password = typeof body?.password === 'string' ? body.password : '';
-
-    if (!password) {
-      return NextResponse.json(
-        { error: '비밀번호가 필요합니다.' },
-        { status: 400, headers: noStoreHeaders() }
-      );
-    }
-
-    const rows = await sql<{ id: number; password_hash: string }[]>`
-      SELECT id, password_hash
-      FROM users
-      WHERE id = ${auth.id}
-      LIMIT 1
-    `;
-
-    if (!Array.isArray(rows) || rows.length === 0) {
-      return NextResponse.json(
-        { error: '사용자를 찾을 수 없습니다.' },
-        { status: 404, headers: noStoreHeaders() }
-      );
-    }
-
-    const ok = await bcrypt.compare(password, rows[0].password_hash);
-    if (!ok) {
-      return NextResponse.json(
-        { error: '비밀번호가 일치하지 않습니다.' },
-        { status: 401, headers: noStoreHeaders() }
-      );
-    }
-
-    await sql`DELETE FROM users WHERE id = ${auth.id}`;
-
-    const res = NextResponse.json(
-      { message: '탈퇴 완료' },
-      { status: 200, headers: noStoreHeaders() }
-    );
-
-    res.cookies.set('token', '', {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production',
-      path: '/',
-      maxAge: 0,
-      expires: new Date(0),
+    const auth = await requireAuth();
+    if (!auth.ok) return reply('로그인이 필요합니다.', auth.status);
+    const body = await req.json().catch(() => null),
+      password = typeof body?.password === 'string' ? body.password : '';
+    if (!password || Buffer.byteLength(password, 'utf8') > 72 || body?.confirm !== true)
+      return reply('현재 비밀번호와 탈퇴 안내를 확인해주세요.', 400);
+    const limited = await accountAttempt(auth.user.id, 'delete');
+    if (limited) return limited;
+    const accounts =
+      await sql`SELECT password_hash FROM users WHERE id=${auth.user.id} AND auth_version=${auth.user.auth_version ?? 0}`;
+    if (!accounts.length || !(await bcrypt.compare(password, accounts[0].password_hash)))
+      return reply('현재 비밀번호가 일치하지 않습니다.', 401);
+    const deleted = await sql.begin(async (tx) => {
+      const rows =
+        await tx`SELECT id,minecraft_name FROM users WHERE id=${auth.user.id} AND auth_version=${auth.user.auth_version ?? 0} AND password_hash=${accounts[0].password_hash} FOR UPDATE`;
+      if (!rows.length) return false;
+      const id = rows[0].id;
+      await transferContentOwnership(tx, String(rows[0].minecraft_name || ''), '탈퇴한 회원');
+      await tx`UPDATE chat_messages SET reply_to_id=NULL WHERE reply_to_id IN(SELECT id FROM chat_messages WHERE user_id=${id})`;
+      await tx`UPDATE chat_messages SET liked_by=array_remove(liked_by,${id}),disliked_by=array_remove(disliked_by,${id}) WHERE ${id}=ANY(liked_by) OR ${id}=ANY(disliked_by)`;
+      await tx`DELETE FROM chat_messages WHERE user_id=${id}`;
+      await tx`UPDATE activity_logs SET target_name='탈퇴한 회원',meta='{}'::jsonb WHERE target_type='user' AND target_id=${String(id)}`;
+      await tx`DELETE FROM users WHERE id=${id}`;
+      return true;
     });
-
-    res.cookies.set(ROLE_COOKIE, '', {
-      httpOnly: true,
-      sameSite: 'lax',
-      secure: process.env.NODE_ENV === 'production',
-      path: '/',
-      maxAge: 0,
-      expires: new Date(0),
-    });
-
-    return res;
-  } catch (err) {
-    console.error('[auth/me:DELETE] unexpected error:', err);
-    return NextResponse.json(
-      { error: '탈퇴 처리 중 오류가 발생했습니다.' },
-      { status: 500, headers: noStoreHeaders() }
+    if (!deleted) return reply('계정 정보가 변경되었습니다. 다시 로그인 후 확인해주세요.', 409);
+    const response = NextResponse.json(
+      { message: '회원 탈퇴가 완료되었습니다.' },
+      { headers: noStoreHeaders() },
     );
+    clearSessionCookies(response);
+    return response;
+  } catch (error) {
+    console.error('[auth/me:DELETE]', {
+      code: (error as { code?: string })?.code || 'delete-failed',
+    });
+    return reply('회원 탈퇴를 완료하지 못했습니다. 잠시 후 다시 시도해주세요.', 503);
   }
 }

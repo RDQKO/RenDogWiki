@@ -18,9 +18,12 @@ test('revision requests, account revocation and media inventory use isolated Pos
   await db.exec('CREATE ROLE anon; CREATE ROLE authenticated;');
   const { wikiRevisionSchema } = await import('../scripts/setup-wiki-revision-workflow.mjs');
   const { imageReplacementSchema } = await import('../scripts/setup-image-replacements.mjs');
+  const { accountRecoverySchema } = await import('../scripts/setup-account-recovery.mjs');
   await db.exec(imageReplacementSchema);
   await db.exec(wikiRevisionSchema);
   await db.exec(wikiRevisionSchema);
+  await db.exec(accountRecoverySchema);
+  await db.exec(accountRecoverySchema);
   const server = new PGLiteSocketServer({ db, host: '127.0.0.1', port: 0 });
   await server.start();
   const sql = postgres({
@@ -60,6 +63,7 @@ test('revision requests, account revocation and media inventory use isolated Pos
       '@/wiki/lib/auth': auth,
       '@/app/wiki/lib/auth': auth,
       '@wiki/lib/activity': { logActivity: async () => {} },
+      'next/cache': { unstable_cache: (fn) => fn, revalidateTag() {} },
     },
     {
       fetch: async () => Response.json({ id: '0123456789abcdef0123456789abcdef' }),
@@ -353,6 +357,56 @@ test('revision requests, account revocation and media inventory use isolated Pos
         false,
       );
       assert.ok(items.some((i) => i.kind === 'category'));
+    },
+  );
+  await t.test(
+    'usage matches encoded and escaped keys, pages metadata only, and rejects suffix matches',
+    async () => {
+      const key = 'images/1/한글 100%.png';
+      const url =
+        'https://d1y7k8qotewoph.cloudfront.net/' + key.split('/').map(encodeURIComponent).join('/');
+      await sql`INSERT INTO images(id,name,url,s3_key,uploader) VALUES(9,'한글 100%.png',${url},${key},'Writer')`;
+      const encodedContent = JSON.stringify([
+        { type: 'image', url: url.replace(/%[A-F0-9]{2}/g, (p) => p.toLowerCase()) },
+        {
+          type: 'paragraph',
+          children: [{ text: '본문으로 내려보내면 안 되는 내용'.repeat(8000) }],
+        },
+      ]).replaceAll('/', String.raw`\/`);
+      await sql`INSERT INTO documents(id,title,path) SELECT id,'사용처 '||id,'1' FROM generate_series(1001,1105) id`;
+      await sql`INSERT INTO document_contents(document_id,content) SELECT id,${encodedContent} FROM generate_series(1001,1105) id`;
+      await sql`INSERT INTO document_contents(document_id,content) VALUES(84,${JSON.stringify([{ url: url + '-other.png' }])}),(85,${JSON.stringify([{ url: 'https://external.test/' + key }])})`;
+      const usage = load('app/api/image/[id]/usage/route.ts').GET;
+      await as(null);
+      assert.equal((await usage(req('/api/image/9/usage', undefined, 'GET'), ctx(9))).status, 401);
+      await as(4);
+      assert.equal((await usage(req('/api/image/9/usage', undefined, 'GET'), ctx(9))).status, 403);
+      await as(1);
+      const first = await (
+        await usage(req('/api/image/9/usage?limit=9999', undefined, 'GET'), ctx(9))
+      ).json();
+      assert.equal(first.total, 105);
+      assert.equal(first.items.length, 100);
+      assert.equal(first.nextOffset, 100);
+      assert.ok(
+        first.items.every(
+          (item) =>
+            JSON.stringify(Object.keys(item).sort()) ===
+            JSON.stringify(['href', 'id', 'kind', 'name']),
+        ),
+      );
+      assert.ok(
+        Buffer.byteLength(JSON.stringify(first)) < 20000,
+        'large bodies never appear in API metadata',
+      );
+      const second = await (
+        await usage(req('/api/image/9/usage?offset=100&fresh=1', undefined, 'GET'), ctx(9))
+      ).json();
+      assert.equal(second.items.length, 5);
+      assert.equal(second.nextOffset, null);
+      assert.ok(second.items.every((item) => !first.items.some((old) => old.id === item.id)));
+      await sql`DELETE FROM documents WHERE id BETWEEN 1001 AND 1105`;
+      await sql`DELETE FROM images WHERE id=9`;
     },
   );
   await t.test(
