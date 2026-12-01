@@ -102,49 +102,25 @@
   border-radius: 4px;
 }
 .error {
-  padding: 14px 22px;
-  color: #b23333;
+  padding: 12px 14px;
+  color: var(--rd-danger, #b23333);
   font-size: 13px;
+  margin: 0;
+  border-radius: 10px;
+  background: var(--rd-danger-soft, #fdecec);
+  line-height: 1.6;
+  word-break: keep-all;
 }
-.usageName {
-  font-weight: 750;
-  overflow-wrap: anywhere;
-}
-.usageList {
-  list-style: none;
-  padding: 0;
-  display: grid;
-  gap: 8px;
-}
-.usageList li {
-  display: flex;
-  gap: 12px;
-  align-items: baseline;
-  padding: 10px 12px;
-  background: var(--media-soft, #edf6e9);
-  border-radius: 8px;
-}
-.usageList span {
-  font-size: 11px;
-  color: var(--media-muted, #657368);
-  flex-shrink: 0;
-  min-width: 55px;
-}
-.usageList a {
-  font-size: 13px;
-  color: var(--media-accent, #327344);
-  overflow-wrap: anywhere;
-}
-.note {
-  font-size: 12px;
-  line-height: 1.7;
-  color: var(--media-muted, #657368);
-}
+
+
+
+
+
+
 :global(:root[data-theme='dark']) .folderSearch,
 :global(:root[data-theme='dark']) .filters,
 :global(:root[data-theme='dark']) .more,
-:global(:root[data-theme='dark']) .styles,
-:global(:root[data-theme='dark']) .usageList {
+:global(:root[data-theme='dark']) .styles {
   --media-line: #405044;
   --media-bg: #202922;
   --media-accent: #a3d6a3;
@@ -166,12 +142,18 @@
     width: 100%;
     margin-left: 0;
   }
-  .usageList li {
-    align-items: flex-start;
-  }
+  
 }
 
-/* The manager now has a header, filters, optional notice and a scrolling list. */
+/* =============================================
+ * 관리 화면 머리 영역 (2026-12-01 디자인 정리)
+ *
+ * 한 줄: 제목 ─ 도구 버튼(사용처/새 폴더/업로드/삭제/이름/교체/할당)
+ * 한 줄: 파일명 검색 + 범위·종류·할당·정렬 + 초기화·새로고침·건수
+ *
+ * image.css에 화면 폭별 후행 규칙이 많으므로, 머리 영역의 최종 배치는
+ * 이 파일의 .content 범위 규칙 한 곳에서만 정한다.
+ * ============================================= */
 .content:global(.image-explorer-content) {
   display: flex;
   flex-direction: column;
@@ -182,59 +164,353 @@
   flex-direction: row;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   flex: 0 0 auto;
   min-height: 0;
-  padding: 16px 20px;
-  gap: 12px;
+  gap: 10px 16px;
+  padding: 14px 20px 12px;
+  border-bottom: 0;
 }
 .content :global(.image-explorer-heading) {
-  flex: 1 1 260px;
+  flex: 0 1 auto;
   min-width: 0;
+  gap: 10px;
 }
+.content :global(.image-explorer-heading-icon) {
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  font-size: 19px;
+  box-shadow: none;
+}
+.content :global(.image-explorer-kicker) {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+}
+.content :global(.image-explorer-title) {
+  margin-top: 1px;
+  font-size: 21px;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+
+/* ----- 도구 버튼 ----- */
 .content :global(.image-explorer-header-btns) {
   display: flex;
   flex: 0 1 auto;
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 5px;
+  gap: 4px;
   width: auto;
   max-width: 100%;
   min-width: 0;
 }
 .content :global(.image-explorer-header-btns .seg-btn) {
   width: auto;
-  min-height: 32px;
-  padding: 0 9px;
-  gap: 4px;
-  border-radius: 8px;
+  min-width: 0;
+  min-height: 34px;
+  padding: 0 10px;
+  gap: 6px;
+  border: 1px solid var(--rd-line-strong, #cbd8c7);
+  border-radius: 9px;
+  background: var(--rd-panel, #fff);
+  color: var(--rd-ink-2, #3b4a3f);
   box-shadow: none;
-  font-size: 12px;
+  font-size: 12.5px;
+  font-weight: 750;
+  transform: none;
 }
+.content :global(.image-explorer-header-btns .seg-btn:hover:not(:disabled)) {
+  border-color: var(--rd-brand-border, rgba(77, 155, 92, 0.28));
+  background: var(--rd-brand-soft, #e8f5e4);
+  color: var(--rd-brand-strong, #2c7a40);
+  box-shadow: none;
+  transform: none;
+}
+.content :global(.image-explorer-header-btns .seg-btn.primary) {
+  border-color: var(--rd-btn-primary-bg, #2f8748);
+  background: var(--rd-btn-primary-bg, #2f8748);
+  color: var(--rd-btn-primary-fg, #fff);
+}
+.content :global(.image-explorer-header-btns .seg-btn.primary:hover:not(:disabled)) {
+  border-color: var(--rd-btn-primary-bg-hover, #26733c);
+  background: var(--rd-btn-primary-bg-hover, #26733c);
+  color: var(--rd-btn-primary-fg, #fff);
+}
+.content :global(.image-explorer-header-btns .seg-btn.danger) {
+  color: var(--rd-danger, #d6434c);
+}
+.content :global(.image-explorer-header-btns .seg-btn.danger:hover:not(:disabled)) {
+  border-color: color-mix(in srgb, var(--rd-danger, #d6434c) 40%, transparent);
+  background: var(--rd-danger-soft, #fdecec);
+  color: var(--rd-danger, #d6434c);
+}
+.content :global(.image-explorer-header-btns .seg-btn:disabled) {
+  opacity: 0.42;
+}
+.content :global(.image-explorer-header-btns .seg-btn:focus-visible) {
+  outline: 2px solid var(--rd-brand, #3f9a55);
+  outline-offset: 2px;
+}
+.content :global(.image-explorer-header-btns .seg-icon) {
+  display: inline-grid;
+  place-items: center;
+  width: 14px;
+  font-size: 13px;
+  line-height: 1;
+}
+.content :global(.image-explorer-header-btns .seg-icon svg) {
+  width: 13px;
+  height: 13px;
+}
+/* 사용처는 선택한 파일에 대한 조회라 편집 도구와 한 칸 띄운다. */
+.content :global(.image-explorer-header-btns .seg-btn:first-child) {
+  margin-right: 6px;
+}
+
+/* ----- 검색·필터 줄 ----- */
 .content > .filters {
   flex: 0 0 auto;
+  gap: 8px;
+  padding: 0 20px 14px;
+  border-bottom: 1px solid var(--rd-line, #e1e9de);
+}
+.content .filters label {
+  gap: 5px;
+  color: var(--rd-ink-3, #66756a);
+  font-size: 12px;
+  font-weight: 700;
+}
+.content .filters select,
+.content .fileSearch :global(.seg-input) {
+  height: 34px;
+  min-height: 34px;
+  border: 1px solid var(--rd-line-strong, #cbd8c7);
+  border-radius: 9px;
+  background-color: var(--rd-panel, #fff);
+  color: var(--rd-ink, #18231b);
+  font-size: 12.5px;
+}
+.content .filters select:focus-visible,
+.content .fileSearch :global(.seg-input:focus-within) {
+  border-color: var(--rd-brand, #3f9a55);
+  outline: none;
+  box-shadow: var(--rd-focus-ring, 0 0 0 3px rgba(63, 154, 85, 0.32));
+}
+.content .filters select:disabled {
+  opacity: 0.5;
+}
+.content .fileSearch {
+  flex: 1 1 176px;
+  min-width: 160px;
+  max-width: 320px;
+}
+.content .fileSearch :global(.seg-input-field) {
+  font-size: 12.5px;
+}
+.content .filters > button {
+  min-height: 34px;
+  padding: 0 8px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--rd-brand-strong, #2c7a40);
+  font-size: 12.5px;
+  font-weight: 750;
+}
+.content .filters > button:hover {
+  border-color: var(--rd-brand-border, rgba(77, 155, 92, 0.28));
+  background: var(--rd-brand-soft, #e8f5e4);
+}
+.content .summary {
+  color: var(--rd-ink-3, #66756a);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .content > :global(.image-explorer-filelist-outer) {
   flex: 1 1 auto;
   min-height: 240px;
   overflow: auto;
 }
+
+/* 1060px 이하: image.css가 버튼 이름을 숨긴다. 아이콘만 남는 정사각 버튼으로 맞춘다. */
+@media (max-width: 1060px) {
+  .content :global(.image-explorer-header-btns .seg-btn) {
+    width: 34px;
+    padding: 0;
+  }
+}
+
+/* 650px 이하: 제목 아래에 도구를 4열로 놓고 이름을 다시 보여 준다(터치 영역 확보). */
 @media (max-width: 650px) {
   .content > :global(.image-explorer-header-bar) {
-    padding: 18px 14px;
-  }
-  .fileSearch {
-    max-width: none;
-    flex-basis: 100%;
+    padding: 14px 14px 12px;
   }
   .content :global(.image-explorer-heading) {
     flex-basis: 100%;
   }
   .content :global(.image-explorer-header-btns) {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     width: 100%;
-    justify-content: flex-start;
+    gap: 6px;
+  }
+  .content :global(.image-explorer-header-btns .seg-btn) {
+    width: 100%;
+    min-height: 40px;
+    padding: 0 6px;
+  }
+  .content :global(.image-explorer-header-btns .seg-btn:first-child) {
+    margin-right: 0;
+  }
+  .content :global(.image-explorer-header-btns .seg-label) {
+    display: inline;
+  }
+  .content > .filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 0 14px 14px;
+  }
+  .content .fileSearch {
+    grid-column: 1 / -1;
+    max-width: none;
+  }
+  .content .filters label {
+    min-width: 0;
+  }
+  .content .filters select {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: none;
+    height: 40px;
+  }
+  .content .fileSearch :global(.seg-input) {
+    height: 40px;
+  }
+  .content .filters > button {
+    min-height: 40px;
+    border-color: var(--rd-line-strong, #cbd8c7);
+  }
+  .content .summary {
+    grid-column: 1 / -1;
+    margin-left: 0;
+    text-align: right;
   }
   .content :global(.image-explorer-filelist-outer) {
     min-height: 320px;
   }
+}
+
+/* =============================================
+ * 사용처 조회 모달 (2026-12-01 디자인 정리)
+ * 요약(이름·건수) → 목록 → 조회 범위 안내 순으로 구분한다.
+ * ============================================= */
+.usageLoading {
+  margin: 0;
+  padding: 18px 0;
+  color: var(--rd-ink-3, #66756a);
+  font-size: 13.5px;
+  word-break: keep-all;
+}
+.usageSummary {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 1px solid var(--rd-brand-border, rgba(77, 155, 92, 0.28));
+  border-radius: 10px;
+  background: var(--rd-brand-softer, #f4faf1);
+}
+.usageSummary[data-empty='true'] {
+  border-color: var(--rd-line, #e1e9de);
+  background: var(--rd-panel-soft, #f7fbf5);
+}
+.usageName {
+  margin: 0;
+  color: var(--rd-ink, #18231b);
+  font-size: 14px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+.usageCount {
+  margin: 0;
+  color: var(--rd-brand-strong, #2c7a40);
+  font-size: 13px;
+  font-weight: 700;
+}
+.usageSummary[data-empty='true'] .usageCount {
+  color: var(--rd-ink-3, #66756a);
+}
+.usageList {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--rd-line, #e1e9de);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.usageList li {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 9px 12px;
+  background: var(--rd-panel, #fff);
+}
+.usageList li + li {
+  border-top: 1px solid var(--rd-line, #e1e9de);
+}
+.usageList span {
+  flex: 0 0 auto;
+  min-width: 64px;
+  color: var(--rd-ink-3, #66756a);
+  font-size: 12px;
+  font-weight: 700;
+}
+.usageList a {
+  min-width: 0;
+  color: var(--rd-brand-strong, #2c7a40);
+  font-size: 13.5px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+.usageList a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.usageMore {
+  justify-self: center;
+  min-width: 160px;
+}
+.usageNotes {
+  display: grid;
+  gap: 4px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--rd-line-strong, #cbd8c7);
+}
+.note {
+  margin: 0;
+  color: var(--rd-ink-3, #66756a);
+  font-size: 12px;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+@media (max-width: 650px) {
+  .usageList li {
+    flex-direction: column;
+    gap: 2px;
+  }
+}
+.content :global(.image-explorer-filelist-outer) > .note,
+.folderSearch + .note {
+  padding: 14px 22px;
+}
+
+/* 관리 화면 본문의 오류 줄은 모달과 달리 바깥 여백을 둔다. */
+.content > .error {
+  margin: 0 20px 12px;
 }

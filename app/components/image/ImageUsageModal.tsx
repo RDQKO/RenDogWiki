@@ -105,15 +105,20 @@ export default function ImageUsageModal({
       }
     >
       {loading ? (
-        <p role="status">교체 전 이미지와 추가 이미지까지 사용처를 확인하고 있습니다…</p>
+        <p role="status" className={styles.usageLoading}>
+          교체 전 이미지와 추가 이미지까지 사용처를 확인하고 있습니다…
+        </p>
       ) : loaded ? (
         <>
-          <p className={styles.usageName}>{name}</p>
-          <p>
-            {total
-              ? `${total}곳에서 사용 중입니다.`
-              : '확인한 범위에서 사용처가 발견되지 않았습니다.'}
-          </p>
+          <div className={styles.usageSummary} data-empty={total ? undefined : 'true'}>
+            <p className={styles.usageName}>{name}</p>
+            <p className={styles.usageCount}>
+              {total
+                ? `${total}곳에서 사용 중입니다.`
+                : '확인한 범위에서 사용처가 발견되지 않았습니다.'}
+            </p>
+          </div>
+          {items.length > 0 && (
           <ul className={styles.usageList}>
             {items.map((item) => (
               <li key={`${item.kind}:${item.id}`}>
@@ -124,9 +129,10 @@ export default function ImageUsageModal({
               </li>
             ))}
           </ul>
+          )}
           {next !== null && (
             <button
-              className="rd-btn secondary"
+              className={`rd-btn secondary ${styles.usageMore}`}
               type="button"
               disabled={more}
               onClick={() => void loadMore()}
@@ -134,11 +140,13 @@ export default function ImageUsageModal({
               {more ? '불러오는 중…' : `더 보기 (${items.length}/${total})`}
             </button>
           )}
-          <p className={styles.note}>{scope}</p>
-          <p className={styles.note}>
-            조회 결과는 최대 30초 동안 재사용합니다. 최신 변경 사항은 ‘다시 조회’로 확인할 수
-            있습니다.
-          </p>
+          <div className={styles.usageNotes}>
+            <p className={styles.note}>{scope}</p>
+            <p className={styles.note}>
+              조회 결과는 최대 30초 동안 재사용합니다. 최신 변경 사항은 ‘다시 조회’로 확인할 수
+              있습니다.
+            </p>
+          </div>
         </>
       ) : null}
       {error && (

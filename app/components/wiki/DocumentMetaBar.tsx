@@ -93,6 +93,10 @@ export default function DocumentMetaBar({
             setOpen(true);
           }}
         >
+          <svg viewBox="0 0 20 20" aria-hidden="true" className={styles.requestIcon}>
+            <path d="M3.5 16.5h3l8.6-8.6a1.6 1.6 0 0 0 0-2.3l-.7-.7a1.6 1.6 0 0 0-2.3 0L3.5 13.5v3Z" />
+            <path d="m10.8 6.2 3 3" />
+          </svg>
           수정 요청
         </button>
         <span id={`${formId}-updated`} role="tooltip" className={styles.updatedTooltip}>
@@ -204,7 +208,9 @@ export default function DocumentMetaBar({
               }}
             />
             <label>
-              목차 <small>선택</small>
+              <span className={styles.fieldHead}>
+                목차 <small>선택</small>
+              </span>
               <input
                 value={section}
                 maxLength={200}
@@ -217,7 +223,9 @@ export default function DocumentMetaBar({
               />
             </label>
             <label>
-              수정할 내용 <small>필수 · 10~4,000자</small>
+              <span className={styles.fieldHead}>
+                수정할 내용 <small>필수 · 10~4,000자</small>
+              </span>
               <textarea
                 value={description}
                 rows={5}

@@ -1,18 +1,19 @@
 .form {
   display: grid;
-  gap: 18px;
+  gap: 16px;
   padding: 2px;
   color: var(--rd-ink, #263b2a);
 }
 .form > p {
   margin: 0;
   color: var(--rd-ink-2, #66766a);
-  font-size: 13px;
-  line-height: 1.8;
+  font-size: 13.5px;
+  line-height: 1.7;
+  word-break: keep-all;
 }
 .form label {
   display: grid;
-  gap: 8px;
+  gap: 7px;
   font-size: 14px;
   font-weight: 750;
 }
@@ -20,7 +21,7 @@
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  padding: 12px 13px;
+  padding: 10px 12px;
   border: 1px solid var(--rd-line-strong, #ccdccc);
   border-radius: 10px;
   background: var(--rd-panel, #fff);
@@ -34,52 +35,55 @@
 }
 .tabs {
   display: flex;
-  gap: 5px;
-  padding: 5px;
-  border-radius: 11px;
-  background: var(--rd-brand-softer, #f0f7ed);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--rd-panel-soft, #f7fbf5);
+  border: 1px solid var(--rd-line, #e1e9de);
 }
 .tabs button {
   flex: 1;
   border: 0;
   border-radius: 8px;
-  padding: 10px;
+  padding: 0 10px;
   color: var(--rd-ink-2, #66766a);
   background: transparent;
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 700;
   cursor: pointer;
+  min-height: 36px;
 }
 .tabs button[aria-pressed='true'] {
   color: var(--rd-brand-strong, #347e43);
   background: var(--rd-panel, #fff);
-  box-shadow: 0 2px 6px #23412a0d;
+  box-shadow: 0 1px 3px rgba(24, 48, 28, 0.1);
 }
 .sent {
   text-align: center;
-  padding: 16px 0 22px;
+  padding: 8px 0 12px;
 }
 .mailIcon {
   display: grid;
   place-items: center;
-  margin: 0 auto 18px;
-  width: 64px;
-  height: 64px;
-  border-radius: 20px;
-  font-size: 31px;
+  margin: 0 auto 14px;
+  width: 52px;
+  height: 52px;
+  border-radius: 15px;
+  font-size: 25px;
   color: var(--rd-brand-strong, #347e43);
   background: var(--rd-brand-soft, #eaf5e5);
 }
 .sent h3 {
-  font-size: 19px;
-  line-height: 1.6;
-  margin: 0 0 13px;
+  font-size: 17px;
+  line-height: 1.5;
+  margin: 0 0 10px;
 }
 .sent p {
   color: var(--rd-ink-2, #66766a);
-  font-size: 13px;
-  line-height: 1.9;
+  font-size: 13.5px;
+  line-height: 1.75;
   margin: 0;
+  word-break: keep-all;
 }
 .form .error,
 .error {
@@ -91,42 +95,48 @@
   line-height: 1.7;
 }
 .resetMain {
-  max-width: 500px;
+  max-width: 460px;
   margin: 0 auto;
   box-sizing: border-box;
-  padding: calc(var(--header-h, 64px) + 56px) 20px 56px;
+  padding: calc(var(--header-h, 64px) + 48px) 16px 56px;
   color: var(--rd-ink, #263b2a);
 }
 .resetCard {
-  padding: 30px;
-  border: 1px solid var(--rd-line-strong, #d4e2d2);
-  border-radius: 20px;
+  padding: 26px 26px 24px;
+  border: 1px solid var(--rd-line, #e1e9de);
+  border-radius: 16px;
   background: var(--rd-panel, #fff);
   box-shadow: var(--rd-shadow-card, 0 14px 45px #23452a0c);
 }
 .resetCard h1 {
-  font-size: 24px;
-  margin: 0 0 14px;
+  font-size: 22px;
+  margin: 0 0 10px;
+  font-weight: 850;
+  letter-spacing: -0.02em;
 }
 .resetCard > p {
   color: var(--rd-ink-2, #66766a);
-  font-size: 13px;
-  line-height: 1.8;
+  font-size: 13.5px;
+  line-height: 1.75;
+  margin: 0;
+  word-break: keep-all;
 }
 .resetCard .form {
-  margin-top: 24px;
+  margin-top: 20px;
 }
 .resetCard .form button {
-  margin-top: 5px;
+  margin-top: 2px;
+  width: 100%;
 }
 .resetLinks {
   display: flex;
-  gap: 14px;
+  gap: 10px;
   flex-wrap: wrap;
   justify-content: center;
-  margin-top: 24px;
-  font-size: 13px;
+  margin-top: 18px;
+  font-size: 13.5px;
   color: var(--rd-brand-strong, #347e43);
+  align-items: center;
 }
 .resetLinks button {
   border: 0;
@@ -134,5 +144,20 @@
   color: inherit;
   font: inherit;
   cursor: pointer;
-  padding: 4px;
+  padding: 4px 2px;
+  font-weight: 700;
+}
+
+/* 로그인 화면·재설정 화면의 보조 링크(아이디 찾기 · 비밀번호 찾기) */
+.resetLinks > span[aria-hidden='true'] {
+  color: var(--rd-ink-3, #66756a);
+  opacity: 0.6;
+}
+.resetLinks button:not(:global(.rd-btn)):hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.resetLinks :global(.rd-btn) {
+  flex: 1 1 auto;
+  max-width: 220px;
 }

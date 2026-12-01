@@ -89,7 +89,7 @@ export default function ResetPasswordPage() {
                 요청해주세요.
               </p>
               <div className={styles.resetLinks}>
-                <button type="button" onClick={() => setRecovery(true)}>
+                <button type="button" className="rd-btn primary" onClick={() => setRecovery(true)}>
                   비밀번호 찾기
                 </button>
               </div>

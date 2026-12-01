@@ -10,6 +10,16 @@
 // - 컨텍스트 메뉴 디자인 및 위치 보정
 // =============================================
 'use client';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import {
+  faArrowUpFromBracket,
+  faArrowsRotate,
+  faFolderPlus,
+  faLayerGroup,
+  faMagnifyingGlassLocation,
+  faPen,
+  faTrashCan,
+} from '@fortawesome/free-solid-svg-icons';
 import ManagedImage from '@/components/common/ManagedImage';
 import { useAuth } from '@/components/auth/AuthProvider';
 import ImageUsageModal from '@/components/image/ImageUsageModal';
@@ -1491,7 +1501,7 @@ export default function ImageManagePage() {
               </div>
 
                 <div className="image-explorer-header-btns" role="group" aria-label="이미지 관리 도구">
-                  <button type="button" className="seg-btn" title="사용처 보기" aria-label="사용처 보기" disabled={selectedItems.length!==1} onClick={()=>setUsageId(selectedItems[0].id)}><span className="seg-label">사용처</span></button>
+                  <button type="button" className="seg-btn" title="사용처 보기" aria-label="사용처 보기" disabled={selectedItems.length!==1} onClick={()=>setUsageId(selectedItems[0].id)}><span className="seg-icon" aria-hidden="true"><FontAwesomeIcon icon={faMagnifyingGlassLocation} /></span><span className="seg-label">사용처</span></button>
                   <button
                     type="button"
                     className="seg-btn primary"
@@ -1499,7 +1509,7 @@ export default function ImageManagePage() {
                     aria-label="새 폴더"
                     onClick={() => setNewFolderOpen(true)}
                   >
-                    <span aria-hidden="true">＋</span>
+                    <span className="seg-icon" aria-hidden="true"><FontAwesomeIcon icon={faFolderPlus} /></span>
                     <span className="seg-label">새 폴더</span>
                   </button>
                   <button
@@ -1514,7 +1524,7 @@ export default function ImageManagePage() {
                         : '업로드'
                     }
                   >
-                    <span aria-hidden="true">⇧</span>
+                    <span className="seg-icon" aria-hidden="true"><FontAwesomeIcon icon={faArrowUpFromBracket} /></span>
                     <span className="seg-label">업로드</span>
                   </button>
                   <button
@@ -1530,7 +1540,7 @@ export default function ImageManagePage() {
                       setShowDeleteModal(true);
                     }}
                   >
-                    <span aria-hidden="true">♲</span>
+                    <span className="seg-icon" aria-hidden="true"><FontAwesomeIcon icon={faTrashCan} /></span>
                     <span className="seg-label">삭제</span>
                   </button>
                   <button
@@ -1560,18 +1570,18 @@ export default function ImageManagePage() {
                       }
                     }}
                   >
-                    <span aria-hidden="true">✎</span>
+                    <span className="seg-icon" aria-hidden="true"><FontAwesomeIcon icon={faPen} /></span>
                     <span className="seg-label">이름</span>
                   </button>
                   <button type="button" className="seg-btn" title="이미지 교체" aria-label="이미지 교체"
                     disabled={selectedItems.length !== 1 || !canReplace(selectedItems[0])}
                     onClick={() => { setReplacementMode('replace'); setReplacementId(selectedItems[0].id); }}>
-                    <span aria-hidden="true">↻</span><span className="seg-label">교체</span>
+                    <span className="seg-icon" aria-hidden="true"><FontAwesomeIcon icon={faArrowsRotate} /></span><span className="seg-label">교체</span>
                   </button>
                   <button type="button" className="seg-btn" title="추가 이미지 할당" aria-label="추가 이미지 할당"
                     disabled={selectedItems.length !== 1 || !canReplace(selectedItems[0])}
                     onClick={() => { setReplacementMode('assign'); setReplacementId(selectedItems[0].id); }}>
-                    <span aria-hidden="true">⊞</span><span className="seg-label">할당</span>
+                    <span className="seg-icon" aria-hidden="true"><FontAwesomeIcon icon={faLayerGroup} /></span><span className="seg-label">할당</span>
                   </button>
                 </div>
             </header>

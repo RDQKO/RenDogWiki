@@ -4,9 +4,9 @@
   color: var(--rd-ink, #263b2a);
 }
 .main {
-  max-width: 1120px;
+  max-width: 1000px;
   margin: auto;
-  padding: calc(var(--header-h, 64px) + 38px) 28px 64px;
+  padding: calc(var(--header-h, 64px) + 32px) 24px 64px;
   box-sizing: border-box;
 }
 .heading {
@@ -14,17 +14,17 @@
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  margin-bottom: 26px;
+  margin-bottom: 20px;
 }
 .heading > div > span {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 850;
   letter-spacing: 0.15em;
   color: var(--rd-brand-strong, #43834c);
 }
 .heading h1 {
-  margin: 8px 0 10px;
-  font-size: 30px;
+  margin: 6px 0 0;
+  font-size: 26px;
   letter-spacing: -0.045em;
   font-weight: 900;
 }
@@ -38,10 +38,11 @@
   flex: none;
   display: inline-flex;
   gap: 9px;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--rd-brand-strong, #43834c);
-  padding: 10px 0;
+  padding: 8px 0;
   text-decoration: none;
+  font-weight: 700;
 }
 .heading > a:hover {
   text-decoration: underline;
@@ -49,25 +50,25 @@
 .profileBanner {
   display: flex;
   align-items: center;
-  gap: 21px;
-  padding: 25px 28px;
-  margin-bottom: 20px;
-  border: 1px solid var(--rd-brand-border, #cfe2c9);
-  border-radius: 20px;
-  background: linear-gradient(110deg, var(--rd-brand-softer, #f0f8e9), var(--rd-panel, #fff));
-  box-shadow: var(--rd-shadow-card, 0 9px 30px #24492b08);
+  gap: 16px;
+  padding: 18px 20px;
+  margin-bottom: 16px;
+  border: 1px solid var(--rd-line, #dae6d5);
+  border-radius: 16px;
+  background: var(--rd-panel, #fff);
+  box-shadow: var(--rd-shadow-card, 0 6px 24px #24492b06);
 }
 .avatar {
-  width: 76px;
-  height: 76px;
+  width: 56px;
+  height: 56px;
   flex: none;
   display: grid;
   place-items: center;
   overflow: hidden;
-  border-radius: 21px;
-  border: 4px solid var(--rd-brand-border, #dcebd4);
+  border-radius: 14px;
+  border: 1px solid var(--rd-brand-border, #dcebd4);
   background: var(--rd-brand-soft, #e7f3df);
-  font-size: 32px;
+  font-size: 24px;
   font-weight: 850;
   color: var(--rd-brand-strong, #43834c);
 }
@@ -81,14 +82,14 @@
   min-width: 0;
 }
 .profileIdentity h2 {
-  margin: 6px 0;
-  font-size: 24px;
-  font-weight: 900;
+  margin: 5px 0 2px;
+  font-size: 20px;
+  font-weight: 850;
   letter-spacing: -0.03em;
   overflow-wrap: anywhere;
 }
 .profileIdentity p {
-  font-size: 12px;
+  font-size: 12.5px;
   color: var(--rd-ink-3, #6b7c6f);
   margin: 0;
 }
@@ -97,18 +98,18 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 750;
   color: var(--rd-brand-strong, #43834c);
   background: var(--rd-brand-soft, #e6f3df);
-  padding: 4px 8px;
+  padding: 3px 8px;
   border-radius: 6px;
 }
 .profileActions {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 6px;
   margin-left: auto;
 }
 .profileActions svg {
@@ -124,17 +125,18 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 10px 13px;
+  gap: 7px;
+  padding: 0 12px;
   border: 1px solid var(--rd-line-strong, #d1e0cd);
-  border-radius: 10px;
+  border-radius: 9px;
   background: var(--rd-panel, #fff);
   color: var(--rd-ink-2, #4d6553);
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 750;
   cursor: pointer;
   white-space: nowrap;
+  min-height: 36px;
 }
 .quietButton {
   background: transparent;
@@ -148,42 +150,42 @@
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 20px;
-  margin-bottom: 24px;
+  gap: 16px;
+  margin-bottom: 16px;
 }
 .card {
   min-width: 0;
-  padding: 25px 27px;
+  padding: 20px 22px;
   border: 1px solid var(--rd-line, #dae6d5);
-  border-radius: 18px;
+  border-radius: 16px;
   background: var(--rd-panel, #fff);
   box-shadow: var(--rd-shadow-card, 0 6px 24px #24492b06);
 }
 .cardHeading {
   display: flex;
-  gap: 13px;
+  gap: 11px;
   align-items: center;
-  margin-bottom: 22px;
+  margin-bottom: 16px;
 }
 .cardHeading h2 {
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 850;
-  margin: 0 0 6px;
+  margin: 0;
 }
 .cardHeading p {
-  margin: 0;
+  margin: 3px 0 0;
   color: var(--rd-ink-3, #6b7c6f);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.6;
 }
 .cardIcon,
 .actionIcon {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 34px;
+  height: 34px;
   flex: none;
-  border-radius: 12px;
+  border-radius: 10px;
   background: var(--rd-brand-softer, #f1f7ec);
   color: var(--rd-brand-strong, #43834c);
 }
@@ -191,26 +193,26 @@
 .actionIcon svg,
 .arrow svg,
 .largeIcon svg {
-  width: 20px;
-  height: 20px;
+  width: 18px;
+  height: 18px;
   fill: none;
   stroke: currentColor;
   stroke-width: 1.7;
 }
 .info {
   display: grid;
-  gap: 17px;
+  gap: 12px;
   margin: 0;
-  padding: 0 0 24px;
+  padding: 0;
 }
 .info > div {
   display: grid;
-  grid-template-columns: 62px minmax(0, 1fr);
-  gap: 14px;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 12px;
   align-items: baseline;
 }
 .info dt {
-  font-size: 12px;
+  font-size: 12.5px;
   color: var(--rd-ink-3, #6b7c6f);
 }
 .info dd {
@@ -218,10 +220,10 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
-  font-size: 13px;
+  font-size: 14px;
   margin: 0;
   overflow-wrap: anywhere;
-  line-height: 1.7;
+  line-height: 1.6;
 }
 .info dd > span:first-child {
   min-width: 0;
@@ -229,36 +231,37 @@
 }
 .securityActions {
   display: grid;
-  gap: 6px;
+  gap: 2px;
+  margin: 0 -8px;
 }
 .actionRow {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 11px;
   width: 100%;
   box-sizing: border-box;
   border: 0;
-  border-radius: 12px;
+  border-radius: 10px;
   background: transparent;
   color: inherit;
   text-align: left;
   cursor: pointer;
-  padding: 10px 0;
+  padding: 9px 8px;
 }
 .actionRow:hover {
   background: var(--rd-brand-softer, #f4f9f0);
 }
 .actionText {
   display: grid;
-  gap: 6px;
+  gap: 2px;
   min-width: 0;
 }
 .actionText strong {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 800;
 }
 .actionText small {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--rd-ink-3, #6b7c6f);
   line-height: 1.6;
 }
@@ -277,20 +280,20 @@
   align-items: center;
   gap: 14px;
   border-top: 1px solid var(--rd-line, #dae6d5);
-  padding-top: 17px;
-  margin-top: 18px;
+  padding-top: 14px;
+  margin-top: 14px;
 }
 .deleteRow > span {
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1.6;
   color: var(--rd-ink-3, #6b7c6f);
 }
 .deleteRow button {
   border: 0;
-  padding: 5px 0;
+  padding: 6px 2px;
   background: transparent;
   color: var(--rd-danger, #b74b50);
-  font-size: 11px;
+  font-size: 12.5px;
   font-weight: 750;
   white-space: nowrap;
   cursor: pointer;
@@ -301,8 +304,9 @@
   border-radius: 11px;
   background: var(--rd-brand-softer, #f0f8eb);
   color: var(--rd-ink-2, #526a57);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.7;
+  margin: 0 0 16px;
 }
 .notice button {
   border: 0;
@@ -347,7 +351,7 @@
   box-shadow: inset 0 0 0 1px var(--rd-brand, #58a565);
 }
 .form small {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 400;
   color: var(--rd-ink-3, #6b7c6f);
   line-height: 1.7;
@@ -392,12 +396,12 @@
 }
 .signedOut {
   text-align: center;
-  padding: 40px 24px;
+  padding: 36px 24px;
   max-width: 600px;
   margin: 0 auto;
 }
 .signedOut h2 {
-  font-size: 20px;
+  font-size: 19px;
 }
 .signedOut p {
   font-size: 13px;
@@ -407,10 +411,10 @@
 .largeIcon {
   display: grid;
   place-items: center;
-  width: 58px;
-  height: 58px;
-  margin: 0 auto 22px;
-  border-radius: 18px;
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 18px;
+  border-radius: 15px;
   background: var(--rd-brand-soft, #eaf5e4);
   color: var(--rd-brand-strong, #43834c);
 }
@@ -420,50 +424,50 @@
 }
 @media (max-width: 760px) {
   .main {
-    padding: calc(var(--header-h, 64px) + 25px) 16px 42px;
+    padding: calc(var(--header-h, 64px) + 20px) 14px 40px;
   }
   .heading {
     align-items: flex-start;
     gap: 12px;
   }
   .heading h1 {
-    font-size: 26px;
+    font-size: 22px;
   }
   .heading > a {
-    font-size: 10px;
+    font-size: 12px;
   }
   .heading p {
     font-size: 11px;
   }
   .profileBanner {
-    padding: 20px;
-    gap: 15px;
+    padding: 16px;
+    gap: 12px;
     flex-wrap: wrap;
   }
   .avatar {
-    width: 60px;
-    height: 60px;
-    border-radius: 17px;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
   }
   .profileIdentity h2 {
-    font-size: 22px;
+    font-size: 18px;
   }
   .profileActions {
     width: 100%;
     margin: 2px 0 0;
     justify-content: flex-end;
-    padding-top: 13px;
-    border-top: 1px solid var(--rd-brand-border, #dae8d2);
+    padding-top: 12px;
+    border-top: 1px solid var(--rd-line, #dae6d5);
   }
   .grid {
     grid-template-columns: 1fr;
-    gap: 16px;
+    gap: 12px;
   }
   .card {
-    padding: 22px 20px;
+    padding: 18px 16px;
   }
   .cardHeading {
-    margin-bottom: 21px;
+    margin-bottom: 14px;
   }
   .info {
     gap: 15px;
@@ -473,7 +477,7 @@
   }
   .outlineButton,
   .quietButton {
-    font-size: 11px;
+    font-size: 12.5px;
   }
   .deleteRow {
     padding-top: 15px;

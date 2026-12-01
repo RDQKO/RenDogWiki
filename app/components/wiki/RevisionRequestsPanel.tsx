@@ -2,6 +2,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ModalCard } from '@/components/common/Modal';
+import WikiSelect from '@/components/common/WikiSelect';
 import {
   REVISION_KINDS,
   REVISION_STATUSES,
@@ -149,7 +150,7 @@ export default function RevisionRequestsPanel({ manage = false }: { manage?: boo
           <h2>{manage ? '수정 요청 관리' : '내 수정 요청'}</h2>
           {manage && <p>문서별 오류와 보완 요청을 확인하고 처리 결과를 남겨주세요.</p>}
         </div>
-        <button className="rd-btn secondary" type="button" onClick={() => setReload((v) => v + 1)}>
+        <button className="rd-btn secondary sm" type="button" onClick={() => setReload((v) => v + 1)}>
           새로고침
         </button>
       </div>
@@ -311,28 +312,23 @@ export default function RevisionRequestsPanel({ manage = false }: { manage?: boo
                     void save();
                   }}
                 >
+                  <WikiSelect
+                    label="처리 상태"
+                    value={status}
+                    disabled={busy}
+                    onChange={(value) => setStatus(value as RevisionStatus)}
+                    options={Object.entries(REVISION_STATUSES)
+                      .filter(
+                        ([s]) =>
+                          s !== 'cancelled' &&
+                          canTransitionRevision(detail.status, s as RevisionStatus),
+                      )
+                      .map(([s, label]) => ({ value: s, label }))}
+                  />
                   <label>
-                    처리 상태
-                    <select
-                      value={status}
-                      onChange={(e) => setStatus(e.target.value as RevisionStatus)}
-                      disabled={busy}
-                    >
-                      {Object.entries(REVISION_STATUSES)
-                        .filter(
-                          ([s]) =>
-                            s !== 'cancelled' &&
-                            canTransitionRevision(detail.status, s as RevisionStatus),
-                        )
-                        .map(([s, label]) => (
-                          <option key={s} value={s}>
-                            {label}
-                          </option>
-                        ))}
-                    </select>
-                  </label>
-                  <label>
-                    처리 답변 <small>완료·종료 시 필수</small>
+                    <span className={styles.fieldHead}>
+                      처리 답변 <small>완료·종료 시 필수</small>
+                    </span>
                     <textarea
                       rows={4}
                       value={response}

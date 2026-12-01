@@ -336,12 +336,6 @@ export default function HamburgerMenu({
           aria-modal="true"
           aria-labelledby="rdwiki-menu-title"
         >
-          <div className={styles.ambient} aria-hidden="true">
-            <span />
-            <span />
-            <span />
-          </div>
-
           <header className={styles.header}>
             <Link
               href="/"
@@ -408,14 +402,6 @@ export default function HamburgerMenu({
               </div>
 
               <div className={styles.welcomeBody}>
-                <p className={styles.eyebrow}>
-                  {authChecking
-                    ? 'CHECKING ACCOUNT'
-                    : effectiveLoggedIn
-                      ? 'WELCOME BACK'
-                      : 'WELCOME TO RDWIKI'}
-                </p>
-
                 <h2 id="rdwiki-menu-title">
                   {authChecking
                     ? '로그인 상태 확인 중'
@@ -429,11 +415,7 @@ export default function HamburgerMenu({
                     '현재 계정과 관리 권한을 확인하고 있습니다.'
                   ) : effectiveLoggedIn ? (
                     canManage ? (
-                      <>
-                        렌독위키 관리 도구와
-                        <br />
-                        개인 메뉴를 이용할 수 있습니다.
-                      </>
+                      '관리 도구와 개인 메뉴를 이용할 수 있습니다.'
                     ) : (
                       '마이페이지에서 계정 설정과 내 수정 요청을 확인할 수 있습니다.'
                     )
@@ -447,11 +429,7 @@ export default function HamburgerMenu({
             {effectiveLoggedIn && canManage && roleLoaded && (
               <section className={styles.menuSection} aria-labelledby="manage-menu-heading">
                 <div className={styles.sectionHeading}>
-                  <div>
-                    <p className={styles.eyebrow}>RDWIKI TOOLS</p>
-
-                    <h3 id="manage-menu-heading">관리 메뉴</h3>
-                  </div>
+                  <h3 id="manage-menu-heading">관리 메뉴</h3>
                 </div>
 
                 <nav className={styles.menuList} aria-label="관리 도구">

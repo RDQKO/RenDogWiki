@@ -1241,6 +1241,7 @@
   align-items: center;
   justify-content: center;
   text-align: center;
+  word-break: keep-all;
 }
 
 .custum-file-upload .text span {
