@@ -91,6 +91,11 @@ export default function WikiSelect({
             if (!root.current?.contains(event.relatedTarget as Node)) setOpen(false);
           }}
           onKeyDown={(event) => {
+            if (event.key === 'Tab') {
+              setOpen(false);
+              trigger.current?.focus({ preventScroll: true });
+              return;
+            }
             event.stopPropagation();
             if (event.key === 'Escape') {
               event.preventDefault();
@@ -109,7 +114,7 @@ export default function WikiSelect({
             } else if (event.key === 'Enter' || event.key === ' ') {
               event.preventDefault();
               choose(active);
-            } else if (event.key === 'Tab') setOpen(false);
+            }
           }}
         >
           {options.map((option, index) => (

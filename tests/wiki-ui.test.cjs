@@ -482,6 +482,31 @@ test('wiki-styled listbox stays inside the dialog and Escape closes the list bef
  assert.equal(selected,'outdated');assert.match(trigger.textContent,/오래된 정보/);assert.equal(document.querySelector('[role=listbox]'),null);
 });
 
+test('Tab from an open listbox preserves the modal focus order in both directions', async () => {
+  await cleanup();
+  const selectLoad = makeLoader({}, globals);
+  const Select = selectLoad('app/components/common/WikiSelect.tsx').default;
+  await render(h(ModalCard, { open: true, title: '선택 검증', onClose() {} },
+    h(Select, { label: '요청 유형', value: 'error', onChange() {}, options: [{ value: 'error', label: '내용 오류' }] })));
+  const panel = document.querySelector('[role=dialog]');
+  const trigger = panel.querySelector('[aria-haspopup=listbox]');
+  const close = panel.querySelector('[aria-label="닫기"]');
+
+  await click(trigger);
+  const forward = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+  await act(async () => document.activeElement.dispatchEvent(forward));
+  assert.equal(document.querySelector('[role=listbox]'), null);
+  assert.equal(forward.defaultPrevented, true, 'the last control must reach the modal Tab trap');
+  assert.equal(document.activeElement, close, 'forward Tab wraps to the first dialog control');
+
+  await click(trigger);
+  const backward = new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true });
+  await act(async () => document.activeElement.dispatchEvent(backward));
+  assert.equal(document.querySelector('[role=listbox]'), null);
+  assert.equal(backward.defaultPrevented, false, 'Shift+Tab can continue to the preceding dialog control');
+  assert.equal(document.activeElement, trigger, 'restore the trigger before the browser moves focus');
+});
+
 test('hamburger hides management from guests and ordinary members and shows one pending badge for staff',async()=>{
  await cleanup();let pending=3;const urls=[];
  let auth={user:null,role:'guest',loggedIn:false,loading:false,hydrated:true,degraded:false,refreshAuth:async()=>{}};
