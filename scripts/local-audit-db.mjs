@@ -6,10 +6,13 @@ import { PGLiteSocketServer } from '@electric-sql/pglite-socket';
 import bcrypt from 'bcryptjs';
 import { imageReplacementSchema } from './setup-image-replacements.mjs';
 import { documentSaveRequestSchema } from './setup-document-save-requests.mjs';
+import { wikiRevisionSchema } from './setup-wiki-revision-workflow.mjs';
 const db = await PGlite.create({ extensions: { pg_trgm } });
 await db.exec(await readFile(new URL('../tests/fixtures/wiki.sql', import.meta.url),'utf8'));
 await db.exec(imageReplacementSchema);
 await db.exec(documentSaveRequestSchema);
+await db.exec(wikiRevisionSchema);
+await db.exec("INSERT INTO image_folders(id,name,parent_id,uploader) VALUES(1,'검증 이미지',NULL,'Writer'),(2,'무기',1,'Writer'),(3,'보관함',NULL,'Writer')");
 await db.exec(`INSERT INTO images(id,name,folder_id,uploader,mime_type,s3_key,url,revision) VALUES
   (1,'교체 검증 이미지',1,'Writer','image/png','images/1/http-new.png','https://rdwiki.s3.ap-southeast-2.amazonaws.com/images/1/http-new.png',1),
   (2,'다른 작성자 이미지',1,'Other','image/png','images/1/http-other.png','https://rdwiki.s3.ap-southeast-2.amazonaws.com/images/1/http-other.png',0);

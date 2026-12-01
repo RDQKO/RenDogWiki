@@ -399,3 +399,66 @@ test('management distinguishes a temporary permission lookup outage from access 
   fail = false; await click(button('다시 확인'));
   assert.match(document.body.textContent, /관리 내용/); assert.equal(document.querySelector('[role="dialog"]'), null);
 });
+
+test('document metadata is visible and revision request retries retain text and the submission key', async () => {
+  await cleanup();
+  let auth={loggedIn:false,loading:false,degraded:false,refreshAuth:async()=>{}},posts=[];
+  const workflowLoad=makeLoader({
+    '@/components/auth/AuthProvider':{useAuth:()=>auth},
+    'next/link':{__esModule:true,default:props=>h('a',{href:props.href},props.children)},
+  },{...globals,crypto:require('node:crypto').webcrypto});
+  const Meta=workflowLoad('app/components/wiki/DocumentMetaBar.tsx').default;
+  const ui=await render(h(Meta,{documentId:74,title:'테스트 문서',updatedAt:'2026-12-01T01:02:00Z'}));
+  assert.equal(document.querySelector('time').textContent,'2026.12.01 10:02');
+  await click(button('수정 요청'));assert.match(document.querySelector('[role=dialog]').textContent,/로그인하면/);
+  assert.equal(document.querySelector('[role=dialog] a').getAttribute('href'),'/login?next=%2Fwiki%3Fid%3D74');
+  await click(button('닫기'));
+  auth={...auth,loggedIn:true};await ui.rerender(h(Meta,{documentId:74,title:'테스트 문서',updatedAt:'2026-12-01T01:02:00Z'}));
+  await click(button('수정 요청'));
+  const {Simulate}=require('react-dom/test-utils');
+  await act(async()=>Simulate.change(document.querySelector('textarea'),{target:{value:'실제 입장 조건과 문서의 수치가 서로 다릅니다.'}}));
+  fetchMock=async(url,opts)=>{posts.push(JSON.parse(opts.body));return posts.length===1?Response.json({error:'일시적인 연결 오류'},{status:503}):Response.json({id:42},{status:201});};
+  const submit=()=>document.querySelector('form').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
+  await act(async()=>submit());assert.match(document.body.textContent,/일시적인 연결 오류/);assert.match(document.querySelector('textarea').value,/입장 조건/);
+  await act(async()=>submit());assert.equal(posts[0].clientRequestId,posts[1].clientRequestId);assert.equal(posts[1].documentId,74);
+  assert.equal(document.querySelector('[role=dialog] a').getAttribute('href'),'/mypage?request=42');
+});
+
+test('my page updates nicknames with newName and a degraded lookup does not redirect to login', async()=>{
+  await cleanup();let calls=[],destination;
+  let auth={user:{id:1,username:'writer',email:'writer@example.test',minecraft_name:'Writer',role:'writer'},role:'writer',loggedIn:true,loading:false,hydrated:true,degraded:false,clearAuth(){},refreshAuth:async()=>{},setAuthFromPayload(payload){auth={...auth,...payload};}};
+  const workflowLoad=makeLoader({
+    '@/components/auth/AuthProvider':{useAuth:()=>auth},
+    '@/components/common/Header':{__esModule:true,default:()=>null},
+    '@/components/common/ManagedImage':{__esModule:true,default:props=>h('img',props)},
+    'next/link':{__esModule:true,default:props=>h('a',{href:props.href},props.children)},
+    'next/navigation':{useRouter:()=>({push:url=>destination=url})},
+  },{...globals,TextEncoder});
+  fetchMock=async(url,opts)=>{if(url==='/api/profile/minecraft-name'){calls.push(JSON.parse(opts.body));return Response.json({message:'변경 완료',user:{...auth.user,minecraft_name:'NewWriter'}});}return Response.json({items:[],counts:{},nextCursor:null});};
+  const Page=workflowLoad('app/mypage/page.tsx').default;const ui=await render(h(Page));
+  await click(button('닉네임 변경'));
+  const {Simulate}=require('react-dom/test-utils');await act(async()=>Simulate.change(document.querySelector('[role=dialog] input'),{target:{value:'NewWriter'}}));
+  await act(async()=>document.querySelector('form').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})));
+  assert.deepEqual(calls,[{newName:'NewWriter'}]);assert.match(document.body.textContent,/NewWriter/);
+  auth={...auth,degraded:true};await ui.rerender(h(Page));assert.equal(destination,undefined);assert.match(document.body.textContent,/확인이 지연/);
+});
+
+test('image manager global filters keep folder paths and external drops reach the upload modal',async()=>{
+  await cleanup();window.localStorage.clear();const urls=[];
+  const workflowLoad=makeLoader({
+    '@/components/auth/AuthProvider':{useAuth:()=>({user:{id:1,minecraft_name:'Writer',role:'writer'},role:'writer'})},
+    '@/components/common/Header':{__esModule:true,default:()=>null},
+    '@/components/common/ManagedImage':{__esModule:true,default:props=>h('img',props)},
+    'next/link':{__esModule:true,default:props=>h('a',{href:props.href},props.children)},
+  },globals);
+  fetchMock=async url=>{urls.push(String(url));if(String(url).includes('/folder/list'))return Response.json([{id:1,name:'상위',parent_id:null,uploader:'Writer'},{id:2,name:'무기',parent_id:1,uploader:'Writer'}]);return Response.json({items:String(url).includes('scope=all')?[{id:1,name:'검.png',folder_id:2,url:'/local.png',mime_type:'image/png',uploader:'Writer',variant_styles:['3d']}]:[],total:String(url).includes('scope=all')?1:0,nextOffset:null});};
+  const Page=workflowLoad('app/manage/image/page.tsx').default;await render(h(Page));
+  const {Simulate}=require('react-dom/test-utils');
+  await act(async()=>Simulate.change(document.querySelector('[aria-label="미디어 검색 범위"]'),{target:{value:'all'}}));
+  assert.ok(urls.some(url=>url.includes('scope=all')));assert.match(document.querySelector('.image-explorer-thumbnail').textContent,/3D/);assert.match(document.querySelector('.image-explorer-thumbnail').textContent,/상위 \/ 무기/);
+  const folderButton=[...document.querySelectorAll('.folder-btn')].find(el=>el.querySelector('.folder-name')?.textContent==='상위');await click(folderButton);
+  const area=document.querySelector('.image-explorer-filelist-outer');
+  await act(async()=>drop(area,[]));assert.equal(document.querySelector('[role=dialog]'),null,'an internal drag must not open file upload');
+  await act(async()=>drop(area,[new File(['pixels'],'드롭 전달.png',{type:'image/png'})]));
+  assert.match(document.querySelector('[role=dialog]').textContent,/드롭 전달.png/);assert.equal(button('업로드').disabled,false);
+});

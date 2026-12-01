@@ -1,0 +1,245 @@
+.folderSearch {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 0 0 12px;
+  padding: 10px 11px;
+  border: 1px solid var(--media-line, #cbd8cc);
+  background: var(--media-bg, #fff);
+  color: var(--foreground);
+  border-radius: 9px;
+  font: inherit;
+  font-size: 13px;
+}
+.breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+  margin-top: 10px;
+  line-height: 1.7;
+}
+.breadcrumbs button {
+  background: none;
+  border: 0;
+  font: inherit;
+  font-size: 12px;
+  color: var(--media-accent, #4b7552);
+  cursor: pointer;
+  padding: 2px 4px;
+}
+.breadcrumbs button:hover {
+  text-decoration: underline;
+}
+.breadcrumbs span {
+  color: var(--media-muted, #758477);
+  font-size: 12px;
+}
+.filters {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 0 22px 16px;
+}
+.filters label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--media-muted, #657368);
+}
+.filters select {
+  padding: 7px 9px;
+  border: 1px solid var(--media-line, #cbd8cc);
+  border-radius: 8px;
+  background: var(--media-bg, #fff);
+  color: var(--foreground);
+  font: inherit;
+  max-width: 180px;
+}
+.filters button,
+.more button {
+  padding: 8px 13px;
+  border: 1px solid var(--media-line, #cbd8cc);
+  background: var(--media-bg, #fff);
+  color: var(--media-accent, #327344);
+  border-radius: 9px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+.summary {
+  font-size: 12px;
+  color: var(--media-muted, #657368);
+  margin-left: auto;
+}
+.more {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+  font-size: 12px;
+  color: var(--media-muted, #657368);
+}
+.path {
+  display: block;
+  width: 100%;
+  font-size: 10px;
+  line-height: 1.5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--media-muted, #657368);
+}
+.styles {
+  display: flex;
+  gap: 3px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.styles span {
+  font-size: 10px;
+  background: var(--media-soft, #edf6e9);
+  color: var(--media-accent, #327344);
+  padding: 2px 5px;
+  border-radius: 4px;
+}
+.error {
+  padding: 14px 22px;
+  color: #b23333;
+  font-size: 13px;
+}
+.usageName {
+  font-weight: 750;
+  overflow-wrap: anywhere;
+}
+.usageList {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.usageList li {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+  padding: 10px 12px;
+  background: var(--media-soft, #edf6e9);
+  border-radius: 8px;
+}
+.usageList span {
+  font-size: 11px;
+  color: var(--media-muted, #657368);
+  flex-shrink: 0;
+  min-width: 55px;
+}
+.usageList a {
+  font-size: 13px;
+  color: var(--media-accent, #327344);
+  overflow-wrap: anywhere;
+}
+.note {
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--media-muted, #657368);
+}
+:global(:root[data-theme='dark']) .folderSearch,
+:global(:root[data-theme='dark']) .filters,
+:global(:root[data-theme='dark']) .breadcrumbs,
+:global(:root[data-theme='dark']) .more,
+:global(:root[data-theme='dark']) .styles,
+:global(:root[data-theme='dark']) .usageList {
+  --media-line: #405044;
+  --media-bg: #202922;
+  --media-accent: #a3d6a3;
+  --media-muted: #afbdaf;
+  --media-soft: #293b2c;
+}
+@media (max-width: 650px) {
+  .filters {
+    padding: 0 12px 12px;
+    gap: 8px;
+  }
+  .filters label {
+    font-size: 11px;
+  }
+  .filters select {
+    max-width: 145px;
+  }
+  .summary {
+    width: 100%;
+    margin-left: 0;
+  }
+  .usageList li {
+    align-items: flex-start;
+  }
+}
+
+/* The manager now has a header, filters, optional notice and a scrolling list. */
+.content:global(.image-explorer-content) {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.content > :global(.image-explorer-header-bar) {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  flex: 0 0 auto;
+  gap: 16px;
+}
+.content :global(.image-explorer-heading) {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+.content :global(.image-explorer-toolbar) {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+}
+.content :global(.toolbar-search) {
+  flex: 1 1 230px;
+  min-width: 160px;
+  max-width: 380px;
+}
+.content :global(.image-explorer-header-btns) {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  gap: 6px;
+  max-width: 100%;
+  min-width: 0;
+}
+.content > .filters {
+  flex: 0 0 auto;
+}
+.content > :global(.image-explorer-filelist-outer) {
+  flex: 1 1 auto;
+  min-height: 240px;
+  overflow: auto;
+}
+@media (max-width: 650px) {
+  .content > :global(.image-explorer-header-bar) {
+    padding: 18px 14px;
+  }
+  .content :global(.toolbar-search) {
+    max-width: none;
+    flex-basis: 100%;
+  }
+  .content :global(.image-explorer-header-btns) {
+    width: 100%;
+  }
+  .content :global(.image-explorer-filelist-outer) {
+    min-height: 320px;
+  }
+}

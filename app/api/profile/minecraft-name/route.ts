@@ -10,19 +10,15 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { sql } from '@/wiki/lib/db';
-import { getAuthUser } from '@/app/wiki/lib/auth';
-import jwt from 'jsonwebtoken';
+import { requireAuth } from '@/wiki/lib/requireRole';
+import { accountAttempt, setSessionCookie } from '@/wiki/lib/accountSecurity';
+import { jsonOriginError } from '@/wiki/lib/requestSecurity';
 import { logActivity } from '@wiki/lib/activity';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
-const JWT_SECRET: string = (() => {
-  const value = process.env.JWT_SECRET;
-  if (!value) throw new Error('JWT_SECRET is not set');
-  return value;
-})();
 // 자바 에디션 닉네임 규칙: 영문/숫자/언더스코어, 3~16자
 const NAME_RE = /^[A-Za-z0-9_]{3,16}$/;
 
@@ -51,16 +47,18 @@ async function verifyMojangName(name: string): Promise<boolean> {
 }
 
 export async function PATCH(req: NextRequest) {
+  const originError = jsonOriginError(req); if (originError) return originError;
   try {
     // 1) 인증
-    const auth = await getAuthUser();
-    if (!auth) {
+    const verifiedAuth = await requireAuth();
+    if (!verifiedAuth.ok) {
       return NextResponse.json(
         { error: '인증 필요' },
         { status: 401, headers: { 'Cache-Control': 'no-store' } }
       );
     }
 
+    const auth = verifiedAuth.user;
     // 2) 입력 파싱/검증
     const body = await req.json().catch(() => null);
     const raw = typeof body?.newName === 'string' ? body.newName : '';
@@ -79,6 +77,8 @@ export async function PATCH(req: NextRequest) {
       );
     }
 
+    if (newName === auth.minecraft_name) return NextResponse.json({message:'현재 닉네임과 같습니다.',user:auth},{headers:{'Cache-Control':'no-store'}});
+    const limited = await accountAttempt(auth.id,'rename'); if (limited) return limited;
     // 3) Mojang 검증 -> 존재하지 않으면 400, 통신 실패면 502
     try {
       const ok = await verifyMojangName(newName);
@@ -97,7 +97,7 @@ export async function PATCH(req: NextRequest) {
 
     // 4) 중복 검사(본인 제외)
     const dup = await sql`
-      SELECT id FROM users WHERE minecraft_name = ${newName} AND id <> ${auth.id}
+      SELECT id FROM users WHERE lower(minecraft_name) = lower(${newName}) AND id <> ${auth.id}
     `;
     if (Array.isArray(dup) && dup.length > 0) {
       return NextResponse.json(
@@ -107,41 +107,18 @@ export async function PATCH(req: NextRequest) {
     }
 
     // 5) 업데이트
-    await sql`UPDATE users SET minecraft_name = ${newName} WHERE id = ${auth.id}`;
-
-    // 6) 최신 유저 조회
-    const rows = await sql`
-      SELECT id, username, email, minecraft_name
-      FROM users
-      WHERE id = ${auth.id}
-      LIMIT 1
-    `;
-    if (!Array.isArray(rows) || rows.length === 0) {
-      return NextResponse.json(
-        { error: '사용자 조회 실패' },
-        { status: 500, headers: { 'Cache-Control': 'no-store' } }
-      );
-    }
-    const user = rows[0];
+    const rows = await sql`UPDATE users SET minecraft_name=${newName}
+      WHERE id=${auth.id} AND auth_version=${auth.auth_version??0} AND verified=TRUE
+      RETURNING id,username,email,minecraft_name,role,auth_version,created_at,verified`;
+    const user=rows[0];
+    if(!user)return NextResponse.json({error:'로그인을 다시 해주세요.'},{status:401,headers:{'Cache-Control':'no-store'}});
 
     // 7) 새 JWT 재발급 -> 쿠키 저장
-    const token = jwt.sign(
-      { id: user.id, username: user.username, minecraft_name: user.minecraft_name, email: user.email },
-      JWT_SECRET,
-      { expiresIn: '7d' }
-    );
-
     const res = NextResponse.json(
       { message: '닉네임 변경 완료', user },
       { headers: { 'Cache-Control': 'no-store' } }
     );
-    res.cookies.set('token', token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === 'production',
-      sameSite: 'lax',
-      path: '/',
-      maxAge: 60 * 60 * 24 * 7, // 7일
-    });
+    setSessionCookie(res, user as any);
 
     // 8) 활동 로그
     await logActivity({
@@ -152,7 +129,7 @@ export async function PATCH(req: NextRequest) {
       targetName: user.minecraft_name,
       targetPath: null,
       meta: { before: auth.minecraft_name ?? null, after: user.minecraft_name },
-    });
+    }).catch(error=>console.warn('[profile/minecraft-name] activity log failed',error));
 
     return res;
   } catch (err) {

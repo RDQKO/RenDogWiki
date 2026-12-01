@@ -63,6 +63,8 @@ type MenuItem = {
 };
 
 const menuItems: ReadonlyArray<MenuItem> = [
+  { href:'/manage/requests',title:'수정 요청 관리',description:'문서 오류와 보완 요청을 확인합니다.',tone:'green',icon:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg> },
+  { href:'/manage/requests',title:'수정 요청 관리',description:'접수된 오류와 보완 요청을 확인합니다.',tone:'green',icon:<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v3H7zM5 6H3v15h18V6h-2M7 12h10M7 16h7"/></svg> },
   {
     href: '/manage/image',
     title: '이미지 관리',

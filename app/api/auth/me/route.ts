@@ -13,6 +13,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { sql, runDbRead, isTransientDbError } from '@/wiki/lib/db';
 import { getAuthUser } from '@/wiki/lib/auth';
 import bcrypt from 'bcryptjs';
+import { requireAuth } from '@/wiki/lib/requireRole';
+import { jsonOriginError } from '@/wiki/lib/requestSecurity';
+import { accountAttempt } from '@/wiki/lib/accountSecurity';
 
 type Role = 'guest' | 'writer' | 'admin';
 
@@ -58,15 +61,17 @@ export async function GET(req: NextRequest) {
         minecraft_name: string;
         role?: string | null;
         verified: boolean;
+        auth_version?: number;
+        created_at?: string;
       }[]>`
-        SELECT id, username, email, minecraft_name, role, verified
+        SELECT id, username, email, minecraft_name, role, verified, auth_version, created_at
         FROM users
         WHERE id = ${auth.id}
         LIMIT 1
       `);
 
       const row = rows?.[0];
-      if (!row || !row.verified) {
+      if (!row || !row.verified || Number(row.auth_version??0)!==Number(auth.auth_version??0)) {
         const response = NextResponse.json({ loggedIn: false, user: null, role: 'guest', roles: [], permissions: [] }, { headers: noStoreHeaders() });
         response.cookies.delete('token');
         response.cookies.delete(ROLE_COOKIE);
@@ -83,6 +88,8 @@ export async function GET(req: NextRequest) {
                 username: row.username,
                 email: row.email,
                 minecraft_name: row.minecraft_name,
+                created_at: row.created_at,
+                verified: row.verified,
                 role,
               }
             : {
@@ -127,15 +134,18 @@ export async function GET(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
+  const originError = jsonOriginError(req); if (originError) return originError;
   try {
-    const auth = await getAuthUser();
-    if (!auth) {
+    const verifiedAuth = await requireAuth();
+    if (!verifiedAuth.ok) {
       return NextResponse.json(
         { error: '인증 필요' },
         { status: 401, headers: noStoreHeaders() }
       );
     }
 
+    const auth = verifiedAuth.user;
+    const limited = await accountAttempt(auth.id,'delete'); if (limited) return limited;
     const body = await req.json().catch(() => null);
     const password = typeof body?.password === 'string' ? body.password : '';
 

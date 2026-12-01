@@ -38,6 +38,7 @@ type UserRow = {
   minecraft_name: string;
   password_hash: string;
   verified: boolean;
+  auth_version?: number;
   role?: string | null;
 };
 
@@ -221,7 +222,7 @@ export async function POST(req: NextRequest) {
 
     // 3) 사용자 조회 -> 필요한 컬럼만 + LIMIT 1
     const rows = (await sql`
-      SELECT id, username, email, minecraft_name, password_hash, verified, role
+      SELECT id, username, email, minecraft_name, password_hash, verified, role, auth_version
       FROM users
       WHERE username = ${username}
       LIMIT 1
@@ -255,6 +256,7 @@ export async function POST(req: NextRequest) {
         id: user.id,
         username: user.username,
         minecraft_name: user.minecraft_name,
+        auth_version: user.auth_version ?? 0,
         email: user.email,
       },
       JWT_SECRET,

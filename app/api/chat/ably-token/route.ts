@@ -10,7 +10,7 @@
  */
 
 import { NextResponse } from 'next/server';
-import { getAuthUser } from '@/wiki/lib/auth';
+import { requireAuth } from '@/wiki/lib/requireRole';
 
 // 빌드/프리렌더 단계에서 정적 개입을 막고, Ably는 Node 런타임에서만 다룸
 export const runtime = 'nodejs';
@@ -28,8 +28,8 @@ export async function GET() {
     }
 
     // 2) 사용자 식별 -> 토큰 clientId
-    const me = await getAuthUser();
-    const clientId = me ? `user:${me.id}` : 'anon';
+    const auth = await requireAuth();
+    const clientId = auth.ok ? `user:${auth.user.id}` : 'anon';
 
     // 3) Ably SDK를 요청 시점에만 로드(빌드 타임 실행 방지)
     const Ably = (await import('ably')).default; // promises 빌드 사용

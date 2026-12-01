@@ -4,6 +4,7 @@
 //  + 문서 제목 오른쪽 링크 복사 버튼: 클릭 시 ✔ 애니메이션)
 // =============================================
 'use client';
+import DocumentMetaBar from '@/components/wiki/DocumentMetaBar';
 import ManagedImage from '@/components/common/ManagedImage';
 
 
@@ -3028,6 +3029,7 @@ export default function WikiPageInner({ user: initialUser }: Props) {
                     <FaqAddButton onClick={() => setShowNewFaq(true)} />
                   )}
                 </div>
+                {selectedDocId && <DocumentMetaBar key={selectedDocId} documentId={selectedDocId} title={selectedDocTitle || '렌독 위키'} updatedAt={currentDoc?.updated_at} />}
               </>
             )}
 
