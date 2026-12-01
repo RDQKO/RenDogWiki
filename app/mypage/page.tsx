@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/auth/AuthProvider';
@@ -168,7 +169,7 @@ export default function MyPage() {
                   </button>
                 </p>
               )}
-              <section className={styles.profileBanner} aria-label="내 프로필">
+              <section className={styles.profileBanner} aria-label="내 프로필" data-role={auth.role}>
                 <div className={styles.avatar} aria-hidden="true">
                   {avatarFailed ? (
                     user.minecraft_name.slice(0, 1).toUpperCase()
@@ -217,8 +218,8 @@ export default function MyPage() {
               <div className={styles.grid}>
                 <section className={styles.card}>
                   <header className={styles.cardHeading}>
-                    <span className={styles.cardIcon}>
-                      <AccountIcon kind="profile" />
+                    <span className={styles.cardIcon} data-tone="green" aria-hidden="true">
+                      <Image src="/images/home/icons/collection-book.png" alt="" width={44} height={44} />
                     </span>
                     <div>
                       <h2>계정 정보</h2>
@@ -246,8 +247,8 @@ export default function MyPage() {
                 </section>
                 <section className={styles.card}>
                   <header className={styles.cardHeading}>
-                    <span className={styles.cardIcon}>
-                      <AccountIcon kind="key" />
+                    <span className={styles.cardIcon} data-tone="mint" aria-hidden="true">
+                      <Image src="/images/home/icons/system.png" alt="" width={44} height={44} />
                     </span>
                     <div>
                       <h2>보안 및 계정 관리</h2>
@@ -282,7 +283,19 @@ export default function MyPage() {
                   </div>
                 </section>
               </div>
-              <RevisionRequestsPanel />
+              <RevisionRequestsPanel
+                className={styles.requestsCard}
+                icon={
+                  <span className={styles.cardIcon} data-tone="blue" aria-hidden="true">
+                    <Image
+                      src="/images/home/icons/recent-updates.png"
+                      alt=""
+                      width={44}
+                      height={44}
+                    />
+                  </span>
+                }
+              />
               {setting && (
                 <AccountSetting
                   kind={setting}

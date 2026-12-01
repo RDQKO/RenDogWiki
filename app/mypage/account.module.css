@@ -486,3 +486,382 @@
     display: none;
   }
 }
+
+/* =============================================
+ * 위키 분위기 테마 (2026-12-01)
+ *
+ * 홈 화면과 같은 시각 언어를 쓴다.
+ * - 프로필: 홈 히어로 풍경(홈에서 이미 받은 이미지 재사용) + 흰 안개
+ * - 카드: 홈 카드의 둥근 모서리·옅은 그림자·일러스트 아이콘 타일
+ * - 제목: 홈 제목 글꼴(NanumSquareNeo)
+ * - 배경: 로그인 화면과 같은 옅은 초록 빛 번짐
+ * ============================================= */
+
+.root {
+  background:
+    radial-gradient(circle at 6% 4%, rgba(194, 232, 188, 0.42), transparent 30%),
+    radial-gradient(circle at 96% 92%, rgba(184, 226, 210, 0.36), transparent 32%),
+    var(--background, #fff);
+}
+
+.root .heading h1,
+.root .cardHeading h2,
+.root .requestsCard h2,
+.root .profileIdentity h2 {
+  font-family: 'NanumSquareNeo', Pretendard, 'Malgun Gothic', system-ui, sans-serif;
+  font-synthesis: none;
+}
+
+.root .heading h1 {
+  color: #1d6433;
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+}
+
+/* ----- 프로필 히어로 ----- */
+.root .profileBanner {
+  position: relative;
+  isolation: isolate;
+  min-height: 150px;
+  overflow: hidden;
+  padding: 26px 28px;
+  border: 1px solid rgba(105, 170, 106, 0.28);
+  border-radius: 22px;
+  background: #eaf5e4;
+  box-shadow: 0 14px 34px rgba(58, 111, 67, 0.1);
+}
+
+.root .profileBanner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: url('/images/home/home-hero-background.png') center 58% / cover no-repeat;
+  filter: saturate(0.95) brightness(1.03);
+}
+
+/* 왼쪽(이름 쪽)은 안개를 진하게 깔아 글자가 풍경에 묻히지 않게 한다. */
+.root .profileBanner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(250, 253, 247, 0.94) 0%,
+      rgba(250, 253, 247, 0.82) 38%,
+      rgba(250, 253, 247, 0.35) 72%,
+      rgba(250, 253, 247, 0.2) 100%
+    );
+}
+
+.root .avatar {
+  width: 84px;
+  height: 84px;
+  padding: 6px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 20px;
+  background: #fffdf6;
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.9),
+    0 10px 22px rgba(43, 88, 52, 0.22);
+  color: #2c7a40;
+  font-size: 34px;
+}
+
+.root .avatar img {
+  border-radius: 12px;
+}
+
+.root .profileIdentity h2 {
+  margin: 6px 0 2px;
+  color: #17351f;
+  font-size: 26px;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+}
+
+.root .profileIdentity p {
+  color: #4c6151;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.root .role {
+  padding: 4px 10px;
+  border: 1px solid rgba(59, 140, 75, 0.25);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.86);
+  color: #2c7a40;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.root .profileBanner[data-role='admin'] .role {
+  border-color: rgba(201, 138, 69, 0.4);
+  color: #9a5b12;
+}
+
+.root .profileActions .outlineButton,
+.root .profileActions .quietButton {
+  min-height: 38px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.82);
+  color: #2b4632;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 4px 12px rgba(43, 88, 52, 0.1);
+}
+
+.root .profileActions .outlineButton:hover,
+.root .profileActions .quietButton:hover {
+  background: #fff;
+  color: #2c7a40;
+}
+
+/* ----- 카드 ----- */
+.root .card,
+.root .requestsCard {
+  border: 1px solid rgba(105, 170, 106, 0.2);
+  border-radius: 20px;
+  background: var(--rd-panel, #fff);
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.045);
+}
+
+.root .cardHeading {
+  gap: 13px;
+}
+
+.root .cardHeading h2,
+.root .requestsCard h2 {
+  color: var(--rd-ink, #18231b);
+  font-size: 18px;
+  font-weight: 900;
+}
+
+/* 홈 카테고리 카드와 같은 일러스트 아이콘 타일 */
+.root .cardIcon {
+  flex: 0 0 52px;
+  width: 52px;
+  height: 52px;
+  padding: 5px;
+  box-sizing: border-box;
+  border-radius: 16px;
+  background: #e6f5e5;
+}
+
+.root .cardIcon[data-tone='mint'] {
+  background: #e4f8ef;
+}
+
+.root .cardIcon[data-tone='blue'] {
+  background: #e6f3ff;
+}
+
+.root .cardIcon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* 계정 정보: 항목을 옅은 줄무늬 목록으로 */
+.root .info {
+  gap: 0;
+  border: 1px solid var(--rd-line, #e1e9de);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.root .info > div {
+  padding: 11px 14px;
+  background: var(--rd-panel, #fff);
+}
+
+.root .info > div:nth-child(odd) {
+  background: var(--rd-panel-soft, #f7fbf5);
+}
+
+.root .info > div + div {
+  border-top: 1px solid var(--rd-line, #e1e9de);
+}
+
+.root .info dt {
+  font-weight: 700;
+}
+
+/* 보안 항목: 작은 아이콘을 초록 타일로 */
+.root .actionIcon {
+  border-radius: 11px;
+  background: var(--rd-brand-soft, #e8f5e4);
+}
+
+.root .actionRow:hover .arrow {
+  color: var(--rd-brand-strong, #2c7a40);
+  transform: translateX(2px);
+}
+
+.root .arrow {
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+
+/* 내 수정 요청 */
+.root .requestsCard {
+  padding: 20px 22px;
+}
+
+.root .requestsCard > div:first-child {
+  gap: 13px;
+}
+
+/* ----- 다크 모드 ----- */
+:global(:root[data-theme='dark']) .root {
+  background:
+    radial-gradient(circle at 6% 4%, rgba(60, 120, 72, 0.22), transparent 32%),
+    radial-gradient(circle at 96% 92%, rgba(40, 100, 90, 0.2), transparent 34%),
+    var(--background, #0b1220);
+}
+
+:global(:root[data-theme='dark']) .root .heading h1 {
+  color: #9fdcac;
+}
+
+:global(:root[data-theme='dark']) .root .profileBanner {
+  border-color: rgba(128, 202, 143, 0.22);
+  background: #0f1d18;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.32);
+}
+
+:global(:root[data-theme='dark']) .root .profileBanner::before {
+  background-image: url('/images/home/home-hero-background-dark.png');
+  filter: saturate(0.85) brightness(0.85);
+}
+
+:global(:root[data-theme='dark']) .root .profileBanner::after {
+  background: linear-gradient(
+    90deg,
+    rgba(9, 18, 26, 0.92) 0%,
+    rgba(9, 18, 26, 0.78) 38%,
+    rgba(9, 18, 26, 0.35) 72%,
+    rgba(9, 18, 26, 0.2) 100%
+  );
+}
+
+:global(:root[data-theme='dark']) .root .avatar {
+  background: #182a22;
+  box-shadow:
+    0 0 0 3px rgba(128, 202, 143, 0.25),
+    0 10px 22px rgba(0, 0, 0, 0.4);
+  color: #a3e3b3;
+}
+
+:global(:root[data-theme='dark']) .root .profileIdentity h2 {
+  color: #f0f7f1;
+}
+
+:global(:root[data-theme='dark']) .root .profileIdentity p {
+  color: #b5c6ba;
+}
+
+:global(:root[data-theme='dark']) .root .role {
+  border-color: rgba(128, 202, 143, 0.3);
+  background: rgba(20, 40, 30, 0.85);
+  color: #a3e3b3;
+}
+
+:global(:root[data-theme='dark']) .root .profileBanner[data-role='admin'] .role {
+  border-color: rgba(240, 180, 100, 0.35);
+  color: #f3c46b;
+}
+
+:global(:root[data-theme='dark']) .root .profileActions .outlineButton,
+:global(:root[data-theme='dark']) .root .profileActions .quietButton {
+  border-color: rgba(128, 202, 143, 0.22);
+  background: rgba(16, 30, 26, 0.82);
+  color: #dbe8de;
+}
+
+:global(:root[data-theme='dark']) .root .card,
+:global(:root[data-theme='dark']) .root .requestsCard {
+  border-color: rgba(128, 202, 143, 0.16);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+}
+
+:global(:root[data-theme='dark']) .root .cardIcon {
+  background: rgba(84, 160, 100, 0.2);
+}
+
+:global(:root[data-theme='dark']) .root .cardIcon[data-tone='mint'] {
+  background: rgba(70, 170, 140, 0.18);
+}
+
+:global(:root[data-theme='dark']) .root .cardIcon[data-tone='blue'] {
+  background: rgba(90, 140, 210, 0.18);
+}
+
+/* ----- 좁은 화면 ----- */
+@media (max-width: 760px) {
+  .root .heading h1 {
+    font-size: 24px;
+  }
+
+  .root .profileBanner {
+    min-height: 0;
+    padding: 18px 16px 16px;
+    border-radius: 18px;
+  }
+
+  /* 세로 배치에서는 안개를 위→아래로 깔아 이름 영역을 덮는다. */
+  .root .profileBanner::after {
+    background: linear-gradient(
+      180deg,
+      rgba(250, 253, 247, 0.6) 0%,
+      rgba(250, 253, 247, 0.9) 60%,
+      rgba(250, 253, 247, 0.95) 100%
+    );
+  }
+
+  :global(:root[data-theme='dark']) .root .profileBanner::after {
+    background: linear-gradient(
+      180deg,
+      rgba(9, 18, 26, 0.55) 0%,
+      rgba(9, 18, 26, 0.88) 60%,
+      rgba(9, 18, 26, 0.94) 100%
+    );
+  }
+
+  .root .avatar {
+    width: 64px;
+    height: 64px;
+    padding: 4px;
+    border-radius: 16px;
+  }
+
+  .root .profileIdentity h2 {
+    font-size: 21px;
+  }
+
+  .root .profileActions {
+    border-top-color: rgba(105, 170, 106, 0.25);
+  }
+
+  .root .cardIcon {
+    flex-basis: 44px;
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+  }
+
+  .root .requestsCard {
+    padding: 18px 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root .arrow {
+    transition: none;
+  }
+}
