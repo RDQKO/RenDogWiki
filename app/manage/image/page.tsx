@@ -10,13 +10,28 @@
 // - 컨텍스트 메뉴 디자인 및 위치 보정
 // =============================================
 'use client';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import {
+  faArrowUpFromBracket,
+  faArrowsRotate,
+  faFolderPlus,
+  faLayerGroup,
+  faMagnifyingGlassLocation,
+  faPen,
+  faTrashCan,
+} from '@fortawesome/free-solid-svg-icons';
 import ManagedImage from '@/components/common/ManagedImage';
+import { useAuth } from '@/components/auth/AuthProvider';
+import ImageUsageModal from '@/components/image/ImageUsageModal';
+import { filterFolderTree, folderPath, isVideoMedia } from '@/wiki/lib/imageManager';
+import mediaStyles from '@/components/image/imageManager.module.css';
 
 
 import {
   useCallback,
   useEffect,
   useMemo,
+  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -49,6 +64,7 @@ type MediaItem = {
   folder_id: number;
   mime_type?: string | null;
   uploader?: string;
+  variant_styles?: string[];
 };
 
 type SelectedItem = MediaItem & {
@@ -72,14 +88,8 @@ type ContextMenuState = {
   target: ContextTarget;
 };
 
-const TREE_STORAGE_KEY = 'imgmgr.treeState';
 const SELECTED_FOLDER_STORAGE_KEY = 'imgmgr.selectedFolder';
 const FAVORITE_FOLDER_STORAGE_KEY = 'imgmgr.favoriteFolders.v1';
-
-function saveTreeState(next: Record<number, boolean>) {
-  if (typeof window === 'undefined') return;
-  writeLocalStorage(TREE_STORAGE_KEY, JSON.stringify(next));
-}
 
 function readFavoriteFolderIds(): number[] {
   if (typeof window === 'undefined') return [];
@@ -384,7 +394,6 @@ function FolderTree({
                       const next = isOpen
                         ? closeFolderSubtree(folder.id, folders, previous)
                         : { ...previous, [folder.id]: true };
-                      saveTreeState(next);
                       return next;
                     });
                   }}
@@ -429,7 +438,8 @@ function FolderTree({
 
 type FileListProps = {
   images: MediaItem[];
-  currentFolderId: number | null;
+  folderPaths: Map<number,string>;
+  showPaths: boolean;
   onSelect: (item: SelectedItem, event: ReactMouseEvent) => void;
   onContextMenuImage: (item: SelectedItem, event: ReactMouseEvent) => void;
   selectedItems: SelectedItem[];
@@ -439,7 +449,8 @@ type FileListProps = {
 
 function FileList({
   images,
-  currentFolderId,
+  folderPaths,
+  showPaths,
   onSelect,
   onContextMenuImage,
   selectedItems,
@@ -448,17 +459,7 @@ function FileList({
 }: FileListProps) {
   const query = searchQuery.trim().toLowerCase();
 
-  const visibleImages = useMemo(
-    () =>
-      images
-        .filter(
-          (image) => Number(image.folder_id) === Number(currentFolderId),
-        )
-        .filter(
-          (image) => !query || image.name.toLowerCase().includes(query),
-        ),
-    [currentFolderId, images, query],
-  );
+  const visibleImages = images;
 
   const selectedIds = useMemo(
     () => new Set(selectedItems.map((item) => item.id)),
@@ -472,7 +473,7 @@ function FileList({
           🖼️
         </span>
         <strong>
-          {query ? '검색 결과가 없습니다.' : '이 폴더에는 미디어가 없습니다.'}
+          {query ? '검색 결과가 없습니다.' : '조건에 맞는 미디어가 없습니다.'}
         </strong>
         <span>
           {query
@@ -486,7 +487,7 @@ function FileList({
   return (
     <div className="image-explorer-filelist">
       {visibleImages.map((image) => {
-        const isVideo = (image.mime_type ?? '').startsWith('video/');
+        const isVideo = isVideoMedia(image);
         const selected = selectedIds.has(image.id);
         const item: SelectedItem = { ...image, type: 'image' };
         const extensionIndex = image.name.lastIndexOf('.');
@@ -524,7 +525,7 @@ function FileList({
               event.stopPropagation();
               onContextMenuImage(item, event);
             }}
-            title={image.name}
+            title={`${image.name} · ${folderPaths.get(image.folder_id)||'미분류 (RDWIKI)'}`}
           >
             <span className="image-explorer-thumbbox">
               {isVideo ? (
@@ -554,6 +555,8 @@ function FileList({
             <span className="thumbnail-label">
               {label.length > 18 ? `${label.slice(0, 18)}…` : label}
             </span>
+            {!isVideo&&<span className={mediaStyles.styles}><span>2D</span>{image.variant_styles?.includes('vanilla')&&<span>바닐라</span>}{image.variant_styles?.includes('3d')&&<span>3D</span>}</span>}
+            {showPaths&&<span className={mediaStyles.path}>{folderPaths.get(image.folder_id)||'미분류 (RDWIKI)'}</span>}
           </button>
         );
       })}
@@ -562,7 +565,7 @@ function FileList({
 }
 
 export default function ImageManagePage() {
-  const [user, setUser] = useState<any>(null);
+  const { user, role } = useAuth();
   const [folders, setFolders] = useState<Folder[]>([]);
   const [images, setImages] = useState<MediaItem[]>([]);
   const [selectedFolder, setSelectedFolder] = useState<number | null>(null);
@@ -586,6 +589,23 @@ export default function ImageManagePage() {
   );
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [debouncedQuery,setDebouncedQuery]=useState('');
+  const [folderQuery,setFolderQuery]=useState('');
+  const [searchScope,setSearchScope]=useState('folder');
+  const [mediaType,setMediaType]=useState('all');
+  const [assignment,setAssignment]=useState('all');
+  const [mediaSort,setMediaSort]=useState('newest');
+  const [mediaTotal,setMediaTotal]=useState(0);
+  const [nextOffset,setNextOffset]=useState<number|null>(null);
+  const [mediaLoading,setMediaLoading]=useState(false);
+  const [mediaMore,setMediaMore]=useState(false);
+  const [mediaError,setMediaError]=useState('');
+  const [folderError,setFolderError]=useState('');
+  const [usageId,setUsageId]=useState<number|null>(null);
+  const [droppedFiles,setDroppedFiles]=useState<File[]>([]);
+  const inventoryRef=useRef<{generation:number;controller:AbortController|null}>({generation:0,controller:null});
+  const contextRef=useRef<HTMLDivElement>(null);
+  useEffect(()=>{const timer=setTimeout(()=>setDebouncedQuery(searchQuery.trim()),250);return()=>clearTimeout(timer);},[searchQuery]);
   const [draggingFolderId, setDraggingFolderId] = useState<number | null>(null);
   const [dragOverFolderId, setDragOverFolderId] = useState<number | null>(null);
   const [draggingImageIds, setDraggingImageIds] = useState<number[] | null>(null);
@@ -595,27 +615,8 @@ export default function ImageManagePage() {
 
   const createFolderLockRef = useRef(false);
 
-  useEffect(() => {
-    void fetch('/api/auth/me', { cache: 'no-store' })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((data) => {
-        setUser(
-          data?.user
-            ? {
-                ...data.user,
-                role: data?.user?.role ?? data?.role ?? 'guest',
-              }
-            : null,
-        );
-      });
+  useEffect(() => {setFavoriteFolderIds(readFavoriteFolderIds());}, []);
 
-    setFavoriteFolderIds(readFavoriteFolderIds());
-  }, []);
-
-  const role: Role =
-    user?.role === 'admin' || user?.role === 'writer'
-      ? user.role
-      : 'guest';
   const isAdmin = role === 'admin';
   const isWriter = role === 'writer';
   const myName = String(user?.minecraft_name ?? '').toLowerCase();
@@ -641,6 +642,7 @@ export default function ImageManagePage() {
         folder_id: Number(image.folder_id),
         mime_type: image.mime_type ? String(image.mime_type) : null,
         uploader: image.uploader ? String(image.uploader) : undefined,
+        variant_styles: Array.isArray(image.variant_styles)?image.variant_styles:[],
       })),
     [],
   );
@@ -651,37 +653,13 @@ export default function ImageManagePage() {
         `/api/image/folder/list?ts=${Date.now()}`,
         { cache: 'no-store' },
       );
+      if(!response.ok)throw new Error('폴더 목록을 불러오지 못했습니다.');
       const raw = await response.json();
       const data = normalizeFolders(raw);
+      setFolderError('');
       setFolders(data);
 
       if (typeof window === 'undefined') return;
-
-      const savedTree = readLocalStorage(TREE_STORAGE_KEY);
-      if (savedTree) {
-        try {
-          const parsed = JSON.parse(savedTree) as Record<string, boolean>;
-          const restored: Record<number, boolean> = {};
-          for (const [key, value] of Object.entries(parsed)) {
-            restored[Number(key)] = Boolean(value);
-          }
-          setTreeState((previous) =>
-            Object.keys(previous).length > 0 ? previous : restored,
-          );
-        } catch {
-          const initial: Record<number, boolean> = {};
-          data.forEach((folder) => {
-            if (folder.parent_id == null) initial[folder.id] = true;
-          });
-          setTreeState(initial);
-        }
-      } else {
-        const initial: Record<number, boolean> = {};
-        data.forEach((folder) => {
-          if (folder.parent_id == null) initial[folder.id] = true;
-        });
-        setTreeState(initial);
-      }
 
       if (!restoreSelection) return;
 
@@ -702,23 +680,34 @@ export default function ImageManagePage() {
     [normalizeFolders],
   );
 
+  const inventoryUrl=useMemo(()=>`/api/image/inventory?folder=${selectedFolder??0}&scope=${searchScope}&type=${mediaType}&assignment=${assignment}&sort=${mediaSort}&q=${encodeURIComponent(debouncedQuery)}`,[selectedFolder,searchScope,mediaType,assignment,mediaSort,debouncedQuery]);
   const refreshImages = useCallback(async () => {
-    if (selectedFolder == null) {
-      setImages([]);
-      return;
-    }
-
-    const response = await fetch(
-      `/api/image/view?folder_id=${selectedFolder}&ts=${Date.now()}`,
-      { cache: 'no-store' },
-    );
-    const raw = await response.json();
-    setImages(normalizeImages(raw));
-  }, [normalizeImages, selectedFolder]);
+    inventoryRef.current.controller?.abort();
+    const controller=new AbortController(),generation=++inventoryRef.current.generation;
+    inventoryRef.current.controller=controller;
+    setMediaLoading(true);setMediaMore(false);setMediaError('');setImages([]);setNextOffset(null);
+    try{
+      const response=await fetch(inventoryUrl,{cache:'no-store',signal:controller.signal});
+      const data=await response.json();if(!response.ok)throw new Error(data.error||'미디어를 불러오지 못했습니다.');
+      if(generation!==inventoryRef.current.generation||controller.signal.aborted)return;
+      setImages(normalizeImages(data.items));setMediaTotal(data.total);setNextOffset(data.nextOffset);
+    }catch(error){if(!controller.signal.aborted&&generation===inventoryRef.current.generation){setMediaError(error instanceof Error?error.message:'서버 연결을 확인해주세요.');setMediaTotal(0);}}
+    finally{if(!controller.signal.aborted&&generation===inventoryRef.current.generation)setMediaLoading(false);}
+  },[inventoryUrl,normalizeImages]);
+  const loadMoreImages=async()=>{
+    if(mediaMore||mediaLoading||nextOffset===null)return;
+    const generation=inventoryRef.current.generation;setMediaMore(true);setMediaError('');
+    try{const r=await fetch(`${inventoryUrl}&offset=${nextOffset}`,{cache:'no-store'}),d=await r.json();if(!r.ok)throw new Error(d.error);if(generation===inventoryRef.current.generation){setImages(old=>[...old,...normalizeImages(d.items)]);setNextOffset(d.nextOffset);setMediaTotal(d.total);}}
+    catch(error){if(generation===inventoryRef.current.generation)setMediaError(error instanceof Error?error.message:'더 불러오지 못했습니다.');}
+    finally{if(generation===inventoryRef.current.generation)setMediaMore(false);}
+  };
+  useEffect(()=>()=>{inventoryRef.current.generation++;inventoryRef.current.controller?.abort();},[]);
 
   useEffect(() => {
-    void reloadFolders({ restoreSelection: true });
+    void reloadFolders({ restoreSelection: true }).catch(error=>setFolderError(error.message));
   }, [reloadFolders]);
+
+  useEffect(()=>()=>inventoryRef.current.controller?.abort(),[]);
 
   useEffect(() => {
     setSelectedItems([]);
@@ -746,6 +735,10 @@ export default function ImageManagePage() {
     [folders],
   );
 
+  const filteredTree=useMemo(()=>filterFolderTree(folders,folderQuery),[folders,folderQuery]);
+  const displayTreeState=useMemo(()=>folderQuery.trim()?{...treeState,...filteredTree.open}:treeState,[treeState,filteredTree.open,folderQuery]);
+  const folderPaths=useMemo(()=>new Map(folders.map(f=>[f.id,folderPath(f.id,folderById).map(p=>p.name).join(' / ')])),[folders,folderById]);
+
   const favoriteFolders = useMemo(
     () =>
       favoriteFolderIds
@@ -756,18 +749,6 @@ export default function ImageManagePage() {
 
   const currentFolder =
     selectedFolder == null ? null : folderById.get(selectedFolder) ?? null;
-
-  const setTreeStatePersisted = useCallback(
-    (updater: SetStateAction<Record<number, boolean>>) => {
-      setTreeState((previous) => {
-        const next =
-          typeof updater === 'function' ? updater(previous) : updater;
-        saveTreeState(next);
-        return next;
-      });
-    },
-    [],
-  );
 
   const getAncestorIds = useCallback(
     (folderId: number) => {
@@ -789,8 +770,9 @@ export default function ImageManagePage() {
   const openFolder = useCallback(
     (folderId: number) => {
       if (!folderById.has(folderId)) return;
+      setSearchScope('folder');setFolderQuery('');
       const ancestors = getAncestorIds(folderId);
-      setTreeStatePersisted((previous) => {
+      setTreeState((previous) => {
         const next = { ...previous };
         ancestors.forEach((id) => {
           next[id] = true;
@@ -801,7 +783,7 @@ export default function ImageManagePage() {
       setSelectedFolderIds([folderId]);
       setSelectedItems([]);
     },
-    [folderById, getAncestorIds, setTreeStatePersisted],
+    [folderById, getAncestorIds],
   );
 
   const toggleFavoriteFolder = useCallback((folderId: number) => {
@@ -816,34 +798,26 @@ export default function ImageManagePage() {
 
   const expandAllFolders = useCallback(() => {
     const next: Record<number, boolean> = {};
-    folders.forEach((folder) => {
-      if (
-        folders.some(
-          (candidate) => Number(candidate.parent_id) === Number(folder.id),
-        )
-      ) {
-        next[folder.id] = true;
-      }
-    });
+    const parents=new Set(folders.map(f=>f.parent_id));
+    folders.forEach(folder=>{if(parents.has(folder.id))next[folder.id]=true;});
     setTreeState(next);
-    saveTreeState(next);
   }, [folders]);
 
   const collapseAllFolders = useCallback(() => {
+    setFolderQuery('');
     const next: Record<number, boolean> = {};
     folders.forEach((folder) => {
       next[folder.id] = false;
     });
     setTreeState(next);
-    saveTreeState(next);
   }, [folders]);
 
   const openContextMenu = useCallback(
     (event: ReactMouseEvent, target: ContextTarget) => {
-      const menuWidth = 220;
-      const menuHeight = target?.type === 'folder' ? 176 : 168;
-      const viewportWidth = window.innerWidth;
-      const viewportHeight = window.innerHeight;
+      const menuWidth = 250;
+      const menuHeight = 320;
+      const viewportWidth = document.documentElement.clientWidth;
+      const viewportHeight = document.documentElement.clientHeight;
       const x = Math.min(event.clientX, viewportWidth - menuWidth - 12);
       const y = Math.min(event.clientY, viewportHeight - menuHeight - 12);
 
@@ -857,6 +831,13 @@ export default function ImageManagePage() {
     [],
   );
 
+  useLayoutEffect(()=>{
+    if(!contextMenu.visible||!contextRef.current)return;
+    const rect=contextRef.current.getBoundingClientRect(),width=document.documentElement.clientWidth,height=document.documentElement.clientHeight;
+    const x=Math.max(8,Math.min(contextMenu.x,width-rect.width-8)),y=Math.max(8,Math.min(contextMenu.y,height-rect.height-8));
+    if(x!==contextMenu.x||y!==contextMenu.y)setContextMenu(old=>({...old,x,y}));
+  },[contextMenu.visible,contextMenu.x,contextMenu.y,contextMenu.target]);
+
   const closeContextMenu = useCallback(() => {
     setContextMenu((previous) => ({ ...previous, visible: false }));
   }, []);
@@ -865,18 +846,19 @@ export default function ImageManagePage() {
     if (!contextMenu.visible) return;
 
     const close = () => closeContextMenu();
+    const onScroll=(event:Event)=>{if(!(event.target instanceof Node)||!contextRef.current?.contains(event.target))close();};
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') close();
     };
 
     window.addEventListener('mousedown', close);
-    window.addEventListener('scroll', close, true);
+    window.addEventListener('scroll', onScroll, true);
     window.addEventListener('resize', close);
     window.addEventListener('keydown', onKeyDown);
 
     return () => {
       window.removeEventListener('mousedown', close);
-      window.removeEventListener('scroll', close, true);
+      window.removeEventListener('scroll', onScroll, true);
       window.removeEventListener('resize', close);
       window.removeEventListener('keydown', onKeyDown);
     };
@@ -892,6 +874,7 @@ export default function ImageManagePage() {
   const onFolderSelect = useCallback(
     (id: number, event: ReactMouseEvent) => {
       const multi = event.ctrlKey || event.metaKey;
+      setSearchScope('folder');
       setSelectedFolder(id);
       setSelectedFolderIds((previous) => {
         if (!multi) return [id];
@@ -990,7 +973,7 @@ export default function ImageManagePage() {
       }
 
       if (newParentId != null) {
-        setTreeStatePersisted((previous) => ({
+        setTreeState((previous) => ({
           ...previous,
           [newParentId]: true,
         }));
@@ -1005,7 +988,6 @@ export default function ImageManagePage() {
       folders,
       getDescendantIds,
       reloadFolders,
-      setTreeStatePersisted,
     ],
   );
 
@@ -1051,7 +1033,7 @@ export default function ImageManagePage() {
       setNewFolderOpen(false);
 
       if (parentId != null) {
-        setTreeStatePersisted((previous) => ({
+        setTreeState((previous) => ({
           ...previous,
           [parentId]: true,
         }));
@@ -1233,7 +1215,7 @@ export default function ImageManagePage() {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       const active = document.activeElement as HTMLElement | null;
-      if (active && ['INPUT', 'TEXTAREA'].includes(active.tagName)) return;
+      if (document.querySelector('[data-rdwiki-modal]')||active?.isContentEditable||active&&['INPUT','TEXTAREA','SELECT'].includes(active.tagName)) return;
 
       if (event.key === 'Delete' || event.key === 'Del') {
         if (selectedItems.length > 0) {
@@ -1403,6 +1385,9 @@ export default function ImageManagePage() {
             </div>
 
             <div className="folder-tree-scroll">
+              <input type="search" className={mediaStyles.folderSearch} placeholder="폴더·경로 검색" aria-label="폴더 검색" value={folderQuery} onChange={e=>setFolderQuery(e.target.value)} maxLength={100}/>
+              {folderError&&<p role="alert" className={mediaStyles.error}>{folderError}<button type="button" onClick={()=>void reloadFolders().catch(e=>setFolderError(e.message))}>다시 확인</button></p>}
+              {folderQuery&&!filteredTree.folders.length&&<p className={mediaStyles.note}>일치하는 폴더가 없습니다.</p>}
               <div
                 className={
                   'folder-row folder-root-row' +
@@ -1417,6 +1402,7 @@ export default function ImageManagePage() {
                   }
                   onClick={() => {
                     setSelectedFolder(null);
+                    setSearchScope('folder');
                     setSelectedFolderIds([]);
                     setSelectedItems([]);
                   }}
@@ -1466,7 +1452,7 @@ export default function ImageManagePage() {
               </div>
 
               <FolderTree
-                folders={folders}
+                folders={filteredTree.folders}
                 parentId={null}
                 activeId={selectedFolder}
                 selectedIds={selectedFolderIds}
@@ -1475,7 +1461,7 @@ export default function ImageManagePage() {
                 editingTarget={editingTarget}
                 setEditingTarget={setEditingTarget}
                 onRename={handleRenameFolder}
-                treeState={treeState}
+                treeState={displayTreeState}
                 setTreeState={setTreeState}
                 openContextMenu={openContextMenu}
                 draggingFolderId={draggingFolderId}
@@ -1490,7 +1476,7 @@ export default function ImageManagePage() {
           </aside>
 
           <section
-            className="image-explorer-content"
+            className={`image-explorer-content ${mediaStyles.content}`}
             onMouseDown={(event) => {
               const target = event.target as HTMLElement;
               if (
@@ -1511,56 +1497,19 @@ export default function ImageManagePage() {
                 <div>
                   <span className="image-explorer-kicker">IMAGE MANAGER</span>
                   <h1 className="image-explorer-title">이미지 업로드/관리</h1>
-                  <p>
-                    {currentFolder
-                      ? `${currentFolder.name} 폴더 · ${images.length}개 미디어`
-                      : '폴더를 선택해 미디어를 관리하세요.'}
-                  </p>
                 </div>
               </div>
 
-              <div className="image-explorer-toolbar">
-                <div className="toolbar-search">
-                  <div className="seg-input">
-                    <svg
-                      className="ico"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="1.8"
-                      aria-hidden="true"
-                    >
-                      <circle cx="11" cy="11" r="7" />
-                      <path d="m20 20-3.5-3.5" strokeLinecap="round" />
-                    </svg>
-                    <input
-                      className="seg-input-field"
-                      placeholder="파일명 검색"
-                      value={searchQuery}
-                      onChange={(event) => setSearchQuery(event.target.value)}
-                      aria-label="파일명 검색"
-                    />
-                    {searchQuery ? (
-                      <button
-                        type="button"
-                        className="seg-input-clear"
-                        onClick={() => setSearchQuery('')}
-                        aria-label="검색어 지우기"
-                        title="검색어 지우기"
-                      >
-                        ×
-                      </button>
-                    ) : null}
-                  </div>
-                </div>
-
-                <div className="image-explorer-header-btns">
+                <div className="image-explorer-header-btns" role="group" aria-label="이미지 관리 도구">
+                  <button type="button" className="seg-btn" title="사용처 보기" aria-label="사용처 보기" disabled={selectedItems.length!==1} onClick={()=>setUsageId(selectedItems[0].id)}><span className="seg-icon" aria-hidden="true"><FontAwesomeIcon icon={faMagnifyingGlassLocation} /></span><span className="seg-label">사용처</span></button>
                   <button
                     type="button"
                     className="seg-btn primary"
+                    title="새 폴더"
+                    aria-label="새 폴더"
                     onClick={() => setNewFolderOpen(true)}
                   >
-                    <span aria-hidden="true">＋</span>
+                    <span className="seg-icon" aria-hidden="true"><FontAwesomeIcon icon={faFolderPlus} /></span>
                     <span className="seg-label">새 폴더</span>
                   </button>
                   <button
@@ -1568,18 +1517,21 @@ export default function ImageManagePage() {
                     className="seg-btn"
                     onClick={() => setUploadOpen(true)}
                     disabled={selectedFolder == null || isMultiSelecting}
+                    aria-label="이미지 업로드"
                     title={
                       isMultiSelecting
                         ? '다중 선택 중에는 업로드할 수 없습니다.'
                         : '업로드'
                     }
                   >
-                    <span aria-hidden="true">⇧</span>
+                    <span className="seg-icon" aria-hidden="true"><FontAwesomeIcon icon={faArrowUpFromBracket} /></span>
                     <span className="seg-label">업로드</span>
                   </button>
                   <button
                     type="button"
                     className="seg-btn danger"
+                    title="삭제"
+                    aria-label="삭제"
                     disabled={deleteButtonDisabled}
                     onClick={() => {
                       setDeletingType(
@@ -1588,12 +1540,14 @@ export default function ImageManagePage() {
                       setShowDeleteModal(true);
                     }}
                   >
-                    <span aria-hidden="true">♲</span>
+                    <span className="seg-icon" aria-hidden="true"><FontAwesomeIcon icon={faTrashCan} /></span>
                     <span className="seg-label">삭제</span>
                   </button>
                   <button
                     type="button"
                     className="seg-btn"
+                    title="이름변경"
+                    aria-label="이름변경"
                     disabled={
                       isMultiSelecting ||
                       !(
@@ -1616,23 +1570,46 @@ export default function ImageManagePage() {
                       }
                     }}
                   >
-                    <span aria-hidden="true">✎</span>
-                    <span className="seg-label">이름변경</span>
+                    <span className="seg-icon" aria-hidden="true"><FontAwesomeIcon icon={faPen} /></span>
+                    <span className="seg-label">이름</span>
                   </button>
-                  <button type="button" className="seg-btn"
+                  <button type="button" className="seg-btn" title="이미지 교체" aria-label="이미지 교체"
                     disabled={selectedItems.length !== 1 || !canReplace(selectedItems[0])}
                     onClick={() => { setReplacementMode('replace'); setReplacementId(selectedItems[0].id); }}>
-                    <span aria-hidden="true">↻</span><span className="seg-label">이미지 교체</span>
+                    <span className="seg-icon" aria-hidden="true"><FontAwesomeIcon icon={faArrowsRotate} /></span><span className="seg-label">교체</span>
                   </button>
-                  <button type="button" className="seg-btn"
+                  <button type="button" className="seg-btn" title="추가 이미지 할당" aria-label="추가 이미지 할당"
                     disabled={selectedItems.length !== 1 || !canReplace(selectedItems[0])}
                     onClick={() => { setReplacementMode('assign'); setReplacementId(selectedItems[0].id); }}>
-                    <span aria-hidden="true">⊞</span><span className="seg-label">추가 이미지 할당</span>
+                    <span className="seg-icon" aria-hidden="true"><FontAwesomeIcon icon={faLayerGroup} /></span><span className="seg-label">할당</span>
                   </button>
                 </div>
-              </div>
             </header>
-
+            <div className={mediaStyles.filters}>
+              <div className={mediaStyles.fileSearch}>
+                <div className="seg-input">
+                  <svg className="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m20 20-3.5-3.5" strokeLinecap="round" />
+                  </svg>
+                  <input
+                    className="seg-input-field"
+                    placeholder={searchScope==='all'?'모든 폴더에서 파일명 검색':'현재 폴더에서 파일명 검색'}
+                    value={searchQuery}
+                    onChange={(event) => setSearchQuery(event.target.value)}
+                    aria-label="파일명 검색"
+                  />
+                  {searchQuery && <button type="button" className="seg-input-clear" onClick={()=>setSearchQuery('')} aria-label="검색어 지우기" title="검색어 지우기">×</button>}
+                </div>
+              </div>
+              <label>범위<select aria-label="미디어 검색 범위" value={searchScope} onChange={e=>setSearchScope(e.target.value)}><option value="folder">현재 폴더</option><option value="all">모든 폴더</option></select></label>
+              <label>종류<select aria-label="미디어 종류" value={mediaType} onChange={e=>{setMediaType(e.target.value);if(e.target.value==='video')setAssignment('all');}}><option value="all">이미지·영상</option><option value="image">이미지</option><option value="video">영상</option></select></label>
+              <label>할당<select aria-label="추가 이미지 할당 상태" value={assignment} disabled={mediaType==='video'} onChange={e=>setAssignment(e.target.value)}><option value="all">전체</option><option value="vanilla">바닐라 있음</option><option value="3d">3D 있음</option><option value="missing-vanilla">바닐라 미할당</option><option value="missing-3d">3D 미할당</option></select></label>
+              <label>정렬<select aria-label="미디어 정렬" value={mediaSort} onChange={e=>setMediaSort(e.target.value)}><option value="newest">등록순 (최신)</option><option value="name">파일명순</option></select></label>
+              <button type="button" onClick={()=>{setSearchQuery('');setMediaType('all');setAssignment('all');setMediaSort('newest');}}>필터 초기화</button>
+              <button type="button" onClick={()=>void refreshImages()}>새로고침</button><span className={mediaStyles.summary} role="status">{mediaLoading?'불러오는 중…':`${images.length.toLocaleString()} / ${mediaTotal.toLocaleString()}개`}</span>
+            </div>
+            {mediaError&&<p role="alert" className={mediaStyles.error}>{mediaError}</p>}
             <div
               className="image-explorer-filelist-outer"
               onMouseDown={(event) => {
@@ -1654,18 +1631,21 @@ export default function ImageManagePage() {
               onDrop={(event) => {
                 event.preventDefault();
                 event.currentTarget.classList.remove('dragover');
-                if (selectedFolder != null) setUploadOpen(true);
+                const files=Array.from(event.dataTransfer.files||[]);
+                if (files.length&&selectedFolder!=null&&!isMultiSelecting){setDroppedFiles(files);setUploadOpen(true);}
               }}
             >
-              <FileList
+              {mediaLoading?<p className={mediaStyles.note} role="status">미디어를 불러오고 있습니다…</p>:<FileList
                 images={images}
-                currentFolderId={selectedFolder}
+                folderPaths={folderPaths}
+                showPaths={searchScope==='all'}
                 onSelect={handleFileListSelect}
                 onContextMenuImage={handleThumbContextMenu}
                 selectedItems={selectedItems}
                 searchQuery={searchQuery}
                 setDraggingImageIds={setDraggingImageIds}
-              />
+              />}
+              {!mediaLoading&&nextOffset!==null&&<div className={mediaStyles.more}><span>{images.length} / {mediaTotal}개</span><button type="button" disabled={mediaMore} onClick={()=>void loadMoreImages()}>{mediaMore?'불러오는 중…':'더 불러오기'}</button></div>}
             </div>
           </section>
         </div>
@@ -1673,8 +1653,9 @@ export default function ImageManagePage() {
 
       {contextMenu.visible ? (
         <div
+          ref={contextRef}
           className="rd-context-menu"
-          style={{ top: contextMenu.y, left: contextMenu.x }}
+          style={{ top: contextMenu.y, left: contextMenu.x, maxHeight:'calc(100dvh - 16px)',overflowY:'auto' }}
           role="menu"
           onMouseDown={(event) => event.stopPropagation()}
           onClick={(event) => event.stopPropagation()}
@@ -1754,6 +1735,8 @@ export default function ImageManagePage() {
               </>
             ) : contextImage ? (
               <>
+                <button type="button" className="rd-context-menu-item" role="menuitem" onClick={()=>{setUsageId(contextImage.id);closeContextMenu();}}><span aria-hidden="true">⌕</span><span>사용처 보기</span></button>
+                {searchScope==='all'&&contextImage.folder_id>0&&<button type="button" className="rd-context-menu-item" role="menuitem" onClick={()=>{openFolder(contextImage.folder_id);closeContextMenu();}}><span aria-hidden="true">↗</span><span>원래 폴더 열기</span></button>}
                 <button type="button" className="rd-context-menu-item" role="menuitem"
                   disabled={!canReplace(contextImage)} onClick={() => {
                     setReplacementMode('replace'); setReplacementId(contextImage.id); closeContextMenu();
@@ -1964,9 +1947,11 @@ export default function ImageManagePage() {
       {replacementId !== null ? <ImageReplaceModal imageId={replacementId} mode={replacementMode}
         onClose={() => setReplacementId(null)}
         onChanged={() => { setSelectedItems([]); void refreshImages(); }} /> : null}
+      {usageId!==null&&<ImageUsageModal imageId={usageId} onClose={()=>setUsageId(null)}/>}
       <ImageUploadModal
         open={uploadOpen}
-        onClose={() => setUploadOpen(false)}
+        initialFiles={droppedFiles}
+        onClose={() => {setUploadOpen(false);setDroppedFiles([]);}}
         folderId={selectedFolder}
         onUploaded={() => void refreshImages()}
       />

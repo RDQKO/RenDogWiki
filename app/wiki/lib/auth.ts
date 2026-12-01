@@ -9,6 +9,7 @@ export type AuthUser = {
   username: string;
   email: string;
   minecraft_name: string;
+  auth_version?: number;
 };
 
 function mustGetEnv(name: string): string {
@@ -26,7 +27,8 @@ function isAuthUserPayload(v: unknown): v is AuthUser {
     Number.isSafeInteger(o.id) && o.id > 0 &&
     typeof o.username === 'string' &&
     typeof o.email === 'string' &&
-    typeof o.minecraft_name === 'string'
+    typeof o.minecraft_name === 'string' &&
+    (o.auth_version === undefined || (Number.isSafeInteger(o.auth_version) && o.auth_version >= 0))
   );
 }
 

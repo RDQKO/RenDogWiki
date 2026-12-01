@@ -16,8 +16,8 @@
 'use client';
 import ManagedImage from '@/components/common/ManagedImage';
 
-
 import { useAuth } from '@/components/auth/AuthProvider';
+import { useRevisionRequestCount } from '@/components/wiki/useRevisionRequestCount';
 import {
   useEffect,
   useMemo,
@@ -27,16 +27,10 @@ import {
 } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import {
-  createPortal,
-} from 'react-dom';
+import { createPortal } from 'react-dom';
 
-import {
-  ModalCard,
-} from '@/components/common/Modal';
-import {
-  toProxyUrl,
-} from '@lib/cdn';
+import { ModalCard } from '@/components/common/Modal';
+import { toProxyUrl } from '@lib/cdn';
 
 import styles from '@/wiki/css/hamburgerMenu.module.css';
 
@@ -54,47 +48,41 @@ type MenuItem = {
   title: string;
   description: string;
   icon: ReactNode;
-  tone:
-    | 'green'
-    | 'mint'
-    | 'blue'
-    | 'orange'
-    | 'lime';
+  tone: 'green' | 'mint' | 'blue' | 'orange' | 'lime';
 };
 
 const menuItems: ReadonlyArray<MenuItem> = [
   {
-    href: '/manage/image',
-    title: '이미지 관리',
-    description:
-      '이미지와 폴더를 정리합니다.',
+    href: '/manage/requests',
+    title: '수정 요청 관리',
+    description: '문서 오류와 보완 요청을 확인합니다.',
     tone: 'green',
     icon: (
-      <svg
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-      >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5" />
+      </svg>
+    ),
+  },
+  {
+    href: '/manage/image',
+    title: '이미지 관리',
+    description: '이미지와 폴더를 정리합니다.',
+    tone: 'green',
+    icon: (
+      <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M4 5.75A1.75 1.75 0 0 1 5.75 4h12.5A1.75 1.75 0 0 1 20 5.75v12.5A1.75 1.75 0 0 1 18.25 20H5.75A1.75 1.75 0 0 1 4 18.25V5.75Z" />
         <path d="m6.8 17 3.2-3.4 2.45 2.35 1.85-1.8L17.3 17H6.8Z" />
-        <circle
-          cx="8.4"
-          cy="8.4"
-          r="1.35"
-        />
+        <circle cx="8.4" cy="8.4" r="1.35" />
       </svg>
     ),
   },
   {
     href: '/manage/category',
     title: '카테고리 관리',
-    description:
-      '문서 분류와 순서를 관리합니다.',
+    description: '문서 분류와 순서를 관리합니다.',
     tone: 'mint',
     icon: (
-      <svg
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-      >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M4.5 6.5h6v5h-6zM13.5 6.5h6v5h-6zM4.5 14h6v4h-6zM13.5 14h6v4h-6z" />
       </svg>
     ),
@@ -102,19 +90,11 @@ const menuItems: ReadonlyArray<MenuItem> = [
   {
     href: '/manage/npc',
     title: 'NPC 관리',
-    description:
-      'NPC 정보와 대사를 편집합니다.',
+    description: 'NPC 정보와 대사를 편집합니다.',
     tone: 'blue',
     icon: (
-      <svg
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-      >
-        <circle
-          cx="12"
-          cy="8"
-          r="3.25"
-        />
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="8" r="3.25" />
         <path d="M5.75 19.25c.55-3.35 2.65-5.15 6.25-5.15s5.7 1.8 6.25 5.15" />
       </svg>
     ),
@@ -122,14 +102,10 @@ const menuItems: ReadonlyArray<MenuItem> = [
   {
     href: '/manage/quest',
     title: '퀘스트 관리',
-    description:
-      '퀘스트와 보상 정보를 관리합니다.',
+    description: '퀘스트와 보상 정보를 관리합니다.',
     tone: 'orange',
     icon: (
-      <svg
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-      >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="M7 4.5h10v15H7z" />
         <path d="M9.5 8h5M9.5 11.5h5M9.5 15h3" />
       </svg>
@@ -138,14 +114,10 @@ const menuItems: ReadonlyArray<MenuItem> = [
   {
     href: '/manage/head',
     title: '머리 관리',
-    description:
-      '머리 위치와 이미지를 관리합니다.',
+    description: '머리 위치와 이미지를 관리합니다.',
     tone: 'lime',
     icon: (
-      <svg
-        viewBox="0 0 24 24"
-        aria-hidden="true"
-      >
+      <svg viewBox="0 0 24 24" aria-hidden="true">
         <path d="m12 3.8 7 4v8.4l-7 4-7-4V7.8l7-4Z" />
         <path d="m5 7.8 7 4 7-4M12 11.8v8.4" />
       </svg>
@@ -155,10 +127,7 @@ const menuItems: ReadonlyArray<MenuItem> = [
 
 function ArrowIcon() {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-    >
+    <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="m9 5 7 7-7 7" />
     </svg>
   );
@@ -166,10 +135,7 @@ function ArrowIcon() {
 
 function CloseIcon() {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-    >
+    <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="M6 6l12 12M18 6 6 18" />
     </svg>
   );
@@ -177,10 +143,7 @@ function CloseIcon() {
 
 function LoginIcon() {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-    >
+    <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="M13 5h5v14h-5M10 8l4 4-4 4M14 12H4" />
     </svg>
   );
@@ -188,15 +151,8 @@ function LoginIcon() {
 
 function UserPlusIcon() {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-    >
-      <circle
-        cx="9"
-        cy="8"
-        r="3"
-      />
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="9" cy="8" r="3" />
       <path d="M3.5 19c.5-3.2 2.35-4.8 5.5-4.8 2.2 0 3.75.8 4.7 2.4M18 8v6M15 11h6" />
     </svg>
   );
@@ -204,15 +160,8 @@ function UserPlusIcon() {
 
 function UserIcon() {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-    >
-      <circle
-        cx="12"
-        cy="8"
-        r="3.25"
-      />
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="8" r="3.25" />
       <path d="M5.75 19.25c.55-3.35 2.65-5.15 6.25-5.15s5.7 1.8 6.25 5.15" />
     </svg>
   );
@@ -220,10 +169,7 @@ function UserIcon() {
 
 function LogoutIcon() {
   return (
-    <svg
-      viewBox="0 0 24 24"
-      aria-hidden="true"
-    >
+    <svg viewBox="0 0 24 24" aria-hidden="true">
       <path d="M11 5H6v14h5M14 8l4 4-4 4M18 12H9" />
     </svg>
   );
@@ -236,15 +182,9 @@ export default function HamburgerMenu({
   uuid,
   onLogout,
 }: HamburgerMenuProps) {
-  const [
-    mounted,
-    setMounted,
-  ] = useState(false);
+  const [mounted, setMounted] = useState(false);
 
-  const [
-    loggingOut,
-    setLoggingOut,
-  ] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
 
   const auth = useAuth();
   const { refreshAuth } = auth;
@@ -269,14 +209,24 @@ export default function HamburgerMenu({
 
   useEffect(() => {
     if (!isOpen || !effectiveLoggedIn || !effectiveUsername) return;
-    if (uuid) { setResolvedUUID(uuid); return; }
+    if (uuid) {
+      setResolvedUUID(uuid);
+      return;
+    }
     const controller = new AbortController();
     setResolvedUUID(null);
     void fetch(`/api/mojang/uuid?name=${encodeURIComponent(effectiveUsername)}`, {
-      cache: 'no-store', signal: controller.signal,
-    }).then(async response => response.ok ? response.json() : null).then(payload => {
-      if (!controller.signal.aborted && typeof payload?.uuid === 'string') setResolvedUUID(payload.uuid);
-    }).catch(() => { /* Skin lookup does not change authentication. */ });
+      cache: 'no-store',
+      signal: controller.signal,
+    })
+      .then(async (response) => (response.ok ? response.json() : null))
+      .then((payload) => {
+        if (!controller.signal.aborted && typeof payload?.uuid === 'string')
+          setResolvedUUID(payload.uuid);
+      })
+      .catch(() => {
+        /* Skin lookup does not change authentication. */
+      });
     return () => controller.abort();
   }, [isOpen, effectiveLoggedIn, effectiveUsername, uuid]);
 
@@ -285,26 +235,18 @@ export default function HamburgerMenu({
       return;
     }
 
-    const previousOverflow =
-      document.body.style.overflow;
-    const previousPaddingRight =
-      document.body.style.paddingRight;
+    const previousOverflow = document.body.style.overflow;
+    const previousPaddingRight = document.body.style.paddingRight;
 
-    const scrollbarWidth =
-      window.innerWidth -
-      document.documentElement.clientWidth;
+    const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
 
-    document.body.style.overflow =
-      'hidden';
+    document.body.style.overflow = 'hidden';
 
     if (scrollbarWidth > 0) {
-      document.body.style.paddingRight =
-        `${scrollbarWidth}px`;
+      document.body.style.paddingRight = `${scrollbarWidth}px`;
     }
 
-    const onKeyDown = (
-      event: KeyboardEvent,
-    ) => {
+    const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         if (denyOpen) {
           setDenyOpen(false);
@@ -315,71 +257,42 @@ export default function HamburgerMenu({
       }
     };
 
-    window.addEventListener(
-      'keydown',
-      onKeyDown,
-    );
+    window.addEventListener('keydown', onKeyDown);
 
     return () => {
-      document.body.style.overflow =
-        previousOverflow;
-      document.body.style.paddingRight =
-        previousPaddingRight;
+      document.body.style.overflow = previousOverflow;
+      document.body.style.paddingRight = previousPaddingRight;
 
-      window.removeEventListener(
-        'keydown',
-        onKeyDown,
-      );
+      window.removeEventListener('keydown', onKeyDown);
     };
-  }, [
-    isOpen,
-    onClose,
-    denyOpen,
-  ]);
+  }, [isOpen, onClose, denyOpen]);
 
-  const displayName =
-    effectiveUsername.trim() ||
-    'RDWIKI 사용자';
+  const displayName = effectiveUsername.trim() || 'RDWIKI 사용자';
 
-  const initial =
-    useMemo(() => {
-      const value =
-        displayName.trim();
+  const initial = useMemo(() => {
+    const value = displayName.trim();
 
-      return (
-        value
-          .charAt(0)
-          .toUpperCase() ||
-        'R'
-      );
-    }, [displayName]);
+    return value.charAt(0).toUpperCase() || 'R';
+  }, [displayName]);
 
-  const skinUrl =
-    resolvedUUID
-      ? `https://crafthead.net/helm/${resolvedUUID}/64.png`
-      : null;
+  const skinUrl = resolvedUUID ? `https://crafthead.net/helm/${resolvedUUID}/64.png` : null;
 
-  const canManage =
-    role === 'writer' ||
-    role === 'admin';
+  const canManage = role === 'writer' || role === 'admin';
+  const revisionCount = useRevisionRequestCount(
+    isOpen && effectiveLoggedIn && canManage && roleLoaded,
+    auth.user?.id ?? null,
+  );
 
-  const permissionMessage =
-    authChecking ? '로그인 및 권한 정보를 확인하고 있습니다. 잠시 후 다시 시도해주세요.' :
-    auth.degraded ? '서버 연결 문제로 권한을 확인하지 못했습니다. 잠시 후 다시 시도해주세요.' :
-    !effectiveLoggedIn
-      ? '로그인이 필요합니다.'
-      : '권한이 없습니다.\n관리자에게 문의해주세요.';
+  const permissionMessage = authChecking
+    ? '로그인 및 권한 정보를 확인하고 있습니다. 잠시 후 다시 시도해주세요.'
+    : auth.degraded
+      ? '서버 연결 문제로 권한을 확인하지 못했습니다. 잠시 후 다시 시도해주세요.'
+      : !effectiveLoggedIn
+        ? '로그인이 필요합니다.'
+        : '권한이 없습니다.\n관리자에게 문의해주세요.';
 
-  const handleGuardedClick = (
-    event:
-      ReactMouseEvent<
-        HTMLAnchorElement
-      >,
-  ) => {
-    if (
-      !roleLoaded ||
-      !canManage
-    ) {
+  const handleGuardedClick = (event: ReactMouseEvent<HTMLAnchorElement>) => {
+    if (!roleLoaded || !canManage) {
       event.preventDefault();
       event.stopPropagation();
       setDenyOpen(true);
@@ -389,34 +302,27 @@ export default function HamburgerMenu({
     onClose();
   };
 
-  const handleLogout =
-    async () => {
-      if (loggingOut) {
-        return;
-      }
+  const handleLogout = async () => {
+    if (loggingOut) {
+      return;
+    }
 
-      setLoggingOut(true);
+    setLoggingOut(true);
 
-      try {
-        await onLogout();
-      } finally {
-        setLoggingOut(false);
-      }
-    };
+    try {
+      await onLogout();
+    } finally {
+      setLoggingOut(false);
+    }
+  };
 
-  if (
-    !mounted ||
-    !isOpen
-  ) {
+  if (!mounted || !isOpen) {
     return null;
   }
 
   return createPortal(
     <>
-      <div
-        className={styles.layer}
-        role="presentation"
-      >
+      <div className={styles.layer} role="presentation">
         <button
           type="button"
           className={styles.backdrop}
@@ -430,15 +336,6 @@ export default function HamburgerMenu({
           aria-modal="true"
           aria-labelledby="rdwiki-menu-title"
         >
-          <div
-            className={styles.ambient}
-            aria-hidden="true"
-          >
-            <span />
-            <span />
-            <span />
-          </div>
-
           <header className={styles.header}>
             <Link
               href="/"
@@ -459,9 +356,7 @@ export default function HamburgerMenu({
 
             <button
               type="button"
-              className={
-                styles.closeButton
-              }
+              className={styles.closeButton}
               onClick={onClose}
               aria-label="관리 메뉴 닫기"
             >
@@ -480,16 +375,10 @@ export default function HamburgerMenu({
                     : '비로그인 사용자 안내'
               }
             >
-              <div
-                className={styles.avatar}
-                aria-hidden="true"
-              >
-                {effectiveLoggedIn &&
-                skinUrl ? (
+              <div className={styles.avatar} aria-hidden="true">
+                {effectiveLoggedIn && skinUrl ? (
                   <ManagedImage
-                    src={toProxyUrl(
-                      skinUrl,
-                    )}
+                    src={toProxyUrl(skinUrl)}
                     alt=""
                     width={58}
                     height={58}
@@ -497,16 +386,12 @@ export default function HamburgerMenu({
                     decoding="async"
                     draggable={false}
                     style={{
-                      display:
-                        'block',
+                      display: 'block',
                       width: '100%',
                       height: '100%',
-                      borderRadius:
-                        '16px',
-                      objectFit:
-                        'cover',
-                      imageRendering:
-                        'pixelated',
+                      borderRadius: '16px',
+                      objectFit: 'cover',
+                      imageRendering: 'pixelated',
                     }}
                   />
                 ) : effectiveLoggedIn ? (
@@ -517,14 +402,6 @@ export default function HamburgerMenu({
               </div>
 
               <div className={styles.welcomeBody}>
-                <p className={styles.eyebrow}>
-                  {authChecking
-                    ? 'CHECKING ACCOUNT'
-                    : effectiveLoggedIn
-                      ? 'WELCOME BACK'
-                      : 'WELCOME TO RDWIKI'}
-                </p>
-
                 <h2 id="rdwiki-menu-title">
                   {authChecking
                     ? '로그인 상태 확인 중'
@@ -534,61 +411,42 @@ export default function HamburgerMenu({
                 </h2>
 
                 <p>
-                  {authChecking
-                    ? '현재 계정과 관리 권한을 확인하고 있습니다.'
-                    : effectiveLoggedIn
-                      ? canManage
-                        ? (
-                          <>
-                            렌독위키 관리 도구와
-                            <br />
-                            개인 메뉴를 이용할 수 있습니다.
-                          </>
-                        )
-                        : '로그인되었습니다. 관리 기능은 권한이 있는 계정만 이용할 수 있습니다.'
-                      : '로그인하면 문서와 관리 기능을 더욱 편하게 이용할 수 있습니다.'}
+                  {authChecking ? (
+                    '현재 계정과 관리 권한을 확인하고 있습니다.'
+                  ) : effectiveLoggedIn ? (
+                    canManage ? (
+                      '관리 도구와 개인 메뉴를 이용할 수 있습니다.'
+                    ) : (
+                      '마이페이지에서 계정 설정과 내 수정 요청을 확인할 수 있습니다.'
+                    )
+                  ) : (
+                    '로그인하면 문서 수정 요청을 보낼 수 있습니다'
+                  )}
                 </p>
               </div>
             </section>
 
-            <section
-              className={styles.menuSection}
-              aria-labelledby="manage-menu-heading"
-            >
-              <div className={styles.sectionHeading}>
-                <div>
-                  <p className={styles.eyebrow}>
-                    RDWIKI TOOLS
-                  </p>
-
-                  <h3 id="manage-menu-heading">
-                    관리 메뉴
-                  </h3>
+            {effectiveLoggedIn && canManage && roleLoaded && (
+              <section className={styles.menuSection} aria-labelledby="manage-menu-heading">
+                <div className={styles.sectionHeading}>
+                  <h3 id="manage-menu-heading">관리 메뉴</h3>
                 </div>
 
-              </div>
-
-              <nav
-                className={styles.menuList}
-                aria-label="관리 도구"
-              >
-                {menuItems.map(
-                  (item) => (
+                <nav className={styles.menuList} aria-label="관리 도구">
+                  {menuItems.map((item) => (
                     <Link
                       key={item.href}
+                      aria-label={
+                        item.href === '/manage/requests' && revisionCount
+                          ? `수정 요청 관리, 미처리 ${revisionCount}건`
+                          : undefined
+                      }
                       href={item.href}
                       prefetch={false}
-                      className={
-                        styles.menuItem
-                      }
+                      className={styles.menuItem}
                       data-tone={item.tone}
-                      onClick={
-                        handleGuardedClick
-                      }
-                      aria-disabled={
-                        !roleLoaded ||
-                        !canManage
-                      }
+                      onClick={handleGuardedClick}
+                      aria-disabled={!roleLoaded || !canManage}
                       title={
                         !roleLoaded
                           ? '권한 확인 중'
@@ -597,42 +455,31 @@ export default function HamburgerMenu({
                             : item.title
                       }
                     >
-                      <span
-                        className={
-                          styles.menuIcon
-                        }
-                        aria-hidden="true"
-                      >
-                        {item.icon}
+                      <span className={styles.iconWrap} aria-hidden="true">
+                        <span className={styles.menuIcon}>{item.icon}</span>
+                        {item.href === '/manage/requests' &&
+                          revisionCount !== null &&
+                          revisionCount > 0 && (
+                            <span className={styles.pendingBadge}>
+                              {revisionCount > 99 ? '99+' : revisionCount}
+                            </span>
+                          )}
                       </span>
 
-                      <span
-                        className={
-                          styles.menuText
-                        }
-                      >
-                        <strong>
-                          {item.title}
-                        </strong>
+                      <span className={styles.menuText}>
+                        <strong>{item.title}</strong>
 
-                        <span>
-                          {item.description}
-                        </span>
+                        <span>{item.description}</span>
                       </span>
 
-                      <span
-                        className={
-                          styles.menuArrow
-                        }
-                        aria-hidden="true"
-                      >
+                      <span className={styles.menuArrow} aria-hidden="true">
                         <ArrowIcon />
                       </span>
                     </Link>
-                  ),
-                )}
-              </nav>
-            </section>
+                  ))}
+                </nav>
+              </section>
+            )}
           </div>
 
           <footer className={styles.footer}>
@@ -676,11 +523,7 @@ export default function HamburgerMenu({
                   disabled={loggingOut}
                 >
                   <LogoutIcon />
-                  <span>
-                    {loggingOut
-                      ? '로그아웃 중'
-                      : '로그아웃'}
-                  </span>
+                  <span>{loggingOut ? '로그아웃 중' : '로그아웃'}</span>
                 </button>
               </>
             ) : (
@@ -731,8 +574,7 @@ export default function HamburgerMenu({
       >
         <div
           style={{
-            whiteSpace:
-              'pre-line',
+            whiteSpace: 'pre-line',
           }}
         >
           {permissionMessage}

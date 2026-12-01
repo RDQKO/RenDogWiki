@@ -9,6 +9,7 @@ type CurrentUser = {
   minecraft_name: string;
   role: Role;
   verified: boolean;
+  auth_version?: number;
 };
 
 /** Recheck the account as well as the JWT: deleted/unverified accounts cannot write. */
@@ -18,11 +19,11 @@ export async function requireAuth(db: SQL = sql) {
     return { ok: false as const, status: 401, error: 'UNAUTHORIZED' as const };
   }
   const rows = await runDbRead('auth:require', () => db<CurrentUser[]>`
-    SELECT id, username, email, minecraft_name, role, verified
+    SELECT id, username, email, minecraft_name, role, verified, auth_version
     FROM users WHERE id = ${tokenUser.id} LIMIT 1
   `);
   const row = rows[0];
-  if (!row || !row.verified) {
+  if (!row || !row.verified || Number(row.auth_version ?? 0) !== Number(tokenUser.auth_version ?? 0)) {
     return { ok: false as const, status: 401, error: 'UNAUTHORIZED' as const };
   }
   const role: Role = row.role === 'admin' || row.role === 'writer' ? row.role : 'guest';

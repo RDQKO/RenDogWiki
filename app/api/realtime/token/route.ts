@@ -10,7 +10,7 @@
 
 import { NextResponse } from 'next/server';
 // ⚠️ 상단 import 제거: import { ablyRest } from '@/wiki/lib/ably';
-import { getAuthUser } from '@/wiki/lib/auth';
+import { requireAuth } from '@/wiki/lib/requireRole';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -18,8 +18,8 @@ export const revalidate = 0;
 
 export async function GET() {
   try {
-    const user = await getAuthUser();
-    if (!user) {
+    const auth = await requireAuth();
+    if (!auth.ok) {
       return NextResponse.json(
         { error: 'Unauthorized' },
         { status: 401, headers: { 'Cache-Control': 'no-store' } }
@@ -33,7 +33,7 @@ export async function GET() {
     }
 
     const tokenRequest = await ablyRest.auth.createTokenRequest({
-      clientId: String(user.id),
+      clientId: String(auth.user.id),
       ttl: 1000 * 60 * 60,
       capability: JSON.stringify({ 'rdwiki-chat': ['subscribe'] }),
     });

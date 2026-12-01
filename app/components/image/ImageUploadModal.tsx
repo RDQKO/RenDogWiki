@@ -15,7 +15,7 @@
 // =============================================
 'use client';
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { ModalCard } from "@/components/common/Modal";
 
 type ImageFile = {
@@ -28,6 +28,7 @@ type ImageFile = {
 
 type Props = {
   open: boolean;
+  initialFiles?: File[];
   onClose: () => void;
   folderId: number | null;
   onUploaded: (images: ImageFile[]) => void;
@@ -61,6 +62,7 @@ function fileKey(file: File) {
 
 export default function ImageUploadModal({
   open,
+  initialFiles,
   onClose,
   folderId,
   onUploaded,
@@ -71,6 +73,15 @@ export default function ImageUploadModal({
   const [dragOver, setDragOver] = useState(false);
   const [progressText, setProgressText] = useState<string>("");
   const inputRef = useRef<HTMLInputElement>(null);
+
+  const consumedDrop=useRef<File[]|undefined>();
+  useEffect(()=>{
+    if(!open){consumedDrop.current=undefined;return;}
+    if(initialFiles?.length&&consumedDrop.current!==initialFiles){
+      consumedDrop.current=initialFiles;
+      setFiles(previous=>{const seen=new Set(previous.map(fileKey));return [...previous,...initialFiles.filter(file=>{const key=fileKey(file);if(seen.has(key))return false;seen.add(key);return true;})];});
+    }
+  },[open,initialFiles]);
 
   /**
    * 파일 배열 병합

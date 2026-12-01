@@ -252,7 +252,7 @@ test('document navigation clears stale TOC hashes, stays at the top, and shows t
     await click(document.querySelector('[data-open-document="75"]'));
     await act(async () => { await new Promise(r => setTimeout(r, 350)); });
     assert.ok(document.querySelector('button[aria-label="질문 추가"]'));
-    assert.equal(document.querySelector('button[aria-label="질문 추가"]').parentElement.parentElement.querySelector('h2').textContent.includes('자주 묻는 질문'), true);
+    assert.equal(document.querySelector('button[aria-label="질문 추가"]').closest('.wiki-doc-header').querySelector('h2').textContent.includes('자주 묻는 질문'), true);
   } finally {
     await cleanup();
     window.HTMLElement.prototype.scrollTo = oldScrollTo;
@@ -398,4 +398,194 @@ test('management distinguishes a temporary permission lookup outage from access 
   assert.equal(document.body.textContent.includes('권한이 없습니다'), false);
   fail = false; await click(button('다시 확인'));
   assert.match(document.body.textContent, /관리 내용/); assert.equal(document.querySelector('[role="dialog"]'), null);
+});
+
+test('document updated time belongs to the request tooltip and retries retain text and the submission key', async () => {
+  await cleanup();
+  let auth={loggedIn:false,loading:false,degraded:false,refreshAuth:async()=>{}},posts=[];
+  const workflowLoad=makeLoader({
+    '@/components/auth/AuthProvider':{useAuth:()=>auth},
+    'next/link':{__esModule:true,default:props=>h('a',{href:props.href},props.children)},
+  },{...globals,crypto:require('node:crypto').webcrypto});
+  const Meta=workflowLoad('app/components/wiki/DocumentMetaBar.tsx').default;
+  const ui=await render(h(Meta,{documentId:74,title:'테스트 문서',updatedAt:'2026-12-01T01:02:00Z'}));
+  assert.equal(document.querySelector('[role=tooltip] time').textContent,'2026.12.01 10:02');
+  assert.equal(document.querySelector('.meta'),null);
+  assert.equal(document.getElementById(button('수정 요청').getAttribute('aria-describedby')).getAttribute('role'),'tooltip');
+  await click(button('수정 요청'));assert.match(document.querySelector('[role=dialog]').textContent,/로그인하면/);
+  assert.equal(document.querySelector('[role=dialog] a').parentElement.className,'actions');
+  assert.equal(button('닫기').parentElement.className,'actions');
+  assert.equal(document.querySelector('[role=dialog] a').getAttribute('href'),'/login?next=%2Fwiki%3Fid%3D74');
+  await click(button('닫기'));
+  auth={...auth,loggedIn:true};await ui.rerender(h(Meta,{documentId:74,title:'테스트 문서',updatedAt:'2026-12-01T01:02:00Z'}));
+  await click(button('수정 요청'));
+  assert.equal(document.querySelector('select'),null);assert.match(document.querySelector('form').textContent,/목차/);assert.equal(document.querySelectorAll('textarea').length,1);assert.equal(document.body.textContent.includes('수정 제안·참고 정보'),false);
+  const {Simulate}=require('react-dom/test-utils');
+  await act(async()=>Simulate.change(document.querySelector('textarea'),{target:{value:'실제 입장 조건과 문서의 수치가 서로 다릅니다.'}}));
+  fetchMock=async(url,opts)=>{posts.push(JSON.parse(opts.body));return posts.length===1?Response.json({error:'일시적인 연결 오류'},{status:503}):Response.json({id:42},{status:201});};
+  const submit=()=>document.querySelector('form').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}));
+  await act(async()=>submit());assert.match(document.body.textContent,/일시적인 연결 오류/);assert.match(document.querySelector('textarea').value,/입장 조건/);
+  await act(async()=>submit());assert.equal(posts[0].clientRequestId,posts[1].clientRequestId);assert.equal(posts[1].documentId,74);
+  assert.equal(document.querySelector('[role=dialog] a').getAttribute('href'),'/mypage?request=42');
+});
+
+test('my page updates nicknames with newName and a degraded lookup does not redirect to login', async()=>{
+  await cleanup();let calls=[],destination;
+  let auth={user:{id:1,username:'writer',email:'writer@example.test',minecraft_name:'Writer',role:'writer'},role:'writer',loggedIn:true,loading:false,hydrated:true,degraded:false,clearAuth(){},refreshAuth:async()=>{},setAuthFromPayload(payload){auth={...auth,...payload};}};
+  const workflowLoad=makeLoader({
+    '@/components/auth/AuthProvider':{useAuth:()=>auth},
+    '@/components/common/Header':{__esModule:true,default:()=>null},
+    '@/components/common/ManagedImage':{__esModule:true,default:props=>h('img',props)},
+    'next/link':{__esModule:true,default:props=>h('a',{href:props.href},props.children)},
+    'next/navigation':{useRouter:()=>({push:url=>destination=url})},
+  },{...globals,TextEncoder});
+  fetchMock=async(url,opts)=>{if(url==='/api/profile/minecraft-name'){calls.push(JSON.parse(opts.body));return Response.json({message:'변경 완료',user:{...auth.user,minecraft_name:'NewWriter'}});}return Response.json({items:[],counts:{},nextCursor:null});};
+  const Page=workflowLoad('app/mypage/page.tsx').default;const ui=await render(h(Page));
+  await click(button('닉네임 변경'));
+  const {Simulate}=require('react-dom/test-utils');await act(async()=>Simulate.change(document.querySelector('[role=dialog] input'),{target:{value:'NewWriter'}}));
+  await act(async()=>document.querySelector('form').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})));
+  assert.deepEqual(calls,[{newName:'NewWriter'}]);assert.match(document.body.textContent,/NewWriter/);
+  auth={...auth,degraded:true};await ui.rerender(h(Page));assert.equal(destination,undefined);assert.match(document.body.textContent,/확인이 지연/);
+});
+
+test('image manager global filters keep folder paths and external drops reach the upload modal',async()=>{
+  await cleanup();window.localStorage.clear();const urls=[];
+  const workflowLoad=makeLoader({
+    '@/components/auth/AuthProvider':{useAuth:()=>({user:{id:1,minecraft_name:'Writer',role:'writer'},role:'writer'})},
+    '@/components/common/Header':{__esModule:true,default:()=>null},
+    '@/components/common/ManagedImage':{__esModule:true,default:props=>h('img',props)},
+    'next/link':{__esModule:true,default:props=>h('a',{href:props.href},props.children)},
+  },globals);
+  fetchMock=async url=>{urls.push(String(url));if(String(url).includes('/folder/list'))return Response.json([{id:1,name:'상위',parent_id:null,uploader:'Writer'},{id:2,name:'무기',parent_id:1,uploader:'Writer'}]);return Response.json({items:String(url).includes('scope=all')?[{id:1,name:'검.png',folder_id:2,url:'/local.png',mime_type:'image/png',uploader:'Writer',variant_styles:['3d']}]:[],total:String(url).includes('scope=all')?1:0,nextOffset:null});};
+  const Page=workflowLoad('app/manage/image/page.tsx').default;await render(h(Page));
+  const {Simulate}=require('react-dom/test-utils');
+  await act(async()=>Simulate.change(document.querySelector('[aria-label="미디어 검색 범위"]'),{target:{value:'all'}}));
+  assert.ok(urls.some(url=>url.includes('scope=all')));assert.match(document.querySelector('.image-explorer-thumbnail').textContent,/3D/);assert.match(document.querySelector('.image-explorer-thumbnail').textContent,/상위 \/ 무기/);
+  const folderButton=[...document.querySelectorAll('.folder-btn')].find(el=>el.querySelector('.folder-name')?.textContent==='상위');await click(folderButton);
+  const area=document.querySelector('.image-explorer-filelist-outer');
+  await act(async()=>drop(area,[]));assert.equal(document.querySelector('[role=dialog]'),null,'an internal drag must not open file upload');
+  await act(async()=>drop(area,[new File(['pixels'],'드롭 전달.png',{type:'image/png'})]));
+  assert.match(document.querySelector('[role=dialog]').textContent,/드롭 전달.png/);assert.equal(button('업로드').disabled,false);
+});
+
+test('image folders start collapsed on every entry while manual expansion and folder search still work', async () => {
+  await cleanup();
+  window.localStorage.clear();
+  window.localStorage.setItem('imgmgr.treeState', JSON.stringify({ 1: true, 2: true }));
+  const folders = [
+    { id: 1, name: '상위', parent_id: null, uploader: 'Writer' },
+    { id: 2, name: '무기', parent_id: 1, uploader: 'Writer' },
+    { id: 3, name: '하위 검', parent_id: 2, uploader: 'Writer' },
+  ];
+  fetchMock = async url => Response.json(String(url).includes('/folder/list') ? folders : { items: [], total: 0, nextOffset: null });
+  const imageLoad = makeLoader({
+    '@/components/auth/AuthProvider': { useAuth: () => ({ user: { id: 1, minecraft_name: 'Writer' }, role: 'writer' }) },
+    '@/components/common/Header': { __esModule: true, default: () => null },
+    '@/components/common/ManagedImage': { __esModule: true, default: props => h('img', props) },
+  }, globals);
+  const Page = imageLoad('app/manage/image/page.tsx').default;
+  const visibleFolders = () => [...document.querySelectorAll('.folder-list .folder-name')].map(el => el.textContent);
+  await render(h(Page));
+  assert.deepEqual(visibleFolders(), ['상위'], 'ignore the legacy saved expansion state');
+  await click(document.querySelector('.folder-tree-arrowbtn'));
+  assert.deepEqual(visibleFolders(), ['상위', '무기']);
+  await cleanup();
+  await render(h(Page));
+  assert.deepEqual(visibleFolders(), ['상위'], 'a new page entry resets manually expanded branches');
+  const { Simulate } = require('react-dom/test-utils');
+  const search = document.querySelector('[aria-label="폴더 검색"]');
+  await act(async () => Simulate.change(search, { target: { value: '하위 검' } }));
+  assert.deepEqual(visibleFolders(), ['상위', '무기', '하위 검']);
+  await act(async () => Simulate.change(search, { target: { value: '' } }));
+  assert.deepEqual(visibleFolders(), ['상위']);
+  window.localStorage.clear();
+});
+
+test('wiki-styled listbox stays inside the dialog and Escape closes the list before the dialog',async()=>{
+ await cleanup();let closed=0,selected='error';
+ const selectLoad=makeLoader({},globals),Select=selectLoad('app/components/common/WikiSelect.tsx').default;
+ function Harness(){const [value,setValue]=React.useState('error');return h(ModalCard,{open:true,title:'선택 검증',onClose:()=>closed++},h(Select,{label:'요청 유형',value,onChange:value=>{selected=value;setValue(value);},options:[{value:'error',label:'내용 오류'},{value:'outdated',label:'오래된 정보'}]}));}
+ await render(h(Harness));const trigger=document.querySelector('[aria-haspopup=listbox]');
+ await act(async()=>trigger.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true,cancelable:true})));
+ assert.ok(document.querySelector('[role=listbox]'));assert.equal(document.activeElement.getAttribute('role'),'listbox');assert.equal(document.querySelector('select'),null);
+ await act(async()=>document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true})));
+ assert.equal(document.querySelector('[role=listbox]'),null);assert.equal(closed,0);assert.equal(document.activeElement,trigger);
+ await click(trigger);await act(async()=>{document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true,cancelable:true}));});
+ await act(async()=>document.activeElement.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true})));
+ assert.equal(selected,'outdated');assert.match(trigger.textContent,/오래된 정보/);assert.equal(document.querySelector('[role=listbox]'),null);
+});
+
+test('Tab from an open listbox preserves the modal focus order in both directions', async () => {
+  await cleanup();
+  const selectLoad = makeLoader({}, globals);
+  const Select = selectLoad('app/components/common/WikiSelect.tsx').default;
+  await render(h(ModalCard, { open: true, title: '선택 검증', onClose() {} },
+    h(Select, { label: '요청 유형', value: 'error', onChange() {}, options: [{ value: 'error', label: '내용 오류' }] })));
+  const panel = document.querySelector('[role=dialog]');
+  const trigger = panel.querySelector('[aria-haspopup=listbox]');
+  const close = panel.querySelector('[aria-label="닫기"]');
+
+  await click(trigger);
+  const forward = new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true });
+  await act(async () => document.activeElement.dispatchEvent(forward));
+  assert.equal(document.querySelector('[role=listbox]'), null);
+  assert.equal(forward.defaultPrevented, true, 'the last control must reach the modal Tab trap');
+  assert.equal(document.activeElement, close, 'forward Tab wraps to the first dialog control');
+
+  await click(trigger);
+  const backward = new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true });
+  await act(async () => document.activeElement.dispatchEvent(backward));
+  assert.equal(document.querySelector('[role=listbox]'), null);
+  assert.equal(backward.defaultPrevented, false, 'Shift+Tab can continue to the preceding dialog control');
+  assert.equal(document.activeElement, trigger, 'restore the trigger before the browser moves focus');
+});
+
+test('hamburger hides management from guests and ordinary members and shows one pending badge for staff',async()=>{
+ await cleanup();let pending=3;const urls=[];
+ let auth={user:null,role:'guest',loggedIn:false,loading:false,hydrated:true,degraded:false,refreshAuth:async()=>{}};
+ fetchMock=async url=>{urls.push(String(url));return Response.json(String(url).includes('/summary')?{pending}:{uuid:'0123456789abcdef0123456789abcdef'});};
+ const menuLoad=makeLoader({
+  '@/components/auth/AuthProvider':{useAuth:()=>auth},
+  'next/link':{__esModule:true,default:props=>h('a',{href:props.href,onClick:props.onClick,'aria-label':props['aria-label']},props.children)},
+  'next/image':{__esModule:true,default:props=>h('img',{src:props.src,alt:props.alt})},
+ },globals);
+ const Menu=menuLoad('app/components/common/HamburgerMenu.tsx').default,props={isOpen:true,isLoggedIn:false,onClose(){},onLogout(){}};
+ const ui=await render(h(Menu,props));assert.equal(document.querySelector('[aria-label="관리 도구"]'),null);assert.equal(urls.some(url=>url.includes('/summary')),false);
+ auth={...auth,loggedIn:true,user:{id:4,minecraft_name:'Reader',username:'reader'}};await ui.rerender(h(Menu,props));assert.match(document.body.textContent,/Reader님/);assert.match(document.body.textContent,/계정 설정과 내 수정 요청/);assert.equal(document.querySelector('[aria-label="관리 도구"]'),null);assert.equal(urls.some(url=>url.includes('/summary')),false);
+ auth={...auth,role:'writer',user:{id:1,minecraft_name:'Writer',username:'writer'}};await ui.rerender(h(Menu,props));
+ assert.equal(document.querySelectorAll('a[href="/manage/requests"]').length,1);assert.equal(document.querySelector('.pendingBadge').textContent,'3');assert.match(document.querySelector('a[href="/manage/requests"]').getAttribute('aria-label'),/미처리 3건/);
+ assert.equal(urls.filter(url=>url.includes('/summary')).length,1);await ui.rerender(h(Menu,{...props,username:'ignored'}));assert.equal(urls.filter(url=>url.includes('/summary')).length,1);
+ pending=2;await act(async()=>window.dispatchEvent(new CustomEvent('rdwiki-revision-requests-changed')));assert.equal(document.querySelector('.pendingBadge').textContent,'2');
+});
+
+test('my page omits recovery links and requires confirmed deletion',async()=>{
+ await cleanup();const calls=[];let cleared=0;
+ let auth={user:{id:2,username:'other',email:'other@example.test',minecraft_name:'Other'},role:'writer',loggedIn:true,loading:false,hydrated:true,degraded:false,refreshAuth:async()=>{},setAuthFromPayload(){},clearAuth(){cleared++;auth={...auth,user:null,loggedIn:false,role:'guest'};}};
+ const pageLoad=makeLoader({
+  '@/components/auth/AuthProvider':{useAuth:()=>auth},
+  '@/components/common/Header':{__esModule:true,default:()=>null},
+  '@/components/common/ManagedImage':{__esModule:true,default:props=>h('img',props)},
+  'next/link':{__esModule:true,default:props=>h('a',{href:props.href},props.children)},
+  'next/navigation':{useRouter:()=>({push(){}})},
+ },{...globals,TextEncoder});
+ fetchMock=async(url,options)=>{if(options?.method){calls.push({url,options});return Response.json({message:'완료'});}return Response.json({items:[],counts:{},nextCursor:null});};
+ const Page=pageLoad('app/mypage/page.tsx').default;await render(h(Page));assert.equal(document.body.textContent.includes('로그인 해제'),false);
+ assert.equal(button('아이디 찾기'),undefined);assert.equal(button('비밀번호 찾기'),undefined);
+ await click(button('회원 탈퇴'));const danger=document.querySelector('[role=dialog] .rd-btn.danger');assert.equal(danger.disabled,true);
+ const {Simulate}=require('react-dom/test-utils');await act(async()=>{Simulate.change(document.querySelector('[role=dialog] input[type=password]'),{target:{value:'OriginalPass123!'}});Simulate.change(document.querySelector('[role=dialog] input[type=checkbox]'),{target:{checked:true}});});assert.equal(danger.disabled,false);
+ await act(async()=>document.querySelector('[role=dialog] form').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})));
+ assert.equal(calls[0].url,'/api/auth/me');assert.equal(calls[0].options.method,'DELETE');assert.deepEqual(JSON.parse(calls[0].options.body),{password:'OriginalPass123!',confirm:true});assert.equal(cleared,1);assert.match(document.body.textContent,/회원 탈퇴가 완료/);assert.equal(document.body.textContent.includes('other@example.test'),false);
+});
+
+test('reset page consumes its fragment once under StrictMode and keeps the reset token out of the URL',async()=>{
+ await cleanup();window.history.replaceState({},'',`/account/reset#token=${'a'.repeat(43)}`);let payload,cleared=0;
+ const resetLoad=makeLoader({
+  '@/components/auth/AuthProvider':{useAuth:()=>({user:null,clearAuth:()=>cleared++})},
+  '@/components/common/Header':{__esModule:true,default:()=>null},
+  'next/link':{__esModule:true,default:props=>h('a',{href:props.href},props.children)},
+ },{...globals,TextEncoder});
+ fetchMock=async(url,options)=>{payload=JSON.parse(options.body);assert.equal(url,'/api/auth/reset-password');return Response.json({message:'완료'});};
+ const Page=resetLoad('app/account/reset/page.tsx').default;await render(h(React.StrictMode,null,h(Page)));assert.equal(window.location.hash,'');assert.equal(document.querySelectorAll('input[type=password]').length,2);
+ const {Simulate}=require('react-dom/test-utils');await act(async()=>{for(const input of document.querySelectorAll('input[type=password]'))Simulate.change(input,{target:{value:'FreshPassword123!'}});});await act(async()=>document.querySelector('form').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})));
+ assert.equal(payload.token,'a'.repeat(43));assert.equal(payload.newPassword,'FreshPassword123!');assert.equal(cleared,1);assert.match(document.body.textContent,/비밀번호 재설정 완료/);assert.equal(document.querySelector('a').getAttribute('href'),'/login');window.history.replaceState({},'','/wiki?id=74');
 });

@@ -9,6 +9,8 @@ export type AuthUser = {
   email: string;
   minecraft_name: string;
   role?: Role;
+  created_at?: string;
+  verified?: boolean;
 } | null;
 export type AuthMeResponse = {
   loggedIn?: boolean;

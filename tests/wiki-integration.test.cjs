@@ -218,7 +218,7 @@ test('wiki API and SQL integration against isolated Postgres', async (t) => {
 
   await t.test('a temporary account lookup failure is unavailable rather than a guest role response', async () => {
     const unavailable = { ...dbModule, sql: () => Promise.reject(Object.assign(new Error('temporary timeout'), { code: 'CONNECT_TIMEOUT' })), isTransientDbError: error => error?.code === 'CONNECT_TIMEOUT' };
-    const unavailableLoad = makeLoader({ '@/wiki/lib/db': unavailable, '@/wiki/lib/auth': authModule });
+    const unavailableLoad = makeLoader({ '@/wiki/lib/db': unavailable, '@/app/wiki/lib/db': unavailable, '@/wiki/lib/auth': authModule, '@/app/wiki/lib/auth': authModule });
     const response = await unavailableLoad('app/api/auth/me/route.ts').GET(request('/api/auth/me', undefined, 'GET'));
     assert.equal(response.status, 503);
     const payload = await response.json();

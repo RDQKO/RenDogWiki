@@ -1,7 +1,7 @@
 CREATE EXTENSION IF NOT EXISTS pg_trgm;
 CREATE TABLE users (id serial PRIMARY KEY, username varchar(64) UNIQUE NOT NULL, email varchar(254) UNIQUE NOT NULL,
   minecraft_name varchar(16) UNIQUE NOT NULL, password_hash text NOT NULL DEFAULT '', verified boolean DEFAULT true,
-  verification_token text, role text DEFAULT 'guest', created_at timestamp DEFAULT now());
+  verification_token text, role text DEFAULT 'guest', auth_version integer NOT NULL DEFAULT 0, created_at timestamp DEFAULT now());
 CREATE TABLE categories (id serial PRIMARY KEY, name text NOT NULL, parent_id int, "order" int DEFAULT 0,
   document_id int, icon text, mode_tags text[] DEFAULT '{}', uploader text);
 CREATE TABLE documents (id serial PRIMARY KEY, title varchar(255) NOT NULL, path varchar(255) NOT NULL,
