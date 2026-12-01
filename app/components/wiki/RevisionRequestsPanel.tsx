@@ -147,11 +147,7 @@ export default function RevisionRequestsPanel({ manage = false }: { manage?: boo
       <div className={styles.panelHeading}>
         <div>
           <h2>{manage ? '수정 요청 관리' : '내 수정 요청'}</h2>
-          <p>
-            {manage
-              ? '문서별 오류와 보완 요청을 확인하고 처리 결과를 남겨주세요.'
-              : '내가 보낸 요청의 처리 상태와 작성자의 답변을 확인하세요.'}
-          </p>
+          {manage && <p>문서별 오류와 보완 요청을 확인하고 처리 결과를 남겨주세요.</p>}
         </div>
         <button className="rd-btn secondary" type="button" onClick={() => setReload((v) => v + 1)}>
           새로고침

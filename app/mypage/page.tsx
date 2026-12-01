@@ -6,7 +6,6 @@ import { useAuth } from '@/components/auth/AuthProvider';
 import WikiHeader from '@/components/common/Header';
 import ManagedImage from '@/components/common/ManagedImage';
 import { ModalCard } from '@/components/common/Modal';
-import AccountRecoveryModal, { type RecoveryKind } from '@/components/auth/AccountRecoveryModal';
 import RevisionRequestsPanel from '@/components/wiki/RevisionRequestsPanel';
 import { formatWikiDate } from '@/wiki/lib/wikiDate';
 import styles from './account.module.css';
@@ -78,7 +77,6 @@ export default function MyPage() {
     router = useRouter(),
     user = auth.user;
   const [setting, setSetting] = useState<Setting | null>(null),
-    [recovery, setRecovery] = useState<RecoveryKind | null>(null),
     [deleting, setDeleting] = useState(false),
     [deleted, setDeleted] = useState(false),
     [notice, setNotice] = useState(''),
@@ -107,7 +105,6 @@ export default function MyPage() {
           <div>
             <span>MY RDWIKI</span>
             <h1>마이페이지</h1>
-            <p>나의 계정과 수정 요청을 한곳에서 관리하세요.</p>
           </div>
           <Link href="/wiki" prefetch={false}>
             위키로 돌아가기 <span aria-hidden="true">↗︎</span>
@@ -159,15 +156,6 @@ export default function MyPage() {
                 로그인하기
               </Link>
             )}
-            <div className={styles.recoveryLinks}>
-              <button type="button" onClick={() => setRecovery('username')}>
-                아이디 찾기
-              </button>
-              <span aria-hidden="true">·</span>
-              <button type="button" onClick={() => setRecovery('password')}>
-                비밀번호 찾기
-              </button>
-            </div>
           </section>
         ) : (
           user && (
@@ -234,7 +222,6 @@ export default function MyPage() {
                     </span>
                     <div>
                       <h2>계정 정보</h2>
-                      <p>렌독위키에 등록된 나의 정보입니다.</p>
                     </div>
                   </header>
                   <dl className={styles.info}>
@@ -256,18 +243,6 @@ export default function MyPage() {
                       </div>
                     )}
                   </dl>
-                  <div className={styles.findAccount}>
-                    <span>계정 정보가 기억나지 않나요?</span>
-                    <div className={styles.recoveryLinks}>
-                      <button type="button" onClick={() => setRecovery('username')}>
-                        아이디 찾기
-                      </button>
-                      <span aria-hidden="true">·</span>
-                      <button type="button" onClick={() => setRecovery('password')}>
-                        비밀번호 찾기
-                      </button>
-                    </div>
-                  </div>
                 </section>
                 <section className={styles.card}>
                   <header className={styles.cardHeading}>
@@ -345,14 +320,6 @@ export default function MyPage() {
           )
         )}
       </main>
-      {recovery && (
-        <AccountRecoveryModal
-          kind={recovery}
-          email={user?.email || ''}
-          username={user?.username || ''}
-          onClose={() => setRecovery(null)}
-        />
-      )}
     </div>
   );
 }

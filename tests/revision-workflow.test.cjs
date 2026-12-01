@@ -409,6 +409,24 @@ test('revision requests, account revocation and media inventory use isolated Pos
       await sql`DELETE FROM images WHERE id=9`;
     },
   );
+  await t.test('usage rate limits manual refreshes per staff account without changing media', async () => {
+    const usage = load('app/api/image/[id]/usage/route.ts').GET;
+    const { actionKey } = load('app/wiki/lib/actionRateLimit.ts');
+    const key = actionKey('image-usage', '1');
+    const before = await sql`SELECT id,name,url,s3_key,folder_id,revision FROM images ORDER BY id`;
+    await sql`INSERT INTO auth_action_limits(key_hash,attempts,window_start) VALUES(${key},59,NOW())
+      ON CONFLICT(key_hash) DO UPDATE SET attempts=59,window_start=NOW()`;
+    await as(1);
+    assert.equal((await usage(req('/api/image/1/usage?fresh=1', undefined, 'GET'), ctx(1))).status, 200);
+    const limited = await usage(req('/api/image/1/usage?fresh=1', undefined, 'GET'), ctx(1));
+    assert.equal(limited.status, 429, 'manual refresh cannot bypass the 60-per-minute account limit');
+    assert.ok(Number(limited.headers.get('Retry-After')) > 0);
+    assert.match(limited.headers.get('Cache-Control'), /no-store, private/);
+    await as(2);
+    assert.equal((await usage(req('/api/image/1/usage?fresh=1', undefined, 'GET'), ctx(1))).status, 200);
+    assert.deepEqual(await sql`SELECT id,name,url,s3_key,folder_id,revision FROM images ORDER BY id`, before);
+    await sql`DELETE FROM auth_action_limits WHERE key_hash=${key}`;
+  });
   await t.test(
     'nickname preserves existing ownership and revokes the old identity token',
     async () => {

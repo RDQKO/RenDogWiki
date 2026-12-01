@@ -98,7 +98,6 @@ export default function DocumentMetaBar({
         <span id={`${formId}-updated`} role="tooltip" className={styles.updatedTooltip}>
           <span>마지막 수정</span>
           <time dateTime={date?.toISOString()}>{display || '수정 시간 정보 없음'}</time>
-          <small>한국 표준시 (KST)</small>
         </span>
       </div>
       <ModalCard
@@ -184,9 +183,7 @@ export default function DocumentMetaBar({
               </svg>
             </span>
             <p>
-              로그인하면 수정 요청을 보내고
-              <br />
-              처리 결과를 확인할 수 있습니다.
+              로그인하면 문서 수정 요청을 보낼 수 있습니다
             </p>
           </div>
         ) : (

@@ -227,33 +227,6 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.findAccount {
-  border-top: 1px solid var(--rd-line, #dae6d5);
-  padding-top: 16px;
-}
-.findAccount > span {
-  font-size: 11px;
-  color: var(--rd-ink-3, #6b7c6f);
-}
-.recoveryLinks {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 9px;
-  color: var(--rd-brand-strong, #43834c);
-  font-size: 11px;
-}
-.recoveryLinks button {
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  padding: 3px 0;
-  cursor: pointer;
-}
-.recoveryLinks button:hover {
-  text-decoration: underline;
-}
 .securityActions {
   display: grid;
   gap: 6px;
@@ -430,10 +403,6 @@
   font-size: 13px;
   color: var(--rd-ink-3, #6b7c6f);
   line-height: 1.8;
-}
-.signedOut .recoveryLinks {
-  justify-content: center;
-  margin-top: 22px;
 }
 .largeIcon {
   display: grid;

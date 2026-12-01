@@ -468,6 +468,39 @@ test('image manager global filters keep folder paths and external drops reach th
   assert.match(document.querySelector('[role=dialog]').textContent,/드롭 전달.png/);assert.equal(button('업로드').disabled,false);
 });
 
+test('image folders start collapsed on every entry while manual expansion and folder search still work', async () => {
+  await cleanup();
+  window.localStorage.clear();
+  window.localStorage.setItem('imgmgr.treeState', JSON.stringify({ 1: true, 2: true }));
+  const folders = [
+    { id: 1, name: '상위', parent_id: null, uploader: 'Writer' },
+    { id: 2, name: '무기', parent_id: 1, uploader: 'Writer' },
+    { id: 3, name: '하위 검', parent_id: 2, uploader: 'Writer' },
+  ];
+  fetchMock = async url => Response.json(String(url).includes('/folder/list') ? folders : { items: [], total: 0, nextOffset: null });
+  const imageLoad = makeLoader({
+    '@/components/auth/AuthProvider': { useAuth: () => ({ user: { id: 1, minecraft_name: 'Writer' }, role: 'writer' }) },
+    '@/components/common/Header': { __esModule: true, default: () => null },
+    '@/components/common/ManagedImage': { __esModule: true, default: props => h('img', props) },
+  }, globals);
+  const Page = imageLoad('app/manage/image/page.tsx').default;
+  const visibleFolders = () => [...document.querySelectorAll('.folder-list .folder-name')].map(el => el.textContent);
+  await render(h(Page));
+  assert.deepEqual(visibleFolders(), ['상위'], 'ignore the legacy saved expansion state');
+  await click(document.querySelector('.folder-tree-arrowbtn'));
+  assert.deepEqual(visibleFolders(), ['상위', '무기']);
+  await cleanup();
+  await render(h(Page));
+  assert.deepEqual(visibleFolders(), ['상위'], 'a new page entry resets manually expanded branches');
+  const { Simulate } = require('react-dom/test-utils');
+  const search = document.querySelector('[aria-label="폴더 검색"]');
+  await act(async () => Simulate.change(search, { target: { value: '하위 검' } }));
+  assert.deepEqual(visibleFolders(), ['상위', '무기', '하위 검']);
+  await act(async () => Simulate.change(search, { target: { value: '' } }));
+  assert.deepEqual(visibleFolders(), ['상위']);
+  window.localStorage.clear();
+});
+
 test('wiki-styled listbox stays inside the dialog and Escape closes the list before the dialog',async()=>{
  await cleanup();let closed=0,selected='error';
  const selectLoad=makeLoader({},globals),Select=selectLoad('app/components/common/WikiSelect.tsx').default;
@@ -525,7 +558,7 @@ test('hamburger hides management from guests and ordinary members and shows one 
  pending=2;await act(async()=>window.dispatchEvent(new CustomEvent('rdwiki-revision-requests-changed')));assert.equal(document.querySelector('.pendingBadge').textContent,'2');
 });
 
-test('my page provides account recovery and confirmed deletion without a login-release label',async()=>{
+test('my page omits recovery links and requires confirmed deletion',async()=>{
  await cleanup();const calls=[];let cleared=0;
  let auth={user:{id:2,username:'other',email:'other@example.test',minecraft_name:'Other'},role:'writer',loggedIn:true,loading:false,hydrated:true,degraded:false,refreshAuth:async()=>{},setAuthFromPayload(){},clearAuth(){cleared++;auth={...auth,user:null,loggedIn:false,role:'guest'};}};
  const pageLoad=makeLoader({
@@ -537,13 +570,11 @@ test('my page provides account recovery and confirmed deletion without a login-r
  },{...globals,TextEncoder});
  fetchMock=async(url,options)=>{if(options?.method){calls.push({url,options});return Response.json({message:'완료'});}return Response.json({items:[],counts:{},nextCursor:null});};
  const Page=pageLoad('app/mypage/page.tsx').default;await render(h(Page));assert.equal(document.body.textContent.includes('로그인 해제'),false);
- await click(button('아이디 찾기'));assert.ok(document.querySelector('[role=dialog] input[type=email]'));assert.equal(document.querySelector('[role=dialog] input[type=email]').value,'other@example.test');
- await act(async()=>document.querySelector('[role=dialog] form').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})));
- assert.equal(calls[0].url,'/api/auth/recovery');assert.equal(JSON.parse(calls[0].options.body).kind,'username');assert.match(document.querySelector('[role=dialog]').textContent,/가입 정보가 일치하면/);await click(button('확인'));
+ assert.equal(button('아이디 찾기'),undefined);assert.equal(button('비밀번호 찾기'),undefined);
  await click(button('회원 탈퇴'));const danger=document.querySelector('[role=dialog] .rd-btn.danger');assert.equal(danger.disabled,true);
  const {Simulate}=require('react-dom/test-utils');await act(async()=>{Simulate.change(document.querySelector('[role=dialog] input[type=password]'),{target:{value:'OriginalPass123!'}});Simulate.change(document.querySelector('[role=dialog] input[type=checkbox]'),{target:{checked:true}});});assert.equal(danger.disabled,false);
  await act(async()=>document.querySelector('[role=dialog] form').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true})));
- assert.equal(calls[1].url,'/api/auth/me');assert.equal(calls[1].options.method,'DELETE');assert.deepEqual(JSON.parse(calls[1].options.body),{password:'OriginalPass123!',confirm:true});assert.equal(cleared,1);assert.match(document.body.textContent,/회원 탈퇴가 완료/);assert.equal(document.body.textContent.includes('other@example.test'),false);
+ assert.equal(calls[0].url,'/api/auth/me');assert.equal(calls[0].options.method,'DELETE');assert.deepEqual(JSON.parse(calls[0].options.body),{password:'OriginalPass123!',confirm:true});assert.equal(cleared,1);assert.match(document.body.textContent,/회원 탈퇴가 완료/);assert.equal(document.body.textContent.includes('other@example.test'),false);
 });
 
 test('reset page consumes its fragment once under StrictMode and keeps the reset token out of the URL',async()=>{
