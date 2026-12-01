@@ -47,7 +47,11 @@ test('revision requests, account revocation and media inventory use isolated Pos
     tokenUser = id ? { ...(await sql`SELECT * FROM users WHERE id=${id}`)[0] } : null;
   };
   const auth = { getAuthUser: async () => tokenUser },
-    dbModule = { sql, runDbRead: (_label, fn) => fn(), isTransientDbError: () => false };
+    dbModule = {
+      sql,
+      runDbRead: (_label, fn) => fn(),
+      isTransientDbError: () => false,
+    };
   const load = makeLoader(
     {
       '@/wiki/lib/db': dbModule,
@@ -57,7 +61,9 @@ test('revision requests, account revocation and media inventory use isolated Pos
       '@/app/wiki/lib/auth': auth,
       '@wiki/lib/activity': { logActivity: async () => {} },
     },
-    { fetch: async () => Response.json({ id: '0123456789abcdef0123456789abcdef' }) },
+    {
+      fetch: async () => Response.json({ id: '0123456789abcdef0123456789abcdef' }),
+    },
   );
   const req = (path, body, method = 'POST', headers = {}) =>
     new NextRequest('http://localhost' + path, {
@@ -103,7 +109,9 @@ test('revision requests, account revocation and media inventory use isolated Pos
       assert.equal(
         (
           await route.POST(
-            req('/api/revision-requests', body(), 'POST', { Origin: 'https://other.test' }),
+            req('/api/revision-requests', body(), 'POST', {
+              Origin: 'https://other.test',
+            }),
           )
         ).status,
         403,
@@ -197,7 +205,13 @@ test('revision requests, account revocation and media inventory use isolated Pos
         200,
       );
       assert.equal(
-        (await patch({ expectedVersion: 0, status: 'closed', response: '오래된 화면' })).status,
+        (
+          await patch({
+            expectedVersion: 0,
+            status: 'closed',
+            response: '오래된 화면',
+          })
+        ).status,
         409,
       );
       assert.equal(
@@ -342,9 +356,23 @@ test('revision requests, account revocation and media inventory use isolated Pos
     },
   );
   await t.test(
-    'nickname uses the documented field and preserves the current session version',
+    'nickname preserves existing ownership and revokes the old identity token',
     async () => {
       await as(2);
+      const oldToken = { ...tokenUser };
+      const ownedRows = [
+        ['images', 2],
+        ['image_folders', 2],
+        ['documents', 99],
+        ['categories', 1],
+        ['faq_questions', 1],
+        ['npc', 1],
+        ['village', 1],
+        ['head_finder', 1],
+      ];
+      for (const [table, id] of ownedRows)
+        await sql.unsafe(`UPDATE ${table} SET uploader=$1 WHERE id=$2`, ['Other', id]);
+      const originalImage = (await sql`SELECT url,folder_id,name FROM images WHERE id=2`)[0];
       const rename = load('app/api/profile/minecraft-name/route.ts').PATCH;
       assert.equal(
         (await rename(req('/api/profile/minecraft-name', { minecraft_name: 'NewName' }, 'PATCH')))
@@ -353,12 +381,51 @@ test('revision requests, account revocation and media inventory use isolated Pos
       );
       const r = await rename(req('/api/profile/minecraft-name', { newName: 'NewName' }, 'PATCH'));
       assert.equal(r.status, 200, await r.clone().text());
-      const u = (await r.json()).user;
-      assert.equal(u.minecraft_name, 'NewName');
-      assert.equal(
-        jwt.verify(r.cookies.get('token').value, process.env.JWT_SECRET).auth_version,
-        0,
+      const user = (await r.json()).user;
+      assert.equal(user.minecraft_name, 'NewName');
+      for (const [table, id] of ownedRows)
+        assert.equal(
+          (await sql.unsafe(`SELECT uploader FROM ${table} WHERE id=$1`, [id]))[0].uploader,
+          'NewName',
+          table,
+        );
+      assert.deepEqual(
+        (await sql`SELECT url,folder_id,name FROM images WHERE id=2`)[0],
+        originalImage,
       );
+      const token = jwt.verify(r.cookies.get('token').value, process.env.JWT_SECRET);
+      assert.equal(token.auth_version, 1);
+      const { requireAuth, canDeleteUploaded } = load('app/wiki/lib/requireRole.ts');
+      tokenUser = oldToken;
+      assert.equal((await requireAuth()).ok, false);
+      tokenUser = token;
+      const current = await requireAuth();
+      assert.equal(current.ok, true);
+      assert.equal(canDeleteUploaded(current.dbUser, 'NewName'), true);
+    },
+  );
+  await t.test(
+    'a failed ownership transfer rolls back nickname, session version and media owners together',
+    async () => {
+      const rename = load('app/api/profile/minecraft-name/route.ts').PATCH;
+      await sql.unsafe(`CREATE FUNCTION test_reject_owner_rename() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN IF NEW.uploader='BrokenName' THEN RAISE EXCEPTION 'isolated owner transfer failure'; END IF; RETURN NEW; END $$;
+      CREATE TRIGGER test_reject_owner_rename BEFORE UPDATE ON image_folders FOR EACH ROW EXECUTE FUNCTION test_reject_owner_rename();`);
+      try {
+        const r = await rename(
+          req('/api/profile/minecraft-name', { newName: 'BrokenName' }, 'PATCH'),
+        );
+        assert.equal(r.status, 500);
+        const user = (await sql`SELECT minecraft_name,auth_version FROM users WHERE id=2`)[0];
+        assert.equal(user.minecraft_name, 'NewName');
+        assert.equal(user.auth_version, 1);
+        assert.equal((await sql`SELECT uploader FROM images WHERE id=2`)[0].uploader, 'NewName');
+        assert.equal((await load('app/wiki/lib/requireRole.ts').requireAuth()).ok, true);
+      } finally {
+        await sql.unsafe(
+          'DROP TRIGGER test_reject_owner_rename ON image_folders; DROP FUNCTION test_reject_owner_rename();',
+        );
+      }
     },
   );
   await t.test(
@@ -460,7 +527,9 @@ test('image tree filtering keeps ancestors and handles cycles; dates use Korean 
   const key = 'images/1/한글.png';
   assert.equal(
     referencesManagedImage(
-      { url: 'https://d1y7k8qotewoph.cloudfront.net/images/1/%ED%95%9C%EA%B8%80.png' },
+      {
+        url: 'https://d1y7k8qotewoph.cloudfront.net/images/1/%ED%95%9C%EA%B8%80.png',
+      },
       new Set([key]),
     ),
     true,

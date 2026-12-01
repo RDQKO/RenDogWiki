@@ -106,12 +106,33 @@ export async function PATCH(req: NextRequest) {
       );
     }
 
-    // 5) 업데이트
-    const rows = await sql`UPDATE users SET minecraft_name=${newName}
-      WHERE id=${auth.id} AND auth_version=${auth.auth_version??0} AND verified=TRUE
-      RETURNING id,username,email,minecraft_name,role,auth_version,created_at,verified`;
-    const user=rows[0];
-    if(!user)return NextResponse.json({error:'로그인을 다시 해주세요.'},{status:401,headers:{'Cache-Control':'no-store'}});
+    // Keep name-based ownership and the refreshed identity in the same transaction.
+    const user = await sql.begin(async (tx) => {
+      const rows = await tx`UPDATE users SET minecraft_name=${newName},auth_version=auth_version+1
+        WHERE id=${auth.id} AND auth_version=${auth.auth_version ?? 0}
+          AND minecraft_name=${auth.minecraft_name} AND verified=TRUE
+        RETURNING id,username,email,minecraft_name,role,auth_version,created_at,verified`;
+      if (!rows.length) return null;
+      if (auth.minecraft_name.trim()) {
+        const oldName = auth.minecraft_name;
+        await tx`UPDATE images SET uploader=${newName} WHERE lower(uploader)=lower(${oldName})`;
+        await tx`UPDATE image_folders SET uploader=${newName} WHERE lower(uploader)=lower(${oldName})`;
+        await tx`UPDATE documents SET uploader=${newName} WHERE lower(uploader)=lower(${oldName})`;
+        await tx`UPDATE categories SET uploader=${newName} WHERE lower(uploader)=lower(${oldName})`;
+        await tx`UPDATE faq_questions SET uploader=${newName} WHERE lower(uploader)=lower(${oldName})`;
+        await tx`UPDATE npc SET uploader=${newName} WHERE lower(uploader)=lower(${oldName})`;
+        await tx`UPDATE village SET uploader=${newName} WHERE lower(uploader)=lower(${oldName})`;
+        await tx`UPDATE head_finder SET uploader=${newName} WHERE lower(uploader)=lower(${oldName})`;
+      }
+      return rows[0];
+    });
+    if (!user)
+      return NextResponse.json(
+        {
+          error: '계정 정보가 변경되었습니다. 로그인 상태를 다시 확인해주세요.',
+        },
+        { status: 409, headers: { 'Cache-Control': 'no-store' } },
+      );
 
     // 7) 새 JWT 재발급 -> 쿠키 저장
     const res = NextResponse.json(

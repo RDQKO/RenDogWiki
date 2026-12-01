@@ -315,7 +315,10 @@ function AccountSetting({
       <form id={id} onSubmit={submit} className={styles.form}>
         {kind === 'minecraft' ? (
           <>
-            <p>위키에서 사용할 마인크래프트 닉네임을 변경합니다.</p>
+            <p>
+              위키에서 사용할 마인크래프트 닉네임을 변경합니다. 기존 자료의 관리 권한은 유지되며,
+              다른 기기에서는 다시 로그인해야 합니다.
+            </p>
             <label>
               마인크래프트 닉네임
               <input
