@@ -215,7 +215,6 @@ export default function DocumentMetaBar({
                 value={section}
                 maxLength={200}
                 disabled={busy}
-                placeholder="예: 이용 방법 → 입장 조건"
                 onChange={(e) => {
                   setSection(e.target.value);
                   changed();
