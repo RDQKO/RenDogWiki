@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { ModalCard } from '@/components/common/Modal';
 import ManagedImage from '@/components/common/ManagedImage';
+import { mediaListsChanged } from '@/wiki/lib/mediaListCache';
 import { useRefreshImageReplacements } from './ImageReplacementProvider';
 import { cdn } from '@lib/cdn';
 import { IMAGE_STYLES, IMAGE_STYLE_LABELS, type ImageStyle } from '@lib/imageReplacements';
@@ -82,6 +83,7 @@ export default function ImageReplaceModal({ imageId, mode = 'replace', onClose, 
         if (response.status === 409) setConflict(true);
         throw new Error(response.status === 401 ? '다시 로그인한 후 이용해 주세요.' : result.error || '이미지 변경에 실패했습니다.');
       }
+      mediaListsChanged();
       await refresh(true);
       if (mounted.current) { onChanged(); onClose(); }
     } catch (cause) { if (mounted.current) setError(cause instanceof Error ? cause.message : '이미지 변경에 실패했습니다.'); }

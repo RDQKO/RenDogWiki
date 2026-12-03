@@ -22,6 +22,7 @@ import React, { useEffect, useRef, useState, type Dispatch, type SetStateAction 
 import Modal from '@/components/common/Modal';
 import { toProxyUrl } from '@lib/cdn';
 import { isVideoMedia } from '@/wiki/lib/imageManager';
+import { fetchMediaList } from '@/wiki/lib/mediaListCache';
 
 type Folder = { id: number; name: string; parent_id: number | null };
 type MediaFile = { id: number; name: string; url: string; folder_id: number; mime_type?: string | null };
@@ -228,7 +229,7 @@ export default function ImageSelectModal({
 
     (async () => {
       try {
-        const res = await fetch('/api/image/folder/list', { cache: 'no-store', signal: ctrl.signal });
+        const res = await fetchMediaList('/api/image/folder/list', { signal: ctrl.signal });
         if (!res.ok) throw new Error('폴더 목록 조회 실패');
         const raw = await res.json();
         if (ctrl.signal.aborted) return;
@@ -253,8 +254,8 @@ export default function ImageSelectModal({
     if (selectedFolder) {
       (async () => {
         try {
-          const r = await fetch(`/api/image/view?folder_id=${selectedFolder}`, {
-            cache: 'no-store', signal: ctrl.signal,
+          const r = await fetchMediaList(`/api/image/view?folder_id=${selectedFolder}`, {
+            signal: ctrl.signal,
           });
           if (!r.ok) throw new Error('미디어 목록 조회 실패');
           const raw = await r.json();
@@ -278,9 +279,9 @@ export default function ImageSelectModal({
     const ctrl = new AbortController();
     const timer = setTimeout(async () => {
       try {
-        const res = await fetch(
+        const res = await fetchMediaList(
           `/api/image/search?q=${encodeURIComponent(q)}&limit=200`,
-          { cache: 'no-store', signal: ctrl.signal }
+          { signal: ctrl.signal }
         );
         if (!res.ok) throw new Error('미디어 검색 실패');
         const rows = await res.json();

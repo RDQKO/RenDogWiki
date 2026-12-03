@@ -1,6 +1,7 @@
 'use client';
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { clearMediaListCache } from '@/wiki/lib/mediaListCache';
 
 export type Role = 'guest' | 'writer' | 'admin';
 export type AuthUser = {
@@ -62,10 +63,12 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
     inFlight.current = null;
   }, []);
   const clearAuth = useCallback(() => {
+    clearMediaListCache();
     cancelPending();
     setState(signedOut);
   }, [cancelPending]);
   const setAuthFromPayload = useCallback((payload: Partial<AuthMeResponse>) => {
+    clearMediaListCache();
     // A pre-login or pre-logout /me response must never replace a newer session.
     cancelPending();
     setState(stateFromPayload(payload));
@@ -109,6 +112,7 @@ export default function AuthProvider({ children }: { children: React.ReactNode }
     void refreshAuth();
     return cancelPending;
   }, [refreshAuth, cancelPending]);
+  useEffect(() => { clearMediaListCache(); }, [state.user?.id, state.role]);
   useEffect(() => {
     const changed = () => { void refreshAuth({ force: true }); };
     const focused = () => { void refreshAuth(); };

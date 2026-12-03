@@ -38,6 +38,7 @@ async function render(element) {
   return { container, rerender: async element => { await act(async () => root.render(element)); } };
 }
 async function cleanup() {
+  load('app/wiki/lib/mediaListCache.ts').clearMediaListCache();
   await act(async () => { activeRoots.forEach(({ root }) => root.unmount()); });
   activeRoots.forEach(({ container }) => container.remove()); activeRoots = []; alerts = [];
 }
