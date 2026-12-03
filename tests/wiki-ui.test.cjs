@@ -93,6 +93,78 @@ test('nested modal Escape affects only the top dialog and traps Tab', async () =
   assert.equal(document.body.style.overflow, 'hidden');
 });
 
+test('weapon video uses the shared portal, stays absent while closed and restores focus on every close path', async () => {
+  await cleanup();
+  const VideoModal = load('app/components/common/VideoModal.tsx').default;
+  assert.equal(renderToString(h(VideoModal, { open: true, url: '/weapon.mp4', onClose() {} })), '');
+  function Harness() {
+    const [open, setOpen] = React.useState(false);
+    return h('div', { style: { transform: 'translateZ(0)', position: 'relative', zIndex: 1 } },
+      h('button', { onClick: () => setOpen(true) }, '영상 열기'),
+      h(VideoModal, { open, url: '/weapon.mp4', autoPlay: true, onClose: () => setOpen(false) }));
+  }
+  const ui = await render(h(Harness));
+  const trigger = button('영상 열기');
+  assert.equal(document.querySelector('video'), null);
+  for (const closeWith of ['Escape', 'icon', 'backdrop']) {
+    trigger.focus();
+    await click(trigger);
+    const panel = document.querySelector('[role="dialog"][aria-label="무기 영상"]');
+    const overlay = panel.closest('[data-rdwiki-modal]');
+    assert.ok(overlay.parentElement === document.body, 'escape the weapon card stacking context');
+    assert.equal(ui.container.contains(panel), false);
+    assert.equal(document.body.style.overflow, 'hidden');
+    assert.doesNotMatch(panel.textContent, /공격 영상|닫기/);
+    const close = panel.querySelector('button[aria-label="영상 닫기"]');
+    assert.ok(close.querySelector('svg'));
+    assert.ok(document.activeElement === close);
+    const video = panel.querySelector('video');
+    assert.equal(video.autoplay, true);
+    assert.equal(video.controls, true);
+    assert.equal(video.playsInline, true);
+    await act(async () => video.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })));
+    assert.ok(document.querySelector('video'), 'using playback controls does not dismiss the video');
+    video.focus();
+    await act(async () => video.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true })));
+    assert.ok(document.activeElement === close);
+    if (closeWith === 'Escape') {
+      await act(async () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })));
+    } else if (closeWith === 'icon') {
+      await click(close);
+    } else {
+      await act(async () => overlay.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })));
+    }
+    assert.equal(document.querySelector('video'), null);
+    assert.equal(document.body.style.overflow, '');
+    assert.ok(document.activeElement === trigger);
+  }
+});
+
+test('editor video preview keeps manual playback and closes once without dismissing its parent dialog', async () => {
+  await cleanup();
+  const { WeaponVideoModal } = load('app/components/editor/render/weapon/WeaponModals.tsx');
+  let parentClosed = 0, videoClosed = 0;
+  function Harness() {
+    const [open, setOpen] = React.useState(false);
+    return h(ModalCard, { open: true, title: '편집', onClose: () => parentClosed++ },
+      h('button', { onClick: () => setOpen(true) }, '미리보기'),
+      h(WeaponVideoModal, { open, url: '/weapon.mp4', onClose: () => { videoClosed++; setOpen(false); } }));
+  }
+  await render(h(Harness));
+  const trigger = button('미리보기');
+  trigger.focus();
+  await click(trigger);
+  assert.equal(document.querySelectorAll('[role="dialog"]').length, 2);
+  assert.equal(document.querySelector('video').autoplay, false);
+  assert.equal(document.querySelector('video').getAttribute('controlslist'), 'nodownload');
+  await act(async () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })));
+  assert.equal(videoClosed, 1);
+  assert.equal(parentClosed, 0);
+  assert.equal(document.querySelectorAll('[role="dialog"]').length, 1);
+  assert.equal(document.body.style.overflow, 'hidden');
+  assert.ok(document.activeElement === trigger);
+});
+
 test('image drop updates the file list and persistent actions, then uploads and resets the modal', async () => {
   await cleanup();
   const uploaded = []; let resolveUpload; let request;
@@ -499,6 +571,90 @@ test('image folders start collapsed on every entry while manual expansion and fo
   await act(async () => Simulate.change(search, { target: { value: '' } }));
   assert.deepEqual(visibleFolders(), ['상위']);
   window.localStorage.clear();
+});
+
+test('favorite folders reveal direct children and scroll only the explorer, including repeat clicks and filtered trees', async () => {
+  await cleanup();
+  window.localStorage.clear();
+  window.localStorage.setItem('imgmgr.favoriteFolders.v1', JSON.stringify([3, 8]));
+  const folders = [
+    { id: 1, name: '아이템', parent_id: null },
+    { id: 2, name: '무기', parent_id: 1 },
+    { id: 3, name: '즐겨찾는 무기', parent_id: 2 },
+    { id: 4, name: '검', parent_id: 3 },
+    { id: 5, name: '검의 하위', parent_id: 4 },
+    { id: 6, name: '활', parent_id: 3 },
+    { id: 7, name: '활의 하위', parent_id: 6 },
+    { id: 8, name: '단일 폴더', parent_id: null },
+    { id: 20, name: '다른 분류', parent_id: null },
+    { id: 21, name: '다른 하위', parent_id: 20 },
+  ];
+  fetchMock = async url => Response.json(String(url).includes('/folder/list') ? folders : { items: [], total: 0, nextOffset: null });
+  const imageLoad = makeLoader({
+    '@/components/auth/AuthProvider': { useAuth: () => ({ user: { id: 1, minecraft_name: 'Writer' }, role: 'writer' }) },
+    '@/components/common/Header': { __esModule: true, default: () => null },
+    '@/components/common/ManagedImage': { __esModule: true, default: props => h('img', props) },
+  }, globals);
+  const Page = imageLoad('app/manage/image/page.tsx').default;
+  const visible = () => [...document.querySelectorAll('.folder-list .folder-name')].map(el => el.textContent);
+  const row = id => document.querySelector(`[data-folder-id="${id}"]`);
+  const expand = id => click(row(id).querySelector('.folder-tree-arrowbtn'));
+  const favorite = name => document.querySelector(`.favorite-folder-badge[aria-label="${name} 폴더 열기"]`);
+  const oldRect = window.HTMLElement.prototype.getBoundingClientRect;
+  const oldPageScroll = document.documentElement.scrollTop;
+  window.HTMLElement.prototype.getBoundingClientRect = function () {
+    const rect = oldRect.call(this);
+    if (this.classList.contains('folder-tree-scroll')) return { ...rect, top: 100 };
+    if (this.dataset.folderId) {
+      const scroller = this.closest('.folder-tree-scroll');
+      return { ...rect, top: 100 + (Number(this.dataset.folderId) === 8 ? 1500 : 900) - scroller.scrollTop };
+    }
+    return rect;
+  };
+  try {
+    await render(h(Page));
+    assert.deepEqual(visible(), ['아이템', '단일 폴더', '다른 분류']);
+    await expand(20);
+    document.documentElement.scrollTop = 400;
+    const scroller = document.querySelector('.folder-tree-scroll');
+    scroller.scrollTop = 40;
+    await click(favorite('즐겨찾는 무기'));
+    assert.deepEqual(visible(), ['아이템', '무기', '즐겨찾는 무기', '검', '활', '단일 폴더', '다른 분류', '다른 하위']);
+    assert.equal(row(3).querySelector('.folder-tree-arrowbtn').getAttribute('aria-expanded'), 'true');
+    assert.equal(scroller.scrollTop, 888);
+    assert.equal(document.documentElement.scrollTop, 400);
+    await expand(4);
+    await expand(6);
+    assert.ok(visible().includes('검의 하위'));
+    assert.ok(visible().includes('활의 하위'));
+    scroller.scrollTop = 0;
+    await click(favorite('즐겨찾는 무기'));
+    assert.equal(scroller.scrollTop, 888, 'repeat selection still reveals the target');
+    assert.equal(visible().includes('검의 하위'), false);
+    assert.equal(visible().includes('활의 하위'), false);
+    assert.ok(visible().includes('다른 하위'), 'unrelated branches keep their state');
+    const { Simulate } = require('react-dom/test-utils');
+    const search = document.querySelector('[aria-label="폴더 검색"]');
+    await act(async () => Simulate.change(search, { target: { value: '없는 폴더' } }));
+    assert.equal(row(3), null);
+    await click(favorite('즐겨찾는 무기'));
+    assert.equal(search.value, '');
+    assert.ok(visible().includes('검'));
+    assert.equal(visible().includes('검의 하위'), false);
+    assert.equal(scroller.scrollTop, 888);
+    await click(favorite('단일 폴더'));
+    assert.ok(row(8).querySelector('.folder-btn').classList.contains('active'));
+    assert.equal(scroller.scrollTop, 1488);
+    assert.equal(document.documentElement.scrollTop, 400);
+    await cleanup();
+    await render(h(Page));
+    assert.deepEqual(visible(), ['아이템', '단일 폴더', '다른 분류'], 'page entry still starts collapsed');
+  } finally {
+    await cleanup();
+    window.HTMLElement.prototype.getBoundingClientRect = oldRect;
+    document.documentElement.scrollTop = oldPageScroll;
+    window.localStorage.clear();
+  }
 });
 
 test('wiki-styled listbox stays inside the dialog and Escape closes the list before the dialog',async()=>{

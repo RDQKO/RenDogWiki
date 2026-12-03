@@ -1,6 +1,7 @@
 // app/components/editor/render/weapon/WeaponModals.tsx
 import React from 'react';
 import ReactDOM from 'react-dom';
+import VideoModal from '@/components/common/VideoModal';
 
 import type {
   WeaponStatConfig,
@@ -1133,104 +1134,7 @@ export const WeaponVideoModal: React.FC<
   url,
   onClose,
 }) => {
-  // 영상 모달에는 Enter 동작이 없으므로 Esc 닫기만 사용한다.
-  useModalHotkeys({
-    open,
-    onEscape: onClose,
-  });
-
-  if (!open) return null;
-
   return (
-    <ModalPortal>
-      <div
-        contentEditable={false}
-        style={{
-          position: 'fixed',
-          inset: 0,
-          background: 'rgba(0,0,0,.75)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          zIndex: 2100,
-        }}
-        onMouseDown={onClose}
-      >
-        <div
-          onMouseDown={(event) => {
-            event.stopPropagation();
-          }}
-          style={{
-            width: 'min(960px, 90vw)',
-            maxHeight: '80vh',
-            background: '#020617',
-            borderRadius: 14,
-            boxShadow: '0 20px 50px rgba(0,0,0,.75)',
-            display: 'flex',
-            flexDirection: 'column',
-            overflow: 'hidden',
-          }}
-        >
-          <div
-            style={{
-              padding: '8px 12px',
-              borderBottom:
-                '1px solid #111827',
-              display: 'flex',
-              justifyContent:
-                'space-between',
-              alignItems: 'center',
-              color: '#e5e7eb',
-              fontSize: 14,
-            }}
-          >
-            <span>공격 영상</span>
-
-            <button
-              type="button"
-              onClick={onClose}
-              style={{
-                borderRadius: 999,
-                border: '1px solid #4b5563',
-                padding: '3px 10px',
-                background: '#020617',
-                color: '#e5e7eb',
-                fontSize: 12,
-                cursor: 'pointer',
-              }}
-            >
-              닫기
-            </button>
-          </div>
-
-          <div
-            style={{
-              flex: 1,
-              minHeight: 0,
-              background: '#000',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: 8,
-            }}
-          >
-            <video
-              src={url}
-              controls
-              controlsList="nodownload"
-              playsInline
-              style={{
-                maxWidth: '100%',
-                maxHeight: '100%',
-                width: 'auto',
-                height: 'auto',
-                objectFit: 'contain',
-                background: '#000',
-              }}
-            />
-          </div>
-        </div>
-      </div>
-    </ModalPortal>
+    <VideoModal open={open} url={url} onClose={onClose} controlsList="nodownload" />
   );
 };
