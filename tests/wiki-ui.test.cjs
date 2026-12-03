@@ -332,6 +332,47 @@ test('document navigation clears stale TOC hashes, stays at the top, and shows t
   }
 });
 
+test('media picker keeps video thumbnails in folder and search results, including missing MIME metadata', async () => {
+  await cleanup();
+  const Picker = load('app/components/image/ImageSelectModal.tsx').default;
+  const { Simulate } = require('react-dom/test-utils');
+  const rows = [
+    { id: 1, folder_id: 1, name: '영상 종류 정보', url: '/opaque-video', mime_type: 'VIDEO/MP4' },
+    { id: 2, folder_id: 1, name: '영상_초월_트리플스타.mp4', url: '/clip.MP4?v=1#preview', mime_type: null },
+    { id: 3, folder_id: 1, name: '파일명 영상.mp4', url: '/opaque-legacy', mime_type: 'application/octet-stream' },
+    { id: 4, folder_id: 1, name: '일반 그림.png', url: '/still.png', mime_type: 'image/png' },
+  ];
+  const requests = [], selected = []; let closed = 0;
+  fetchMock = async url => {
+    requests.push(String(url));
+    return Response.json(String(url).includes('/folder/list') ? [{ id: 1, name: '영상 폴더', parent_id: null }] : rows);
+  };
+  await render(h(Picker, { open: true, onClose: () => closed++, onSelectImage: (...args) => selected.push(args) }));
+  await click([...document.querySelectorAll('button')].find(el => el.textContent.includes('영상 폴더')));
+  const checkGrid = () => {
+    for (const row of rows.slice(0, 3)) {
+      const tile = document.querySelector(`button[title="${row.name}"]`);
+      assert.ok(tile?.querySelector('video'), `video thumbnail for ${row.name}`);
+      assert.equal(tile.querySelector('img'), null, 'video URLs must never be rendered as images');
+      const video = tile.querySelector('video');
+      assert.equal(video.getAttribute('preload'), 'metadata');
+      assert.equal(video.autoplay, false); assert.equal(video.muted, true); assert.equal(video.hasAttribute('playsinline'), true);
+    }
+    assert.ok(document.querySelector('button[title="일반 그림.png"] img'));
+  };
+  checkGrid();
+  await act(async () => Simulate.change(document.querySelector('input[placeholder="이미지/영상 이름 검색"]'), { target: { value: '영상' } }));
+  assert.ok(requests.some(url => url.includes('/api/image/search?')));
+  checkGrid();
+  await click(document.querySelector('button[title="영상_초월_트리플스타.mp4"]'));
+  const preview = document.querySelector('button[title="영상_초월_트리플스타.mp4"]').closest('[role=dialog]').lastElementChild;
+  assert.ok(preview.querySelector('video')); assert.equal(preview.querySelector('img'), null);
+  await click(button('삽입'));
+  assert.equal(closed, 1); assert.equal(selected.length, 1); assert.equal(selected[0][0], rows[1].url);
+  assert.equal(selected[0][1], rows[1].name); assert.equal(selected[0][2].id, rows[1].id);
+  await cleanup();
+});
+
 test('weapon context menu unassigns current and legacy videos, preserves the card and supports undo/redo', async () => {
   const { createEditor } = require('slate');
   const { withHistory } = require('slate-history');

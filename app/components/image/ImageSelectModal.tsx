@@ -20,6 +20,7 @@ import ManagedImage from '@/components/common/ManagedImage';
 import React, { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
 import Modal from '@/components/common/Modal';
 import { toProxyUrl } from '@lib/cdn';
+import { isVideoMedia } from '@/wiki/lib/imageManager';
 
 type Folder = { id: number; name: string; parent_id: number | null };
 type MediaFile = { id: number; name: string; url: string; folder_id: number; mime_type?: string | null };
@@ -439,7 +440,7 @@ export default function ImageSelectModal({
 
               {listToShow.map((img) => {
                 const selected = selectedImg?.id === img.id;
-                const isVideo = (img.mime_type || '').startsWith('video/');
+                const isVideo = isVideoMedia(img);
                 return (
                   <button
                     key={img.id}
@@ -542,7 +543,7 @@ export default function ImageSelectModal({
             <div style={{ flex: 1, minHeight: 38 }}>
               {selectedImg && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  {(selectedImg.mime_type || '').startsWith('video/') ? (
+                  {isVideoMedia(selectedImg) ? (
                     <video
                       src={toProxyUrl(selectedImg.url)}
                       preload="metadata"

@@ -34,7 +34,7 @@ export async function GET(req: NextRequest) {
     // 부분 일치(ILIKE) 검색
     const pattern = `%${q}%`;
     const rows = await sql`
-      SELECT id, name, url, folder_id
+      SELECT id, name, url, folder_id, mime_type
       FROM images
       WHERE name ILIKE ${pattern}
       ORDER BY id DESC
