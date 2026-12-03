@@ -473,6 +473,16 @@ export default function WeaponEditorAdapter({
   const rawVideoUrl =
     resolvedWeapon.rawVideo;
 
+  const unassignVideo = () => {
+    if (isReadOnly || !rawVideoUrl || !Editor.hasPath(editor, path) ||
+        !isWeaponCardElement(SlateNode.get(editor, path))) return;
+    // Clear the legacy alias too: the renderer falls back from videoUrl to video.
+    Transforms.unsetNodes(editor, ['videoUrl', 'video', 'videoVersion', 'videoUpdatedAt'], { at: path });
+    setVideoSelectOpen(false);
+    setVideoModalOpen(false);
+    setContextMenuPos(null);
+  };
+
   const rawImageUrl =
     resolvedWeapon.rawImage;
 
@@ -1024,6 +1034,18 @@ export default function WeaponEditorAdapter({
             >
               아래에 빈 문단 생성
             </button>
+
+            {supportsVideo && rawVideoUrl && (
+              <button
+                type="button"
+                onMouseDown={event => event.preventDefault()}
+                onClick={event => { event.stopPropagation(); unassignVideo(); }}
+                style={{ width: '100%', textAlign: 'left', padding: '6px 12px', border: 'none',
+                  borderRadius: 8, background: 'transparent', color: '#e5e7eb', fontSize: 13, cursor: 'pointer' }}
+              >
+                영상 할당 해제
+              </button>
+            )}
 
             <div
               style={{

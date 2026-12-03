@@ -19,6 +19,7 @@ import {
 import {
   sql,
 } from '@/wiki/lib/db';
+import { mediaUploadSizeError } from '@/wiki/lib/mediaUploadLimits';
 
 import {
   DeleteObjectCommand,
@@ -1000,6 +1001,11 @@ export async function POST(
           },
         },
       );
+    }
+
+    const oversized = files.map(mediaUploadSizeError).find(Boolean);
+    if (oversized) {
+      return NextResponse.json({ error: oversized, images: [] }, { status: 413, headers: { 'Cache-Control': 'no-store' } });
     }
 
     const bucket =

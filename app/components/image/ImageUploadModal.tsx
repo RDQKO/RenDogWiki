@@ -17,6 +17,8 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { ModalCard } from "@/components/common/Modal";
+import { IMAGE_UPLOAD_LIMIT_BYTES, mediaUploadSizeError, videoFileType } from '@/wiki/lib/mediaUploadLimits';
+import { uploadVideo } from '@/wiki/lib/uploadVideo';
 
 type ImageFile = {
   id: number;
@@ -39,12 +41,6 @@ function formatSize(n: number) {
   if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
   return `${(n / 1024 / 1024).toFixed(1)} MB`;
 }
-
-/**
- * Vercel 요청 바디 제한을 고려한 단일 파일 제한
- */
-const SINGLE_FILE_LIMIT_BYTES =
-  3.9 * 1024 * 1024;
 
 /**
  * 파일별 독립 요청을 동시에 너무 많이 실행하지 않도록 제한
@@ -197,15 +193,10 @@ export default function ImageUploadModal({
       );
     }
 
-    if (
-      file.size >
-      SINGLE_FILE_LIMIT_BYTES
-    ) {
-      throw new Error(
-        `파일이 너무 큽니다: ${file.name} (${formatSize(file.size)})\n` +
-          "현재 환경에서 요청 크기 제한(약 4MB) 때문에 업로드할 수 없습니다.\n" +
-          "파일을 4MB 미만으로 줄인 뒤 다시 시도하세요.",
-      );
+    const sizeError = mediaUploadSizeError(file);
+    if (sizeError) throw new Error(sizeError);
+    if (videoFileType(file) && file.size > IMAGE_UPLOAD_LIMIT_BYTES) {
+      return uploadVideo(file, folderId);
     }
 
     const form =
@@ -277,8 +268,7 @@ export default function ImageUploadModal({
     const oversized =
       files.filter(
         (file) =>
-          file.size >
-          SINGLE_FILE_LIMIT_BYTES,
+          mediaUploadSizeError(file),
       );
 
     if (
@@ -289,12 +279,12 @@ export default function ImageUploadModal({
           .slice(0, 5)
           .map(
             (file) =>
-              `${file.name} (${formatSize(file.size)})`,
+              mediaUploadSizeError(file),
           )
           .join("\n");
 
       alert(
-        "4MB를 넘는 파일이 포함되어 있습니다.\n\n" +
+        "업로드 용량 제한을 넘는 파일이 포함되어 있습니다.\n\n" +
           names +
           (
             oversized.length > 5
@@ -547,6 +537,8 @@ export default function ImageUploadModal({
           onChange={handleSelect}
         />
       </label>
+
+      <p className="rd-upload-limit">파일당 이미지 3.9MB · 영상 10MB 이하</p>
 
       {!!files.length && (
         <div className="rd-upload-filelist">

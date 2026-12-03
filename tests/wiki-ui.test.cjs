@@ -332,6 +332,106 @@ test('document navigation clears stale TOC hashes, stays at the top, and shows t
   }
 });
 
+test('weapon context menu unassigns current and legacy videos, preserves the card and supports undo/redo', async () => {
+  const { createEditor } = require('slate');
+  const { withHistory } = require('slate-history');
+  const { Slate, Editable, withReact } = require('slate-react');
+  const { Simulate } = require('react-dom/test-utils');
+  const Adapter = load('app/components/editor/render/weapon/WeaponEditorAdapter.tsx').default;
+  const { resolveWeaponNode } = load('app/components/wiki-render/weapon/weaponNodeUtils.ts');
+  for (const legacyOnly of [false, true]) {
+    await cleanup();
+    const requests = []; fetchMock = async (...args) => { requests.push(args); return Response.json({}); };
+    const editor = withHistory(withReact(createEditor()));
+    editor.isVoid = node => node.type === 'weapon-card';
+    const card = { type: 'weapon-card', weaponType: 'epic', name: '보존할 무기', imageUrl: '/weapon.png',
+      stats: [{ key: 'attack', value: '123' }], video: '/legacy.mp4', videoVersion: 2, videoUpdatedAt: '2026-12-03',
+      ...(legacyOnly ? {} : { videoUrl: '/current.mp4' }), children: [{ text: '' }] };
+    const initial = [card, { type: 'paragraph', children: [{ text: '다음 문단' }] }];
+    const renderElement = props => props.element.type === 'weapon-card' ? h(Adapter, { ...props, editor }) : h('p', props.attributes, props.children);
+    await render(h(Slate, { editor, value: initial, onChange() {} }, h(Editable, { renderElement })));
+    await act(async () => Simulate.contextMenu(document.querySelector('[data-wiki-card-wrap]'), { clientX: 20, clientY: 30 }));
+    await click(button('영상 할당 해제'));
+    assert.equal(resolveWeaponNode(editor.children[0]).rawVideo, '');
+    const saved = JSON.parse(JSON.stringify(editor.children));
+    for (const field of ['videoUrl', 'video', 'videoVersion', 'videoUpdatedAt']) assert.equal(field in saved[0], false);
+    const { video, videoUrl, videoVersion, videoUpdatedAt, ...remaining } = card;
+    assert.deepEqual(saved[0], remaining); assert.deepEqual(saved[1], initial[1]);
+    await act(async () => Simulate.contextMenu(document.querySelector('[data-wiki-card-wrap]')));
+    assert.equal(button('영상 할당 해제'), undefined, 'an unassigned card has no unlink action');
+    await click(button('무기 카드 복사').parentElement.parentElement); // dismiss the menu backdrop
+    await act(async () => editor.undo());
+    assert.equal(resolveWeaponNode(editor.children[0]).rawVideo, legacyOnly ? '/legacy.mp4' : '/current.mp4');
+    await act(async () => editor.redo());
+    assert.equal(resolveWeaponNode(editor.children[0]).rawVideo, '');
+    assert.equal(requests.length, 0, 'unassigning must not delete or request the uploaded asset');
+    await cleanup();
+    const readOnlyEditor = withHistory(withReact(createEditor()));
+    readOnlyEditor.isVoid = node => node.type === 'weapon-card';
+    const readOnlyElement = props => props.element.type === 'weapon-card' ? h(Adapter, { ...props, editor: readOnlyEditor }) : h('p', props.attributes, props.children);
+    await render(h(Slate, { editor: readOnlyEditor, value: saved, onChange() {} }, h(Editable, { readOnly: true, renderElement: readOnlyElement })));
+    await act(async () => Simulate.contextMenu(document.querySelector('[data-wiki-card-wrap]')));
+    assert.equal(button('무기 카드 삭제'), undefined, 'read-only cards must not open an editing menu');
+    assert.equal(resolveWeaponNode(saved[0]).rawVideo, '', 'the saved card stays unassigned');
+  }
+  await cleanup();
+});
+
+test('upload UI accepts a MIME-empty 10MiB video through a direct POST and verifies completion before success', async () => {
+  await cleanup(); const requests = [], uploaded = []; let completions = 0;
+  fetchMock = async (url, options) => {
+    requests.push({ url, options });
+    if (url === 'https://s3.test/') return { type: 'opaque', status: 0 };
+    const body = JSON.parse(options.body);
+    if (body.action === 'prepare') return Response.json({ url: 'https://s3.test/', token: 'signed-intent', fields: { key: 'temporary.mp4', Policy: 'signed-policy' } });
+    if (body.action === 'complete') {
+      if (++completions === 1) return Response.json({ error: 'temporary failure' }, { status: 503 });
+      return Response.json({ images: [{ id: 20, name: '공격.MP4', folder_id: 5, url: '/uploaded.mp4' }] });
+    }
+    throw new Error('unexpected request');
+  };
+  const file = new File([new Uint8Array(10 * 1024 * 1024)], '공격.MP4');
+  await render(h(ImageUploadModal, { open: true, folderId: 5, initialFiles: [file], onClose() {}, onUploaded: images => uploaded.push(...images) }));
+  assert.match(document.body.textContent, /영상 10MB 이하/);
+  await click(button('업로드'));
+  assert.equal(uploaded.length, 1); assert.equal(alerts.length, 0);
+  const direct = requests.find(r => r.url === 'https://s3.test/');
+  assert.equal(direct.options.mode, 'no-cors'); assert.equal(direct.options.credentials, 'omit');
+  assert.equal([...direct.options.body.keys()].at(-1), 'file'); assert.equal(direct.options.body.get('file').size, file.size);
+  assert.equal(completions, 2);
+  for (const request of requests.filter(r => r.url.startsWith('/api/'))) {
+    assert.equal(typeof request.options.body, 'string'); assert.ok(request.options.body.length < 1024);
+  }
+  await cleanup();
+});
+
+test('upload UI rejects videos over 10MiB and images over 3.9MiB before making requests', async () => {
+  for (const [name, type, size, message] of [
+    ['large.mp4', 'video/mp4', 10 * 1024 * 1024 + 1, /영상은 10MB/],
+    ['large.png', 'image/png', 4 * 1024 * 1024, /이미지는 3.9MB/],
+  ]) {
+    await cleanup(); let called = false;
+    fetchMock = async () => { called = true; return Response.json({}); };
+    await render(h(ImageUploadModal, { open: true, folderId: 5, initialFiles: [new File([new Uint8Array(size)], name, { type })], onClose() {}, onUploaded() {} }));
+    await click(button('업로드')); assert.equal(called, false); assert.match(alerts[0], message);
+  }
+  await cleanup();
+});
+
+test('failed direct transfers cancel staging and keep the video in the retry list', async () => {
+  await cleanup(); const requests = []; let uploaded = false;
+  fetchMock = async (url, options) => {
+    if (url === 'https://s3.test/') throw new Error('network interrupted');
+    const body = JSON.parse(options.body); requests.push(body.action);
+    return Response.json(body.action === 'prepare' ? { url: 'https://s3.test/', token: 'intent', fields: { key: 'tmp' } } : { success: true });
+  };
+  await render(h(ImageUploadModal, { open: true, folderId: 5, initialFiles: [new File([new Uint8Array(5 * 1024 * 1024)], 'retry.mp4', { type: 'video/mp4' })], onClose() {}, onUploaded() { uploaded = true; } }));
+  await click(button('업로드'));
+  assert.deepEqual(requests, ['prepare', 'cancel']); assert.equal(uploaded, false);
+  assert.match(document.body.textContent, /retry.mp4/); assert.equal(button('업로드').disabled, false);
+  await cleanup();
+});
+
 test('real Slate editor creates, renames without changing default state, folds and unwraps without losing text', async () => {
   await cleanup();
   const { createEditor, Editor, Transforms, Node: SlateNode } = require('slate');

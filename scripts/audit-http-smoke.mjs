@@ -26,6 +26,7 @@ try{
  assert.match(aliasBefore['images/1/http-old.png'],/http-new\.png$/);
  await call('GET','/api/image/replace?id=1',undefined,401,false);
  await call('POST','/api/image/replace',{},401,false);
+ await call('POST','/api/image/upload/video',{action:'prepare'},401,false);
  await call('PATCH','/api/head/1',{},401,false);
  await call('PUT','/api/faq/1',{title:'bad'},401,false);
  await call('POST','/api/chat/publish',{type:'new-message',data:{}},401,false);
@@ -66,6 +67,7 @@ try{
  assert.equal(inventory.total,2);assert.equal(inventory.items.length,2);
  const guestLogin=await call('POST','/api/auth/login',{username:'guest',password:'LocalAudit123!'});
  const guestCookie=guestLogin.r.headers.getSetCookie().map(c=>c.split(';')[0]).join('; ');cookie=guestCookie;
+ await call('POST','/api/image/upload/video',{action:'prepare'},403);
  const correction={documentId:74,kind:'error',description:'HTTP 검증용 오류 제보입니다. 실제 문서는 변경하지 않습니다.',clientRequestId:crypto.randomUUID()};
  const correctionId=(await call('POST','/api/revision-requests',correction,201)).data.id;
  assert.equal((await call('POST','/api/revision-requests',correction)).data.id,correctionId);

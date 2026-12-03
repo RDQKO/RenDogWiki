@@ -9,6 +9,7 @@ function makeLoader(overrides = {}, globals = {}) {
   function load(filename) {
     if (!path.isAbsolute(filename)) filename = path.resolve(root, filename);
     if (!path.extname(filename)) {
+      if (fs.existsSync(filename) && fs.statSync(filename).isDirectory()) filename = path.join(filename, 'index');
       filename += fs.existsSync(filename + '.ts') ? '.ts' : '.tsx';
     }
     if (modules.has(filename)) return modules.get(filename).exports;
