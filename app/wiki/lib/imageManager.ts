@@ -44,8 +44,9 @@ export function isVideoMedia(media: {
   name?: string;
 }): boolean {
   return (
-    (media.mime_type || '').startsWith('video/') ||
-    /\.(mp4|webm|mov)(?:[?#]|$)/i.test(media.url || media.name || '')
+    (media.mime_type || '').toLowerCase().startsWith('video/') ||
+    /\.(mp4|webm|mov)(?:[?#]|$)/i.test(media.url || '') ||
+    /\.(mp4|webm|mov)(?:[?#]|$)/i.test(media.name || '')
   );
 }
 

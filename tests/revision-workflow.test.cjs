@@ -338,6 +338,24 @@ test('revision requests, account revocation and media inventory use isolated Pos
     },
   );
   await t.test(
+    'media search preserves video MIME types and existing untyped file records',
+    async () => {
+      await sql`INSERT INTO images(id,name,url,folder_id,mime_type) VALUES
+        (5,'썸네일 영상.mp4','https://media.test/opaque-video',1,'video/mp4'),
+        (6,'썸네일 기존.MP4','https://media.test/old.MP4?v=1',1,NULL)`;
+      const search = load('app/api/image/search/route.ts').GET;
+      const view = load('app/api/image/view/route.ts').GET;
+      const response = await search(req('/api/image/search?q=' + encodeURIComponent('썸네일'), undefined, 'GET'));
+      assert.equal(response.status, 200);
+      assert.equal(response.headers.get('cache-control'), 'no-store');
+      const rows = await response.json();
+      assert.deepEqual(rows.map(row => [row.id, row.mime_type]), [[6, null], [5, 'video/mp4']]);
+      const folderRows = await (await view(req('/api/image/view?folder_id=1', undefined, 'GET'))).json();
+      for (const row of rows) assert.deepEqual(row, Object.fromEntries(Object.keys(row).map(key => [key, folderRows.find(item => item.id === row.id)[key]])));
+      assert.deepEqual(await (await search(req('/api/image/search?q=', undefined, 'GET'))).json(), []);
+    },
+  );
+  await t.test(
     'usage finds historical CDN URLs, encoded keys, icons and variants but rejects an external host',
     async () => {
       await sql`INSERT INTO image_versions(image_id,s3_key,url,mime_type,name) VALUES(1,'images/1/before.png','https://rdwiki.s3.ap-southeast-2.amazonaws.com/images/1/before.png','image/png','이전')`;
