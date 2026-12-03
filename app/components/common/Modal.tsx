@@ -8,9 +8,9 @@ import '@/wiki/css/image.css';
 const modalStack: string[] = [];
 let savedOverflow = '';
 
-type BaseProps = { open: boolean; onClose: () => void; children: React.ReactNode };
+type BaseProps = { open: boolean; onClose: () => void; children: React.ReactNode; ariaLabel?: string };
 
-function ModalSurface({ open, onClose, children, title, actions, width, card = false }: BaseProps & {
+function ModalSurface({ open, onClose, children, ariaLabel, title, actions, width, card = false }: BaseProps & {
   title?: string;
   actions?: React.ReactNode;
   width?: number;
@@ -71,7 +71,7 @@ function ModalSurface({ open, onClose, children, title, actions, width, card = f
       if (event.target === event.currentTarget && modalStack[modalStack.length - 1] === id) onCloseRef.current();
     }}>
       <div ref={panelRef} className={card ? styles.card : styles.bare} role="dialog" aria-modal="true"
-        aria-labelledby={title ? `${id}-title` : undefined} tabIndex={-1}
+        aria-labelledby={title ? `${id}-title` : undefined} aria-label={title ? undefined : ariaLabel} tabIndex={-1}
         style={width ? { width } : undefined}>
         {card && <div className={styles.header}>
           <h2 id={`${id}-title`} className={styles.title}>{title}</h2>

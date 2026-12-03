@@ -269,6 +269,7 @@ function FolderTree({
         return (
           <li key={folder.id} className="folder-item">
             <div
+              data-folder-id={folder.id}
               className={
                 'folder-row' +
                 (isDropTarget ? ' is-drop-target' : '') +
@@ -387,6 +388,7 @@ function FolderTree({
                   type="button"
                   className="folder-tree-arrowbtn"
                   aria-label={isOpen ? '하위 폴더 접기' : '하위 폴더 펼치기'}
+                  aria-expanded={isOpen}
                   title={isOpen ? '접기' : '펼치기'}
                   onClick={(event) => {
                     event.stopPropagation();
@@ -614,6 +616,22 @@ export default function ImageManagePage() {
   const [newFolderName, setNewFolderName] = useState('');
 
   const createFolderLockRef = useRef(false);
+  const folderTreeScrollRef = useRef<HTMLDivElement>(null);
+  const folderScrollTargetRef = useRef<number | null>(null);
+
+  useLayoutEffect(() => {
+    const folderId = folderScrollTargetRef.current;
+    const scroller = folderTreeScrollRef.current;
+    if (folderId == null || !scroller) return;
+    const row = scroller.querySelector<HTMLElement>(`[data-folder-id="${folderId}"]`);
+    if (!row) return;
+    folderScrollTargetRef.current = null;
+    // Move only the explorer pane after React has revealed the selected branch.
+    scroller.scrollTop = Math.max(
+      0,
+      scroller.scrollTop + row.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 12,
+    );
+  }, [treeState, folderQuery, folders]);
 
   useEffect(() => {setFavoriteFolderIds(readFavoriteFolderIds());}, []);
 
@@ -768,22 +786,25 @@ export default function ImageManagePage() {
   );
 
   const openFolder = useCallback(
-    (folderId: number) => {
+    (folderId: number, { revealInTree = false }: { revealInTree?: boolean } = {}) => {
       if (!folderById.has(folderId)) return;
       setSearchScope('folder');setFolderQuery('');
       const ancestors = getAncestorIds(folderId);
+      if (revealInTree) folderScrollTargetRef.current = folderId;
       setTreeState((previous) => {
-        const next = { ...previous };
+        // A favorite reveals its direct children, without restoring deeper branches.
+        const next = revealInTree ? closeFolderSubtree(folderId, folders, previous) : { ...previous };
         ancestors.forEach((id) => {
           next[id] = true;
         });
+        if (revealInTree) next[folderId] = true;
         return next;
       });
       setSelectedFolder(folderId);
       setSelectedFolderIds([folderId]);
       setSelectedItems([]);
     },
-    [folderById, getAncestorIds],
+    [folderById, folders, getAncestorIds],
   );
 
   const toggleFavoriteFolder = useCallback((folderId: number) => {
@@ -1326,7 +1347,7 @@ export default function ImageManagePage() {
                     'favorite-folder-badge' +
                     (selectedFolder === folder.id ? ' active' : '')
                   }
-                  onClick={() => openFolder(folder.id)}
+                  onClick={() => openFolder(folder.id, { revealInTree: true })}
                   title={folder.name}
                   aria-label={`${folder.name} 폴더 열기`}
                 >
@@ -1384,7 +1405,7 @@ export default function ImageManagePage() {
               </div>
             </div>
 
-            <div className="folder-tree-scroll">
+            <div className="folder-tree-scroll" ref={folderTreeScrollRef}>
               <input type="search" className={mediaStyles.folderSearch} placeholder="폴더·경로 검색" aria-label="폴더 검색" value={folderQuery} onChange={e=>setFolderQuery(e.target.value)} maxLength={100}/>
               {folderError&&<p role="alert" className={mediaStyles.error}>{folderError}<button type="button" onClick={()=>void reloadFolders().catch(e=>setFolderError(e.message))}>다시 확인</button></p>}
               {folderQuery&&!filteredTree.folders.length&&<p className={mediaStyles.note}>일치하는 폴더가 없습니다.</p>}

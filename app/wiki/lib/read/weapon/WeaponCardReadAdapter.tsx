@@ -29,7 +29,7 @@ import {
   withVersion,
 } from '@lib/cdn';
 
-import WeaponVideoModal from './WeaponVideoModal';
+import VideoModal from '@/components/common/VideoModal';
 
 type WeaponCardReadAdapterProps = {
   node: any;
@@ -187,9 +187,10 @@ export default function WeaponCardReadAdapter({
 
       {supportsVideo &&
       videoSrc ? (
-        <WeaponVideoModal
+        <VideoModal
           open={showVideo}
           url={videoSrc}
+          autoPlay
           onClose={() =>
             setShowVideo(
               false,
