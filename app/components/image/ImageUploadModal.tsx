@@ -19,6 +19,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { ModalCard } from "@/components/common/Modal";
 import { IMAGE_UPLOAD_LIMIT_BYTES, mediaUploadSizeError, videoFileType } from '@/wiki/lib/mediaUploadLimits';
 import { uploadVideo } from '@/wiki/lib/uploadVideo';
+import { mediaListsChanged } from '@/wiki/lib/mediaListCache';
 
 type ImageFile = {
   id: number;
@@ -394,6 +395,7 @@ export default function ImageUploadModal({
         uploadedRows.length >
         0
       ) {
+        mediaListsChanged();
         onUploaded(
           uploadedRows,
         );

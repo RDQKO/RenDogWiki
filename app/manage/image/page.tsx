@@ -21,6 +21,8 @@ import {
   faTrashCan,
 } from '@fortawesome/free-solid-svg-icons';
 import ManagedImage from '@/components/common/ManagedImage';
+import VideoThumbnail from '@/components/common/VideoThumbnail';
+import { fetchMediaList, fetchMediaMutation } from '@/wiki/lib/mediaListCache';
 import { useAuth } from '@/components/auth/AuthProvider';
 import ImageUsageModal from '@/components/image/ImageUsageModal';
 import { filterFolderTree, folderPath, isVideoMedia } from '@/wiki/lib/imageManager';
@@ -532,11 +534,8 @@ function FileList({
             <span className="image-explorer-thumbbox">
               {isVideo ? (
                 <span className="video-thumb">
-                  <video
-                    src={toProxyUrl(image.url)}
-                    preload="metadata"
-                    playsInline
-                    muted
+                  <VideoThumbnail
+                    size="100%"
                     className="image-explorer-thumbimg"
                   />
                   <span className="video-badge">▶ 영상</span>
@@ -605,7 +604,7 @@ export default function ImageManagePage() {
   const [folderError,setFolderError]=useState('');
   const [usageId,setUsageId]=useState<number|null>(null);
   const [droppedFiles,setDroppedFiles]=useState<File[]>([]);
-  const inventoryRef=useRef<{generation:number;controller:AbortController|null}>({generation:0,controller:null});
+  const inventoryRef=useRef<{generation:number;controller:AbortController|null;moreController:AbortController|null}>({generation:0,controller:null,moreController:null});
   const contextRef=useRef<HTMLDivElement>(null);
   useEffect(()=>{const timer=setTimeout(()=>setDebouncedQuery(searchQuery.trim()),250);return()=>clearTimeout(timer);},[searchQuery]);
   const [draggingFolderId, setDraggingFolderId] = useState<number | null>(null);
@@ -666,10 +665,10 @@ export default function ImageManagePage() {
   );
 
   const reloadFolders = useCallback(
-    async ({ restoreSelection = false }: { restoreSelection?: boolean } = {}) => {
-      const response = await fetch(
-        `/api/image/folder/list?ts=${Date.now()}`,
-        { cache: 'no-store' },
+    async ({ restoreSelection = false, force = false }: { restoreSelection?: boolean; force?: boolean } = {}) => {
+      const response = await fetchMediaList(
+        '/api/image/folder/list',
+        { force },
       );
       if(!response.ok)throw new Error('폴더 목록을 불러오지 못했습니다.');
       const raw = await response.json();
@@ -699,33 +698,52 @@ export default function ImageManagePage() {
   );
 
   const inventoryUrl=useMemo(()=>`/api/image/inventory?folder=${selectedFolder??0}&scope=${searchScope}&type=${mediaType}&assignment=${assignment}&sort=${mediaSort}&q=${encodeURIComponent(debouncedQuery)}`,[selectedFolder,searchScope,mediaType,assignment,mediaSort,debouncedQuery]);
-  const refreshImages = useCallback(async () => {
+  const refreshImages = useCallback(async ({ force = false }: { force?: boolean } = {}) => {
     inventoryRef.current.controller?.abort();
+    inventoryRef.current.moreController?.abort();
     const controller=new AbortController(),generation=++inventoryRef.current.generation;
     inventoryRef.current.controller=controller;
     setMediaLoading(true);setMediaMore(false);setMediaError('');setImages([]);setNextOffset(null);
     try{
-      const response=await fetch(inventoryUrl,{cache:'no-store',signal:controller.signal});
+      const response=await fetchMediaList(inventoryUrl,{force,signal:controller.signal});
       const data=await response.json();if(!response.ok)throw new Error(data.error||'미디어를 불러오지 못했습니다.');
       if(generation!==inventoryRef.current.generation||controller.signal.aborted)return;
       setImages(normalizeImages(data.items));setMediaTotal(data.total);setNextOffset(data.nextOffset);
     }catch(error){if(!controller.signal.aborted&&generation===inventoryRef.current.generation){setMediaError(error instanceof Error?error.message:'서버 연결을 확인해주세요.');setMediaTotal(0);}}
     finally{if(!controller.signal.aborted&&generation===inventoryRef.current.generation)setMediaLoading(false);}
   },[inventoryUrl,normalizeImages]);
-  const loadMoreImages=async()=>{
-    if(mediaMore||mediaLoading||nextOffset===null)return;
-    const generation=inventoryRef.current.generation;setMediaMore(true);setMediaError('');
-    try{const r=await fetch(`${inventoryUrl}&offset=${nextOffset}`,{cache:'no-store'}),d=await r.json();if(!r.ok)throw new Error(d.error);if(generation===inventoryRef.current.generation){setImages(old=>[...old,...normalizeImages(d.items)]);setNextOffset(d.nextOffset);setMediaTotal(d.total);}}
-    catch(error){if(generation===inventoryRef.current.generation)setMediaError(error instanceof Error?error.message:'더 불러오지 못했습니다.');}
-    finally{if(generation===inventoryRef.current.generation)setMediaMore(false);}
+  const loadMoreImages = async () => {
+    if (mediaMore || mediaLoading || nextOffset === null) return;
+    const generation = inventoryRef.current.generation;
+    const controller = new AbortController();
+    inventoryRef.current.moreController?.abort();
+    inventoryRef.current.moreController = controller;
+    setMediaMore(true);
+    setMediaError('');
+    try {
+      const response = await fetchMediaList(`${inventoryUrl}&offset=${nextOffset}`, {
+        signal: controller.signal,
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error);
+      if (!controller.signal.aborted && generation === inventoryRef.current.generation) {
+        setImages(old => [...old, ...normalizeImages(data.items)]);
+        setNextOffset(data.nextOffset);
+        setMediaTotal(data.total);
+      }
+    } catch (error) {
+      if (!controller.signal.aborted && generation === inventoryRef.current.generation) {
+        setMediaError(error instanceof Error ? error.message : '더 불러오지 못했습니다.');
+      }
+    } finally {
+      if (!controller.signal.aborted && generation === inventoryRef.current.generation) setMediaMore(false);
+    }
   };
-  useEffect(()=>()=>{inventoryRef.current.generation++;inventoryRef.current.controller?.abort();},[]);
+  useEffect(()=>()=>{inventoryRef.current.generation++;inventoryRef.current.controller?.abort();inventoryRef.current.moreController?.abort();},[]);
 
   useEffect(() => {
     void reloadFolders({ restoreSelection: true }).catch(error=>setFolderError(error.message));
   }, [reloadFolders]);
-
-  useEffect(()=>()=>inventoryRef.current.controller?.abort(),[]);
 
   useEffect(() => {
     setSelectedItems([]);
@@ -912,7 +930,7 @@ export default function ImageManagePage() {
     async (ids: number[], newFolderId: number | null) => {
       if (ids.length === 0) return;
 
-      const response = await fetch('/api/image/move', {
+      const response = await fetchMediaMutation('/api/image/move', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ids, new_folder_id: newFolderId }),
@@ -981,7 +999,7 @@ export default function ImageManagePage() {
         }
       }
 
-      const response = await fetch('/api/image/folder/move', {
+      const response = await fetchMediaMutation('/api/image/folder/move', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id: dragId, new_parent_id: newParentId }),
@@ -1017,7 +1035,7 @@ export default function ImageManagePage() {
     parentId: number | null,
     idempotencyKey: string,
   ) => {
-    const response = await fetch('/api/image/folder/create', {
+    const response = await fetchMediaMutation('/api/image/folder/create', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -1076,7 +1094,7 @@ export default function ImageManagePage() {
 
   const handleRenameFolder = useCallback(
     async (id: number, newName: string) => {
-      const response = await fetch('/api/image/folder/rename', {
+      const response = await fetchMediaMutation('/api/image/folder/rename', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id, name: newName }),
@@ -1098,7 +1116,7 @@ export default function ImageManagePage() {
     const name = imageEditName.trim();
     if (!name) return;
 
-    const response = await fetch('/api/image/rename', {
+    const response = await fetchMediaMutation('/api/image/rename', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ id: editingTarget.id, name }),
@@ -1124,7 +1142,7 @@ export default function ImageManagePage() {
 
   const deleteFolder = useCallback(
     async (id: number) => {
-      const response = await fetch('/api/image/folder/delete', {
+      const response = await fetchMediaMutation('/api/image/folder/delete', {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ id }),
@@ -1193,7 +1211,7 @@ export default function ImageManagePage() {
       }
     }
 
-    const response = await fetch('/api/image/delete', {
+    const response = await fetchMediaMutation('/api/image/delete', {
       method: 'DELETE',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ids: selectedItems.map((item) => item.id) }),
@@ -1628,7 +1646,7 @@ export default function ImageManagePage() {
               <label>할당<select aria-label="추가 이미지 할당 상태" value={assignment} disabled={mediaType==='video'} onChange={e=>setAssignment(e.target.value)}><option value="all">전체</option><option value="vanilla">바닐라 있음</option><option value="3d">3D 있음</option><option value="missing-vanilla">바닐라 미할당</option><option value="missing-3d">3D 미할당</option></select></label>
               <label>정렬<select aria-label="미디어 정렬" value={mediaSort} onChange={e=>setMediaSort(e.target.value)}><option value="newest">등록순 (최신)</option><option value="name">파일명순</option></select></label>
               <button type="button" onClick={()=>{setSearchQuery('');setMediaType('all');setAssignment('all');setMediaSort('newest');}}>필터 초기화</button>
-              <button type="button" onClick={()=>void refreshImages()}>새로고침</button><span className={mediaStyles.summary} role="status">{mediaLoading?'불러오는 중…':`${images.length.toLocaleString()} / ${mediaTotal.toLocaleString()}개`}</span>
+              <button type="button" onClick={()=>void refreshImages({force:true})}>새로고침</button><span className={mediaStyles.summary} role="status">{mediaLoading?'불러오는 중…':`${images.length.toLocaleString()} / ${mediaTotal.toLocaleString()}개`}</span>
             </div>
             {mediaError&&<p role="alert" className={mediaStyles.error}>{mediaError}</p>}
             <div

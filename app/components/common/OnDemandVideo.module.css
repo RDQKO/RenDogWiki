@@ -1,0 +1,23 @@
+.placeholder {
+  box-sizing: border-box;
+  display: inline-grid;
+  place-content: center;
+  justify-items: center;
+  gap: 4px;
+  width: min(640px, 100%);
+  max-width: 100%;
+  aspect-ratio: 16 / 9;
+  padding: 12px;
+  border: 1px solid var(--rd-brand-border, #cfe0cc);
+  border-radius: 10px;
+  background: var(--rd-panel-soft, #f7fbf5);
+  color: var(--rd-brand-strong, #2c7a40);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.placeholder:focus-visible {
+  outline: 2px solid var(--rd-brand, #3f9a55);
+  outline-offset: 3px;
+}
