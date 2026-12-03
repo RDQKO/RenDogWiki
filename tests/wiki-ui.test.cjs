@@ -11,6 +11,9 @@ global.requestAnimationFrame = window.requestAnimationFrame.bind(window);
 global.cancelAnimationFrame = window.cancelAnimationFrame.bind(window);
 global.getSelection = window.getSelection.bind(window);
 global.getComputedStyle = window.getComputedStyle.bind(window);
+const mediaReleases = [];
+window.HTMLMediaElement.prototype.pause = function () { mediaReleases.push({ action: 'pause', video: this }); };
+window.HTMLMediaElement.prototype.load = function () { mediaReleases.push({ action: 'load', video: this }); };
 const React = require('react');
 const { act } = require('react-dom/test-utils');
 const { createRoot } = require('react-dom/client');
@@ -155,14 +158,43 @@ test('editor video preview keeps manual playback and closes once without dismiss
   trigger.focus();
   await click(trigger);
   assert.equal(document.querySelectorAll('[role="dialog"]').length, 2);
-  assert.equal(document.querySelector('video').autoplay, false);
+  assert.equal(document.querySelector('video'), null, 'opening the editor preview must not request the original');
+  await click(document.querySelector('[aria-label="영상 재생"]'));
+  const video = document.querySelector('video');
+  assert.equal(video.autoplay, true, 'the explicit play click starts playback');
   assert.equal(document.querySelector('video').getAttribute('controlslist'), 'nodownload');
   await act(async () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })));
   assert.equal(videoClosed, 1);
+  assert.equal(video.hasAttribute('src'), false, 'closing releases the media source');
+  assert.ok(mediaReleases.some(entry => entry.video === video && entry.action === 'load'));
   assert.equal(parentClosed, 0);
   assert.equal(document.querySelectorAll('[role="dialog"]').length, 1);
   assert.equal(document.body.style.overflow, 'hidden');
   assert.ok(document.activeElement === trigger);
+});
+
+test('inline videos in read and edit mode stay source-free until play and release their source on removal', async () => {
+  const MediaBlock = load('app/components/wiki-render/blocks/MediaBlock.tsx').default;
+  for (const mode of ['read', 'edit']) {
+    await cleanup();
+    const props = { mode, kind: 'video', src: '/first.mp4', width: 480, height: 270 };
+    assert.doesNotMatch(renderToString(h(MediaBlock, props)), /<video|src=/);
+    const ui = await render(h(React.StrictMode, null, h(MediaBlock, props)));
+    const play = document.querySelector('[aria-label="영상 재생"]');
+    assert.ok(play); assert.equal(play.style.width, '480px');
+    assert.equal(document.querySelector('video'), null);
+    await click(play);
+    const video = document.querySelector('video');
+    assert.equal(video.getAttribute('src'), '/first.mp4', 'StrictMode preserves the activated source');
+    assert.equal(video.getAttribute('preload'), 'none');
+    assert.ok(video.controls && video.autoplay && video.playsInline);
+    await ui.rerender(h(React.StrictMode, null, h(MediaBlock, { ...props, src: '/second.mp4' })));
+    assert.equal(document.querySelector('video'), null, 'a new URL needs a new play request');
+    assert.equal(video.hasAttribute('src'), false);
+    assert.ok(mediaReleases.some(entry => entry.video === video && entry.action === 'pause'));
+    assert.ok(mediaReleases.some(entry => entry.video === video && entry.action === 'load'));
+  }
+  await cleanup();
 });
 
 test('image drop updates the file list and persistent actions, then uploads and resets the modal', async () => {
@@ -332,7 +364,52 @@ test('document navigation clears stale TOC hashes, stays at the top, and shows t
   }
 });
 
-test('media picker keeps video thumbnails in folder and search results, including missing MIME metadata', async () => {
+test('media picker debounces typing and aborts obsolete folders, searches and closed requests', async () => {
+  await cleanup();
+  const Picker = load('app/components/image/ImageSelectModal.tsx').default;
+  const { Simulate } = require('react-dom/test-utils');
+  const pending = [], calls = [];
+  const row = name => ({ id: 1, folder_id: 1, name, url: '/clip.mp4', mime_type: 'video/mp4' });
+  fetchMock = (url, options = {}) => {
+    calls.push(String(url));
+    if (String(url).includes('/folder/list')) return Promise.resolve(Response.json([
+      { id: 1, name: '첫 폴더', parent_id: null }, { id: 2, name: '둘째 폴더', parent_id: null },
+    ]));
+    if (String(url).includes('folder_id=2')) return Promise.resolve(Response.json([row('둘째 결과')]));
+    return new Promise(resolve => pending.push({ url: String(url), signal: options.signal, resolve }));
+  };
+  const props = { open: true, onClose() {}, onSelectImage() {} };
+  const ui = await render(h(Picker, props));
+  await click([...document.querySelectorAll('button')].find(el => el.textContent.includes('첫 폴더')));
+  const firstFolder = pending[0];
+  await click([...document.querySelectorAll('button')].find(el => el.textContent.includes('둘째 폴더')));
+  assert.equal(firstFolder.signal.aborted, true);
+  await act(async () => firstFolder.resolve(Response.json([row('늦은 첫 결과')])));
+  assert.ok(document.querySelector('button[title="둘째 결과"]'));
+  assert.equal(document.querySelector('button[title="늦은 첫 결과"]'), null);
+  const input = document.querySelector('input[placeholder="이미지/영상 이름 검색"]');
+  for (const value of ['영', '영상', '영상 검색']) {
+    await act(async () => Simulate.change(input, { target: { value } }));
+  }
+  assert.equal(calls.filter(url => url.includes('/search?')).length, 0);
+  await act(async () => { await new Promise(resolve => setTimeout(resolve, 300)); });
+  assert.equal(calls.filter(url => url.includes('/search?')).length, 1);
+  const firstSearch = pending[1];
+  assert.equal(new URL(firstSearch.url, 'https://wiki.test').searchParams.get('q'), '영상 검색');
+  await act(async () => Simulate.change(input, { target: { value: '새 검색' } }));
+  assert.equal(firstSearch.signal.aborted, true);
+  await act(async () => firstSearch.resolve(Response.json([row('늦은 검색 결과')])));
+  assert.equal(document.querySelector('button[title="늦은 검색 결과"]'), null);
+  await act(async () => { await new Promise(resolve => setTimeout(resolve, 300)); });
+  const secondSearch = pending[2];
+  await ui.rerender(h(Picker, { ...props, open: false }));
+  assert.equal(secondSearch.signal.aborted, true);
+  await act(async () => secondSearch.resolve(Response.json([row('닫힌 검색 결과')])));
+  assert.equal(document.querySelector('video'), null);
+  await cleanup();
+});
+
+test('media picker uses a shared emoji without MP4 sources in folders, searches and selected previews', async () => {
   await cleanup();
   const Picker = load('app/components/image/ImageSelectModal.tsx').default;
   const { Simulate } = require('react-dom/test-utils');
@@ -352,21 +429,23 @@ test('media picker keeps video thumbnails in folder and search results, includin
   const checkGrid = () => {
     for (const row of rows.slice(0, 3)) {
       const tile = document.querySelector(`button[title="${row.name}"]`);
-      assert.ok(tile?.querySelector('video'), `video thumbnail for ${row.name}`);
+      assert.equal(tile?.querySelector('[role="img"][aria-label="영상"]').textContent, '🎬');
       assert.equal(tile.querySelector('img'), null, 'video URLs must never be rendered as images');
-      const video = tile.querySelector('video');
-      assert.equal(video.getAttribute('preload'), 'metadata');
-      assert.equal(video.autoplay, false); assert.equal(video.muted, true); assert.equal(video.hasAttribute('playsinline'), true);
+      assert.equal(tile.querySelector('[src]'), null, `no original URL for ${row.name}`);
     }
     assert.ok(document.querySelector('button[title="일반 그림.png"] img'));
   };
   checkGrid();
   await act(async () => Simulate.change(document.querySelector('input[placeholder="이미지/영상 이름 검색"]'), { target: { value: '영상' } }));
+  assert.equal(requests.filter(url => url.includes('/api/image/search?')).length, 0, 'typing is debounced');
+  await act(async () => { await new Promise(resolve => setTimeout(resolve, 300)); });
   assert.ok(requests.some(url => url.includes('/api/image/search?')));
   checkGrid();
   await click(document.querySelector('button[title="영상_초월_트리플스타.mp4"]'));
   const preview = document.querySelector('button[title="영상_초월_트리플스타.mp4"]').closest('[role=dialog]').lastElementChild;
-  assert.ok(preview.querySelector('video')); assert.equal(preview.querySelector('img'), null);
+  assert.equal(preview.querySelector('[role="img"][aria-label="영상"]').textContent, '🎬');
+  assert.equal(preview.querySelector('[src]'), null);
+  assert.equal(document.querySelector('video'), null);
   await click(button('삽입'));
   assert.equal(closed, 1); assert.equal(selected.length, 1); assert.equal(selected[0][0], rows[1].url);
   assert.equal(selected[0][1], rows[1].name); assert.equal(selected[0][2].id, rows[1].id);

@@ -21,6 +21,7 @@ import {
   faTrashCan,
 } from '@fortawesome/free-solid-svg-icons';
 import ManagedImage from '@/components/common/ManagedImage';
+import VideoThumbnail from '@/components/common/VideoThumbnail';
 import { useAuth } from '@/components/auth/AuthProvider';
 import ImageUsageModal from '@/components/image/ImageUsageModal';
 import { filterFolderTree, folderPath, isVideoMedia } from '@/wiki/lib/imageManager';
@@ -532,11 +533,8 @@ function FileList({
             <span className="image-explorer-thumbbox">
               {isVideo ? (
                 <span className="video-thumb">
-                  <video
-                    src={toProxyUrl(image.url)}
-                    preload="metadata"
-                    playsInline
-                    muted
+                  <VideoThumbnail
+                    size="100%"
                     className="image-explorer-thumbimg"
                   />
                   <span className="video-badge">▶ 영상</span>
@@ -605,7 +603,7 @@ export default function ImageManagePage() {
   const [folderError,setFolderError]=useState('');
   const [usageId,setUsageId]=useState<number|null>(null);
   const [droppedFiles,setDroppedFiles]=useState<File[]>([]);
-  const inventoryRef=useRef<{generation:number;controller:AbortController|null}>({generation:0,controller:null});
+  const inventoryRef=useRef<{generation:number;controller:AbortController|null;moreController:AbortController|null}>({generation:0,controller:null,moreController:null});
   const contextRef=useRef<HTMLDivElement>(null);
   useEffect(()=>{const timer=setTimeout(()=>setDebouncedQuery(searchQuery.trim()),250);return()=>clearTimeout(timer);},[searchQuery]);
   const [draggingFolderId, setDraggingFolderId] = useState<number | null>(null);
@@ -701,6 +699,7 @@ export default function ImageManagePage() {
   const inventoryUrl=useMemo(()=>`/api/image/inventory?folder=${selectedFolder??0}&scope=${searchScope}&type=${mediaType}&assignment=${assignment}&sort=${mediaSort}&q=${encodeURIComponent(debouncedQuery)}`,[selectedFolder,searchScope,mediaType,assignment,mediaSort,debouncedQuery]);
   const refreshImages = useCallback(async () => {
     inventoryRef.current.controller?.abort();
+    inventoryRef.current.moreController?.abort();
     const controller=new AbortController(),generation=++inventoryRef.current.generation;
     inventoryRef.current.controller=controller;
     setMediaLoading(true);setMediaMore(false);setMediaError('');setImages([]);setNextOffset(null);
@@ -712,20 +711,38 @@ export default function ImageManagePage() {
     }catch(error){if(!controller.signal.aborted&&generation===inventoryRef.current.generation){setMediaError(error instanceof Error?error.message:'서버 연결을 확인해주세요.');setMediaTotal(0);}}
     finally{if(!controller.signal.aborted&&generation===inventoryRef.current.generation)setMediaLoading(false);}
   },[inventoryUrl,normalizeImages]);
-  const loadMoreImages=async()=>{
-    if(mediaMore||mediaLoading||nextOffset===null)return;
-    const generation=inventoryRef.current.generation;setMediaMore(true);setMediaError('');
-    try{const r=await fetch(`${inventoryUrl}&offset=${nextOffset}`,{cache:'no-store'}),d=await r.json();if(!r.ok)throw new Error(d.error);if(generation===inventoryRef.current.generation){setImages(old=>[...old,...normalizeImages(d.items)]);setNextOffset(d.nextOffset);setMediaTotal(d.total);}}
-    catch(error){if(generation===inventoryRef.current.generation)setMediaError(error instanceof Error?error.message:'더 불러오지 못했습니다.');}
-    finally{if(generation===inventoryRef.current.generation)setMediaMore(false);}
+  const loadMoreImages = async () => {
+    if (mediaMore || mediaLoading || nextOffset === null) return;
+    const generation = inventoryRef.current.generation;
+    const controller = new AbortController();
+    inventoryRef.current.moreController?.abort();
+    inventoryRef.current.moreController = controller;
+    setMediaMore(true);
+    setMediaError('');
+    try {
+      const response = await fetch(`${inventoryUrl}&offset=${nextOffset}`, {
+        cache: 'no-store', signal: controller.signal,
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error);
+      if (!controller.signal.aborted && generation === inventoryRef.current.generation) {
+        setImages(old => [...old, ...normalizeImages(data.items)]);
+        setNextOffset(data.nextOffset);
+        setMediaTotal(data.total);
+      }
+    } catch (error) {
+      if (!controller.signal.aborted && generation === inventoryRef.current.generation) {
+        setMediaError(error instanceof Error ? error.message : '더 불러오지 못했습니다.');
+      }
+    } finally {
+      if (!controller.signal.aborted && generation === inventoryRef.current.generation) setMediaMore(false);
+    }
   };
-  useEffect(()=>()=>{inventoryRef.current.generation++;inventoryRef.current.controller?.abort();},[]);
+  useEffect(()=>()=>{inventoryRef.current.generation++;inventoryRef.current.controller?.abort();inventoryRef.current.moreController?.abort();},[]);
 
   useEffect(() => {
     void reloadFolders({ restoreSelection: true }).catch(error=>setFolderError(error.message));
   }, [reloadFolders]);
-
-  useEffect(()=>()=>inventoryRef.current.controller?.abort(),[]);
 
   useEffect(() => {
     setSelectedItems([]);

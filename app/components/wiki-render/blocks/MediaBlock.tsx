@@ -1,5 +1,6 @@
 
 import ManagedImage from '@/components/common/ManagedImage';
+import OnDemandVideo from '@/components/common/OnDemandVideo';
 import React from 'react';
 import type { WikiRenderMode } from '../types';
 
@@ -131,11 +132,11 @@ export default function MediaBlock({
           />
         )
       ) : (
-        <video
+        <OnDemandVideo
+          key={safeSrc}
           src={safeSrc}
           controls
           playsInline
-          preload="metadata"
           className="wiki-media-video"
           style={{
             ...readMediaStyle,
@@ -235,11 +236,11 @@ export default function MediaBlock({
         />
       )
     ) : (
-      <video
+      <OnDemandVideo
+        key={safeSrc}
         src={safeSrc}
         controls
         playsInline
-        preload="metadata"
         className="wiki-media-video"
         style={videoStyle}
         contentEditable={false}

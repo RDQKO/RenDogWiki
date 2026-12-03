@@ -3,6 +3,7 @@
 // =============================================
 'use client';
 import ManagedImage from '@/components/common/ManagedImage';
+import VideoThumbnail from '@/components/common/VideoThumbnail';
 
 
 /**
@@ -155,6 +156,7 @@ export default function ImageSelectModal({
   const [selectedImg, setSelectedImg] = useState<MediaFile | null>(null);
   const [search, setSearch] = useState('');
   const [searchRows, setSearchRows] = useState<MediaFile[]>([]);
+  const [searchLoading, setSearchLoading] = useState(false);
   const searching = search.trim().length > 0;
 
   // ✅ 검색 input 자동 포커스
@@ -205,16 +207,19 @@ export default function ImageSelectModal({
   // 모달 열릴 때 폴더 목록 초기화
   useEffect(() => {
     if (!open) return;
+    const ctrl = new AbortController();
 
     setSelectedFolder(null);
     setSelectedImg(null);
     setSearch('');
     setSearchRows([]);
+    setImages([]);
     setTreeState({}); // 모두 닫힘
 
     // ✅ 모달 열릴 때 검색칸 포커스 (DOM 렌더 이후 안정적으로)
-    requestAnimationFrame(() => {
-      setTimeout(() => {
+    let focusTimer: ReturnType<typeof setTimeout> | undefined;
+    const focusFrame = requestAnimationFrame(() => {
+      focusTimer = setTimeout(() => {
         searchInputRef.current?.focus({ preventScroll: true } as any);
         // 선택된 상태로 바로 타이핑 가능하게
         searchInputRef.current?.select?.();
@@ -223,61 +228,73 @@ export default function ImageSelectModal({
 
     (async () => {
       try {
-        const res = await fetch('/api/image/folder/list', { cache: 'no-store' });
+        const res = await fetch('/api/image/folder/list', { cache: 'no-store', signal: ctrl.signal });
+        if (!res.ok) throw new Error('폴더 목록 조회 실패');
         const raw = await res.json();
+        if (ctrl.signal.aborted) return;
         setFolders(normalizeFolders(raw));
-        setImages([]); // 폴더 선택 전까지 비움
       } catch {
-        setFolders([]);
-        setImages([]);
+        if (!ctrl.signal.aborted) setFolders([]);
       }
     })();
+    return () => {
+      ctrl.abort();
+      cancelAnimationFrame(focusFrame);
+      clearTimeout(focusTimer);
+    };
   }, [open]);
 
   // 폴더 선택 시 목록 조회
   useEffect(() => {
     if (!open || searching) return;
+    const ctrl = new AbortController();
+    setImages([]);
+    setSelectedImg(null);
     if (selectedFolder) {
       (async () => {
         try {
-          const r = await fetch(`/api/image/view?folder_id=${selectedFolder}&ts=${Date.now()}`, {
-            cache: 'no-store',
+          const r = await fetch(`/api/image/view?folder_id=${selectedFolder}`, {
+            cache: 'no-store', signal: ctrl.signal,
           });
+          if (!r.ok) throw new Error('미디어 목록 조회 실패');
           const raw = await r.json();
-          setImages(normalizeMedia(raw));
+          if (!ctrl.signal.aborted) setImages(normalizeMedia(raw));
         } catch {
-          setImages([]);
+          if (!ctrl.signal.aborted) setImages([]);
         }
       })();
-    } else {
-      setImages([]);
     }
-    setSelectedImg(null);
+    return () => ctrl.abort();
   }, [open, selectedFolder, searching]);
 
   // 검색
   useEffect(() => {
     if (!open) return;
     const q = search.trim();
-    if (!q) {
-      setSearchRows([]);
-      return;
-    }
+    setSearchRows([]);
+    setSelectedImg(null);
+    setSearchLoading(Boolean(q));
+    if (!q) return;
     const ctrl = new AbortController();
-    (async () => {
+    const timer = setTimeout(async () => {
       try {
         const res = await fetch(
-          `/api/image/search?q=${encodeURIComponent(q)}&limit=200&ts=${Date.now()}`,
+          `/api/image/search?q=${encodeURIComponent(q)}&limit=200`,
           { cache: 'no-store', signal: ctrl.signal }
         );
+        if (!res.ok) throw new Error('미디어 검색 실패');
         const rows = await res.json();
-        setSearchRows(normalizeMedia(rows));
-        setSelectedImg(null);
+        if (!ctrl.signal.aborted) setSearchRows(normalizeMedia(rows));
       } catch {
         if (!ctrl.signal.aborted) setSearchRows([]);
+      } finally {
+        if (!ctrl.signal.aborted) setSearchLoading(false);
       }
-    })();
-    return () => ctrl.abort();
+    }, 250);
+    return () => {
+      clearTimeout(timer);
+      ctrl.abort();
+    };
   }, [open, search]);
 
   const listToShow = searching ? searchRows : images;
@@ -434,7 +451,7 @@ export default function ImageSelectModal({
             >
               {listToShow.length === 0 && (
                 <div style={{ color: '#9aa1ad', margin: '40px auto' }}>
-                  {searching ? '검색 결과가 없습니다.' : '이 폴더에 미디어 없음'}
+                  {searching ? (searchLoading ? '검색 중…' : '검색 결과가 없습니다.') : '이 폴더에 미디어 없음'}
                 </div>
               )}
 
@@ -465,32 +482,7 @@ export default function ImageSelectModal({
                     }}
                   >
                     {isVideo ? (
-                      <div style={{ position: 'relative' }}>
-                        <video
-                          src={toProxyUrl(img.url)}
-                          preload="metadata"
-                          playsInline
-                          muted
-                          width={88}
-                          height={88}
-                          style={{ width: 88, height: 88, borderRadius: 8, background: '#000' }}
-                        />
-                        <span
-                          style={{
-                            position: 'absolute',
-                            right: 4,
-                            bottom: 4,
-                            background: '#0008',
-                            color: '#fff',
-                            fontWeight: 800,
-                            fontSize: 12,
-                            padding: '2px 6px',
-                            borderRadius: 6,
-                          }}
-                        >
-                          ▶
-                        </span>
-                      </div>
+                      <VideoThumbnail />
                     ) : (
                       <ManagedImage
                         src={toProxyUrl(img.url)}
@@ -544,22 +536,7 @@ export default function ImageSelectModal({
               {selectedImg && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                   {isVideoMedia(selectedImg) ? (
-                    <video
-                      src={toProxyUrl(selectedImg.url)}
-                      preload="metadata"
-                      playsInline
-                      muted
-                      width={38}
-                      height={38}
-                      style={{
-                        height: 38,
-                        width: 38,
-                        objectFit: 'cover',
-                        borderRadius: 8,
-                        border: '1px solid #e6eaf0',
-                        background: '#000',
-                      }}
-                    />
+                    <VideoThumbnail size={38} />
                   ) : (
                     <ManagedImage
                       src={toProxyUrl(selectedImg.url)}

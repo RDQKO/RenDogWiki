@@ -1,6 +1,7 @@
 'use client';
 
 import Modal from './Modal';
+import OnDemandVideo from './OnDemandVideo';
 import styles from './VideoModal.module.css';
 
 export type VideoModalProps = {
@@ -37,7 +38,8 @@ export default function VideoModal({
             <path d="m6 6 12 12M18 6 6 18" />
           </svg>
         </button>
-        <video
+        <OnDemandVideo
+          key={url}
           className={styles.video}
           src={url}
           controls
