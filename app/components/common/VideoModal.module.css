@@ -1,42 +1,44 @@
-.viewer {
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  width: min(960px, calc(100vw - 40px));
-  max-width: 100%;
-  padding: 12px;
-  border: 1px solid var(--rd-line-strong, #cbd8c7);
-  border-radius: 20px;
-  background: var(--rd-panel, #fff);
-  color: var(--rd-ink, #18231b);
-  box-shadow: 0 26px 60px rgba(21, 43, 24, .22);
+.surface[role='dialog'] {
+  overflow: visible;
 }
 
-.toolbar {
-  display: flex;
-  flex: 0 0 auto;
-  justify-content: flex-end;
+.viewer {
+  --frame-padding: 12px;
+  position: relative;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 100%;
+  padding: var(--frame-padding);
+  border: 1px solid var(--rd-brand-border, rgba(77, 155, 92, .28));
+  border-radius: 26px;
+  background: linear-gradient(145deg, var(--rd-brand-soft, #e8f5e4), var(--rd-panel, #fff) 48%, var(--rd-panel-soft, #f7fbf5));
+  color: var(--rd-ink, #18231b);
+  box-shadow: 0 28px 80px rgba(15, 40, 23, .28), inset 0 1px 0 var(--rd-panel, #fff);
 }
 
 .close {
+  position: absolute;
+  top: calc(var(--frame-padding) + 12px);
+  right: calc(var(--frame-padding) + 12px);
+  z-index: 1;
   display: inline-grid;
   place-items: center;
-  flex: 0 0 auto;
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   padding: 0;
-  border: 1px solid var(--rd-line, #e1e9de);
-  border-radius: 11px;
-  background: var(--rd-panel-soft, #f7fbf5);
-  color: var(--rd-ink-2, #3b4a3f);
+  border: 1px solid var(--rd-brand-border, rgba(77, 155, 92, .28));
+  border-radius: 50%;
+  background: var(--rd-panel, #fff);
+  color: var(--rd-brand-strong, #2c7a40);
+  box-shadow: 0 2px 10px rgba(15, 40, 23, .16);
   cursor: pointer;
-  transition: background-color .15s ease, color .15s ease;
+  transition: background-color .15s ease, color .15s ease, box-shadow .15s ease;
 }
 
 .close:hover {
   background: var(--rd-brand-soft, #e8f5e4);
   color: var(--rd-brand-strong, #2c7a40);
+  box-shadow: 0 3px 14px rgba(15, 40, 23, .24);
 }
 
 .close:focus-visible {
@@ -54,24 +56,33 @@
 
 .video {
   display: block;
-  width: 100%;
+  width: auto;
+  height: auto;
   min-height: 0;
-  max-height: calc(100vh - 132px);
-  max-height: calc(100dvh - 132px);
-  border-radius: 12px;
-  background: #000;
+  max-width: min(934px, calc(100vw - 66px));
+  max-height: calc(100vh - 66px);
+  max-height: calc(100dvh - 66px);
+  border-radius: 14px;
+  background: #101914;
   object-fit: contain;
 }
 
 @media (max-width: 520px) {
   .viewer {
-    width: calc(100vw - 24px);
-    padding: 8px;
-    gap: 8px;
-    border-radius: 16px;
+    --frame-padding: 8px;
+    border-radius: 20px;
+  }
+
+  .video {
+    max-width: calc(100vw - 42px);
+    max-height: calc(100vh - 42px);
+    max-height: calc(100dvh - 42px);
+    border-radius: 12px;
   }
 
   .close {
+    top: calc(var(--frame-padding) + 8px);
+    right: calc(var(--frame-padding) + 8px);
     width: 44px;
     height: 44px;
   }

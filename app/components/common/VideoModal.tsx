@@ -19,26 +19,24 @@ export default function VideoModal({
   controlsList,
 }: VideoModalProps) {
   return (
-    <Modal open={open} onClose={onClose} ariaLabel="무기 영상">
+    <Modal open={open} onClose={onClose} ariaLabel="무기 영상" surfaceClassName={styles.surface}>
       <div
         className={styles.viewer}
         contentEditable={false}
         onMouseDown={(event) => event.stopPropagation()}
         onClick={(event) => event.stopPropagation()}
       >
-        <div className={styles.toolbar}>
-          <button
-            type="button"
-            className={styles.close}
-            onClick={onClose}
-            aria-label="영상 닫기"
-            title="닫기"
-          >
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path d="m6 6 12 12M18 6 6 18" />
-            </svg>
-          </button>
-        </div>
+        <button
+          type="button"
+          className={styles.close}
+          onClick={onClose}
+          aria-label="영상 닫기"
+          title="닫기"
+        >
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="m6 6 12 12M18 6 6 18" />
+          </svg>
+        </button>
         <video
           className={styles.video}
           src={url}
