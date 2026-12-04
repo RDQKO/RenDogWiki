@@ -86,7 +86,9 @@ export async function PUT(req: NextRequest, { params: pendingParams }: { params:
       );
     }
 
-    const parentIdFixed = toNullableInt(body?.parent_id);
+    // Older root categories use 0; the manager treats both 0 and null as root.
+    const requestedParentId = toNullableInt(body?.parent_id);
+    const parentIdFixed = requestedParentId === 0 ? null : requestedParentId;
     const orderFixed = toIntOrDefault(body?.order, 0);
     const documentIdFixed = toNullableInt(body?.document_id);
 

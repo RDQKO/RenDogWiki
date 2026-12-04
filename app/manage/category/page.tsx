@@ -672,24 +672,32 @@ export default function CategoryManager() {
     const modeTags = Array.from(
       new Set((selected.mode_tags ?? []).map(String).map((tag) => tag.trim()).filter(Boolean))
     );
-    const response = await fetch(`/api/categories/${selected.id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        name: selected.name,
-        parent_id: selected.parent_id,
-        order: selected.order,
-        document_id: selected.document_id ?? null,
-        icon: typeof selected.icon === 'string' ? selected.icon : null,
-        mode_tags: modeTags,
-      }),
-    });
+    try {
+      const response = await fetch(`/api/categories/${selected.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: selected.name,
+          parent_id: selected.parent_id === 0 ? null : selected.parent_id,
+          order: selected.order,
+          document_id: selected.document_id ?? null,
+          icon: typeof selected.icon === 'string' ? selected.icon : null,
+          mode_tags: modeTags,
+        }),
+      });
 
-    if (!response.ok) {
-      alert('카테고리 저장에 실패했습니다.');
-      return;
+      if (!response.ok) {
+        const payload = await response.json().catch(() => null);
+        throw new Error(
+          typeof payload?.error === 'string'
+            ? payload.error
+            : '카테고리 저장에 실패했습니다.'
+        );
+      }
+      await fetchCategories(selected.id);
+    } catch (error) {
+      alert(error instanceof Error ? error.message : '카테고리 저장에 실패했습니다.');
     }
-    await fetchCategories(selected.id);
   }
 
   function openPasswordStep(target: Exclude<DeleteTarget, null>) {
