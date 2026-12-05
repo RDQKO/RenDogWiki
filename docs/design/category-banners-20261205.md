@@ -1,5 +1,7 @@
 # RDWIKI category banners (2026-12-05)
 
+> Current preview revision: the user rejected the earlier busy scenery and green-only pictograms. The preview now uses nine sparse Minecraft object vignettes from `public/images/home/categories/v2/`, with prompts and file sizes in `home-assets-v2-20261205.json`. Guide is the first full-width card; all eight remaining cards have equal width. Shared SVG icons use distinct category colors, card chevrons are centered SVGs beside titles, and the floating FAQ opens answers in a shared modal. Main must remain on the restored pre-redesign UI until the user explicitly approves a merge. The older descriptions and prompts below are historical provenance.
+
 Generated with the built-in image-generation tool after inspecting the live homepage. These four assets match the existing sunlit Minecraft village scenery and pale green interface.
 
 The images now appear only in homepage navigation cards. The earlier representative-document banner decoration was removed; document bodies are untouched. The first four illustrations below were reused for guide, server, growth and trading. Five additional images complete the nine requested categories. Small SVG pictograms before the titles follow the illustrated icon references.

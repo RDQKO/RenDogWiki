@@ -18,10 +18,20 @@ const scenery = Object.fromEntries(Object.entries(sceneryImages).map(([key, imag
 ])) as CSSProperties;
 
 function Leaf({ mirrored = false }: { mirrored?: boolean }) {
-  return <svg viewBox="0 0 35 38" aria-hidden="true" className={mirrored ? styles.mirroredLeaf : ''}>
-    <path d="M28 33C14 25 12 15 10 7" fill="none" stroke="#85ad56" strokeWidth="2.5" strokeLinecap="round" />
-    <path d="M10 15C1 17 1 6 2 3c10 0 17 7 8 12Zm9 9c-2-10 10-13 14-12-1 9-6 16-14 12ZM25 31c-10 3-14-6-13-10 9-1 16 4 13 10Z" fill="#b2ce68" />
+  return <svg viewBox="0 0 40 40" aria-hidden="true" className={mirrored ? styles.mirroredLeaf : ''}>
+    <path d="M33 33C22 29 14 20 8 8" fill="none" stroke="#96b95d" strokeWidth="2" strokeLinecap="round" />
+    <path d="M14 19C3 20 1 11 2 7c9 0 15 4 12 12ZM18 24c-3-10 2-16 7-17 5 8 1 16-7 17Zm7 6c-9 4-14 0-16-5 8-5 14-4 16 5Zm3 1c-1-9 3-13 9-14 2 7-1 13-9 14Z" fill="#a8c568" />
   </svg>;
+}
+
+function SearchAccent({ mirrored = false }: { mirrored?: boolean }) {
+  return <svg viewBox="0 0 32 24" aria-hidden="true" className={mirrored ? styles.mirroredAccent : ''}>
+    <path d="m5 13 9 4M18 3l5 9" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
+  </svg>;
+}
+
+function CardArrow() {
+  return <span className={styles.cardArrow} aria-hidden="true"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m8 5 5 5-5 5" /></svg></span>;
 }
 
 export default function HomePage() {
@@ -55,7 +65,7 @@ export default function HomePage() {
       <section className={styles.hero} aria-label="위키 검색" data-home-hero="true">
         <p className={styles.eyebrow}>마인크래프트 렌독 서버 비공식 위키</p>
         <h1 className={styles.heroTitle}><Leaf />RDWIKI<Leaf mirrored /></h1>
-        <h2 className={styles.heroQuestion}>무엇이 궁금하세요?</h2>
+        <h2 className={styles.heroQuestion}><SearchAccent /><span>무엇이 궁금하세요?</span><SearchAccent mirrored /></h2>
         <div className={styles.heroSearch}>
           <SearchBox width="100%" align="center" paddingLeft={0} placeholder="문서나 아이템 이름을 검색해 보세요"
             onQuestNpcClick={openNpc} resultModalOpen={Boolean(npc || npcLoading)} />
@@ -68,19 +78,18 @@ export default function HomePage() {
         </div>
         <div className={styles.categoryGrid}>
           {categories.map((category, index) => <Link key={category.key} href={category.href} prefetch={false}
-            className={`${styles.categoryCard} ${category.key === 'prices' ? styles.wideCard : ''}`}
+            className={`${styles.categoryCard} ${category.key === 'guide' ? styles.guideCard : ''}`}
             data-home-card="category" data-category-key={category.key} aria-disabled={!category.documentId || undefined}
             tabIndex={category.documentId ? undefined : -1} onClick={event => { if (!category.documentId) event.preventDefault(); }}>
             <div className={styles.cardArt} aria-hidden="true">
               <Image src={categoryImages[category.key]} alt="" fill unoptimized loading={index < 4 ? 'eager' : 'lazy'}
-                sizes="(max-width: 760px) 65vw, 340px" />
+                sizes={category.key === 'guide' ? '(max-width: 760px) 50vw, 400px' : '(max-width: 760px) 50vw, 250px'} />
             </div>
             <div className={styles.cardText}>
               {category.key === 'guide' && <span className={styles.cardBadge}>처음이라면 여기부터</span>}
-              <div className={styles.cardHeadline}><CategoryIcon kind={category.key} size={34} /><h3>{category.title}</h3></div>
+              <div className={styles.cardHeadline}><CategoryIcon kind={category.key} size={34} /><h3>{category.title}</h3><CardArrow /></div>
               <p>{category.description}</p>
             </div>
-            <span className={styles.cardArrow} aria-hidden="true">›</span>
           </Link>)}
         </div>
       </section>

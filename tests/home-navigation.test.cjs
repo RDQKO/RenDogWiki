@@ -13,6 +13,7 @@ const h = React.createElement;
 const mod = value => ({ __esModule: true, default: value });
 const noop = () => null;
 const base = { window, document, HTMLElement, Element, Node,
+  getComputedStyle: window.getComputedStyle.bind(window),
   requestAnimationFrame: fn => setTimeout(fn, 0), fetch: (...args) => fetchMock(...args) };
 let fetchMock = async () => { throw new Error('Unexpected network request'); };
 let mounted;
@@ -65,6 +66,11 @@ test('home contains nine illustrated cards, side scenery, search and the origina
   assert.equal(cards.length, 9);
   assert.deepEqual(cards.map(card => card.querySelector('h3').textContent), Array.from(links, item => item.title));
   assert.ok(cards.every(card => card.querySelector('img') && card.querySelector('svg')));
+  assert.ok(cards[0].classList.contains('guideCard'));
+  assert.ok(cards.slice(1).every(card => !card.classList.contains('guideCard')));
+  assert.ok(cards.every(card => card.querySelector('h3 + .cardArrow svg path')));
+  assert.equal(page.querySelectorAll('[data-home-hero] h1 svg').length, 2);
+  assert.equal(page.querySelectorAll('[data-home-hero] h2 svg').length, 2);
   assert.equal(page.querySelectorAll('[data-home-rail]').length, 2);
   assert.ok(page.querySelector('[data-home-hero] input'));
   for (const href of ['https://discord.gg/rendogkr','https://cafe.naver.com/rendogserver','https://minelist.kr/servers/2113-rendog.kr']) assert.ok(page.querySelector('footer a[href="' + href + '"]'));
@@ -93,7 +99,7 @@ test('header shows five representative links and expands and closes its search w
   assert.equal(document.querySelector('input'), null);
 });
 
-test('FAQ loads metadata only on open, searches locally and fetches an answer only on selection', async () => {
+test('FAQ keeps searchable questions in its panel and opens answers in a separate focus-managed modal', async () => {
   const requests = [], views = [];
   fetchMock = async (url, options) => {
     requests.push({ url, options });
@@ -115,12 +121,24 @@ test('FAQ loads metadata only on open, searches locally and fetches an answer on
   assert.equal(document.querySelectorAll('li').length, 1);
   assert.match(document.querySelector('li').textContent, /강화/);
   assert.equal(requests.length, 1, 'typing never searches the database');
-  await click(document.querySelector('li button'));
-  assert.match(document.querySelector('[id="quick-faq-answer-2"]').textContent, /장비 강화 안내입니다/);
+  const questionButton = document.querySelector('li button');
+  questionButton.focus();
+  await click(questionButton);
+  const modal = document.querySelector('[aria-modal="true"]');
+  assert.ok(modal);
+  assert.match(modal.textContent, /강화는 어디서 하나요/);
+  assert.match(modal.querySelector('[data-faq-detail="2"]').textContent, /장비 강화 안내입니다/);
+  assert.equal(document.querySelector('[id^="quick-faq-answer-"]'), null);
+  assert.ok(document.getElementById('floating-faq-panel'), 'question list stays mounted behind the answer');
   assert.deepEqual(views, [[2, 'home']]);
-  await click(document.querySelector('li button'));
-  await click(document.querySelector('li button'));
+  await act(async () => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+  assert.equal(document.querySelector('[aria-modal="true"]'), null);
+  assert.ok(document.getElementById('floating-faq-panel'), 'Escape closes only the answer modal');
+  assert.equal(document.querySelector('input').value, '장 비');
+  assert.equal(document.activeElement?.getAttribute('data-faq-question'), '2');
+  await click(questionButton);
   assert.equal(requests.length, 2, 'opening the same answer reuses its cache');
+  await click(document.querySelector('[aria-modal="true"] [aria-label="닫기"]'));
   assert.equal(document.querySelector('footer a').getAttribute('href'), '/wiki?id=71');
   await act(async () => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })));
   assert.equal(document.querySelector('[role="dialog"]'), null);
@@ -128,7 +146,7 @@ test('FAQ loads metadata only on open, searches locally and fetches an answer on
   assert.equal(requests.length, 2, 'reopening reuses searchable metadata');
 });
 
-test('closing FAQ cancels a pending answer and management pages show no FAQ launcher', async () => {
+test('closing an FAQ answer cancels its request without closing the list; management shows no launcher', async () => {
   let signal, pathname = '/wiki';
   fetchMock = async (url, options = {}) => {
     if (url.includes('summary')) return Response.json({ items: [{ id: 3, title: '조회 중인 질문', tags: [] }] });
@@ -142,8 +160,10 @@ test('closing FAQ cancels a pending answer and management pages show no FAQ laun
   await click(document.querySelector('[aria-controls="floating-faq-panel"]'));
   await click(document.querySelector('li button'));
   assert.equal(signal.aborted, false);
-  await click(document.querySelector('[aria-label="자주 묻는 질문 닫기"]'));
+  await click(document.querySelector('[aria-modal="true"] [aria-label="닫기"]'));
   assert.equal(signal.aborted, true);
+  assert.ok(document.getElementById('floating-faq-panel'));
+  await click(document.querySelector('[aria-label="자주 묻는 질문 닫기"]'));
   pathname = '/manage'; await rerender(h(Faq));
   assert.equal(document.querySelector('button'), null);
 });

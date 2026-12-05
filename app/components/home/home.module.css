@@ -10,38 +10,48 @@
 .rail { position: fixed; z-index: 0; top: var(--wiki-header-height); bottom: 0; width: min(34vw, 520px); pointer-events: none; background-repeat: no-repeat; background-size: cover; }
 .leftRail { left: 0; background-image: var(--home-leftLight); background-position: left top; mask-image: linear-gradient(90deg, black 40%, transparent); }
 .rightRail { right: 0; background-image: var(--home-rightLight); background-position: right top; mask-image: linear-gradient(270deg, black 40%, transparent); }
-.hero { position: relative; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 220px; padding: 22px 34px 24px; border-radius: 24px; text-align: center; }
+.hero { position: relative; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 212px; padding: 17px 30px 20px; border-radius: 24px; text-align: center; }
 .hero::before { content: ''; position: absolute; z-index: -2; inset: 0; border-radius: inherit; background-image: var(--home-heroLight); background-size: cover; background-position: center 48%; }
 .hero::after { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: linear-gradient(90deg, #ffffff0a, #ffffffcd 32%, #ffffffc9 67%, #ffffff08), linear-gradient(0deg, #ffffff59, transparent 50%); }
 .eyebrow { margin: 0 0 2px; font-size: 13px; font-weight: 800; color: #345d33; letter-spacing: -.15px; }
-.heroTitle { display: flex; align-items: center; justify-content: center; gap: 15px; margin: 0; color: #235e26; font-size: 57px; font-weight: 1000; letter-spacing: -2px; line-height: 1.14; }
-.heroTitle svg { width: 34px; height: 38px; } .mirroredLeaf { transform: scaleX(-1); }
-.heroQuestion { margin: 8px 0 17px; color: #244d29; font-size: 24px; font-weight: 900; line-height: 1.25; letter-spacing: -.7px; }
+.heroTitle { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0; color: #235e26; font-size: 54px; font-weight: 1000; letter-spacing: -2px; line-height: 1.14; }
+.heroTitle svg { width: 34px; height: 34px; flex-shrink: 0; } .mirroredLeaf { transform: scaleX(-1); }
+.heroQuestion { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 5px 0 14px; color: #244d29; font-size: 24px; font-weight: 900; line-height: 1.25; letter-spacing: -.7px; }
+.heroQuestion > svg { width: 27px; height: 23px; flex-shrink: 0; color: #9dc15f; }
+.mirroredAccent { transform: scaleX(-1); }
 .heroSearch { position: relative; z-index: 30; width: min(740px, 100%); }
-.heroSearch :global(.search-bar) { width: 100% !important; border-color: #a8c79b; border-radius: 16px; background: #fffffff0; min-height: 48px; box-shadow: 0 5px 17px #37673b0e; }
-.heroSearch :global(.search-input) { font-size: 15px; }
+.heroSearch :global(.search-bar) { width: 100% !important; border-color: #a8c79b; border-radius: 999px; background: #fffffff0; min-height: 46px; box-shadow: 0 5px 17px #37673b0e; }
+.heroSearch :global(.search-input) { font-size: 15px; border-radius: 999px; height: 46px; }
 .categories { margin-top: 25px; padding-bottom: 24px; }
 .sectionHeading { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin: 0 1px 15px; }
 .sectionHeading h2 { display: flex; align-items: center; gap: 10px; margin: 0; font-size: 20px; font-weight: 900; letter-spacing: -.5px; }
 .allDocuments { display: inline-flex; gap: 18px; align-items: center; padding: 7px 13px; border: 1px solid var(--home-border); border-radius: 999px; color: #457547; background: var(--home-paper); font-size: 12px; font-weight: 800; text-decoration: none; }
 .allDocuments:hover { border-color: #8fb187; background: #f1f7eb; }
-.categoryGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 16px; }
-.categoryCard { position: relative; isolation: isolate; display: flex; align-items: center; min-width: 0; min-height: 104px; box-sizing: border-box; padding: 16px 21px; overflow: hidden; border: 1px solid var(--home-border); border-radius: 17px; color: inherit; background: var(--home-card); text-decoration: none; box-shadow: 0 2px 5px #324b2604; transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease; }
-.categoryCard:hover { transform: translateY(-2px); border-color: #a6c18c; box-shadow: 0 6px 20px #365c2612; }
+.categoryGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 14px; }
+.categoryCard { position: relative; isolation: isolate; display: flex; align-items: center; min-width: 0; min-height: 106px; box-sizing: border-box; padding: 18px 22px; overflow: hidden; border: 1px solid var(--home-border); border-radius: 17px; color: inherit; background: linear-gradient(100deg, var(--home-card) 45%, var(--home-art-tint, #f4f8ee)); text-decoration: none; box-shadow: 0 2px 5px #324b2604; transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease; }
+.categoryCard:hover { transform: translateY(-1px); border-color: #a6c18c; box-shadow: 0 6px 20px #365c2612; }
 .categoryCard:focus-visible, .allDocuments:focus-visible { outline: 3px solid #79ab65; outline-offset: 3px; }
 .categoryCard[aria-disabled='true'] { opacity: .55; cursor: default; }
 .categoryCard[aria-disabled='true']:hover { transform: none; box-shadow: none; }
-.cardArt { position: absolute; inset: 0 0 0 auto; z-index: -1; width: 65%; mask-image: linear-gradient(90deg, transparent 0%, #0003 17%, black 48%); }
-.cardArt img { object-fit: cover; object-position: 78% center; image-rendering: auto; transition: transform .3s ease; }
-.categoryCard:hover .cardArt img { transform: scale(1.035); }
-.cardText { position: relative; max-width: 77%; }
-.cardHeadline { display: flex; align-items: center; gap: 12px; }
-.cardHeadline svg { flex: 0 0 auto; filter: drop-shadow(0 1px 0 #fff7); }
-.cardHeadline h3 { margin: 0; font-size: 23px; font-weight: 900; letter-spacing: -.8px; line-height: 1.3; text-shadow: 0 1px 5px var(--home-card), 0 1px 8px var(--home-card); }
-.cardText p { margin: 4px 0 0 46px; color: var(--home-muted); font-size: 13px; font-weight: 600; line-height: 1.35; text-shadow: 0 1px 5px var(--home-card), 0 1px 7px var(--home-card); }
-.cardBadge { display: table; margin: -4px 0 3px 46px; padding: 2px 7px; border-radius: 5px; background: #e8f2d8; color: #528137; font-size: 10px; font-weight: 800; line-height: 1.25; }
-.cardArrow { position: absolute; right: 17px; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid #dce9cf; border-radius: 50%; color: #568f43; background: #fffffff0; font-size: 25px; font-weight: 800; line-height: 1; box-shadow: 0 2px 8px #2d502515; }
-.wideCard { grid-column: 1 / -1; } .wideCard .cardArt { width: 43%; } .wideCard .cardText { max-width: 70%; }
+/* Artwork is a sparse Minecraft object vignette; text stays in its own left area. */
+.cardArt { position: absolute; inset: 0 8px 0 auto; z-index: -1; width: 47%; pointer-events: none; mask-image: linear-gradient(90deg, transparent, black 12%); }
+.cardArt img { object-fit: contain; object-position: center; image-rendering: auto; transition: transform .2s ease; }
+.categoryCard:hover .cardArt img { transform: scale(1.025); }
+.cardText { position: relative; max-width: 66%; }
+.cardHeadline { display: flex; align-items: center; gap: 10px; }
+.cardHeadline > svg { flex: 0 0 auto; filter: drop-shadow(0 1px 0 #fff7); }
+.cardHeadline h3 { margin: 0; font-size: 23px; font-weight: 900; letter-spacing: -.8px; line-height: 1.3; white-space: nowrap; }
+.cardText p { margin: 6px 0 0 44px; color: var(--home-muted); font-size: 13px; font-weight: 600; line-height: 1.4; }
+.cardBadge { display: table; margin: 0 0 7px 44px; padding: 3px 9px; border-radius: 5px; background: #e5f0d4; color: #46752f; font-size: 11px; font-weight: 800; line-height: 1.25; }
+.cardArrow { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 27px; width: 27px; height: 27px; margin-left: 1px; border: 1px solid #d1dfcc; border-radius: 50%; color: #487a3b; background: #fffefa; box-sizing: border-box; }
+.cardArrow svg { display: block; width: 16px; height: 16px; flex: 0 0 auto; }
+.guideCard { grid-column: 1 / -1; min-height: 148px; background: linear-gradient(100deg, #f1f8e9 0%, var(--home-card) 54%, #eef5e6); }
+.guideCard .cardHeadline h3 { font-size: 31px; color: #294d2a; }
+.guideCard .cardArt { width: 44%; right: 30px; }
+.guideCard .cardArt img { transform: scale(1.5); transform-origin: 50% 0; }
+.guideCard:hover .cardArt img { transform: scale(1.52); }
+.guideCard .cardText { max-width: 59%; }
+.guideCard .cardText p { font-size: 14px; }
 .footer { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: auto; padding: 25px 4px 40px; border-top: 1px solid var(--home-border); }
 .footerBrand { display: flex; flex-direction: column; gap: 8px; }
 .footerBrand a { display: inline-flex; } .footerLogo { width: 155px; height: auto; }
@@ -54,7 +64,7 @@
 .notice { position: fixed; left: 50%; bottom: 30px; z-index: 1300; transform: translateX(-50%); max-width: calc(100% - 36px); padding: 14px 20px; border: 1px solid var(--home-border); border-radius: 13px; background: var(--home-paper); box-shadow: 0 5px 20px #182e2522; font-size: 13px; }
 .notice button { margin-left: 12px; border: 0; background: transparent; cursor: pointer; }
 
-:global(:root[data-theme='dark']) .page { --home-paper: #102119; --home-card: #182c21; --home-text: #e3eedb; --home-muted: #bacab0; --home-border: #324b38; }
+:global(:root[data-theme='dark']) .page { --home-paper: #102119; --home-card: #182c21; --home-text: #e3eedb; --home-muted: #bacab0; --home-border: #324b38; --home-art-tint: #203528; }
 :global(:root[data-theme='dark']) .leftRail { background-image: var(--home-leftDark); }
 :global(:root[data-theme='dark']) .rightRail { background-image: var(--home-rightDark); }
 :global(:root[data-theme='dark']) .hero::before { background-image: var(--home-heroDark); }
@@ -63,8 +73,10 @@
 :global(:root[data-theme='dark']) .heroQuestion { color: #e1edce; }
 :global(:root[data-theme='dark']) .eyebrow { color: #bdd6a6; }
 :global(:root[data-theme='dark']) .heroSearch :global(.search-bar) { background: #1b3127f5; border-color: #5b7b4d; }
-:global(:root[data-theme='dark']) .cardArt { filter: brightness(.72) saturate(.9); }
+:global(:root[data-theme='dark']) .cardArt { filter: brightness(.9); }
 :global(:root[data-theme='dark']) .cardBadge { background: #355235; color: #d5e6ba; }
+:global(:root[data-theme='dark']) .guideCard { background: linear-gradient(100deg, #223b28, var(--home-card)); }
+:global(:root[data-theme='dark']) .guideCard .cardHeadline h3 { color: #e1edce; }
 :global(:root[data-theme='dark']) .cardArrow { background: #203a2d; border-color: #547247; color: #d4e7b1; }
 :global(:root[data-theme='dark']) .allDocuments { color: #c3dbad; }
 :global(:root[data-theme='dark']) .allDocuments:hover,
@@ -76,7 +88,7 @@
   .main { width: calc(100% - 28px); min-height: calc(100dvh - var(--wiki-header-height) - 14px); }
   .main::before { inset-inline: -14px; }
   .rail { width: 60vw; opacity: .22; }
-  .hero { min-height: 204px; padding: 20px 15px; border-radius: 20px; }
+  .hero { min-height: 200px; padding: 20px 15px; border-radius: 20px; }
   .heroTitle { font-size: 46px; gap: 10px; } .heroTitle svg { width: 27px; height: 30px; }
   .eyebrow { font-size: 11px; } .heroQuestion { font-size: 20px; margin-block: 8px 15px; }
   .heroSearch :global(.search-input) { font-size: 13px; }
@@ -86,10 +98,15 @@
   .allDocuments { font-size: 11px; padding: 6px 10px; gap: 8px; }
   .categoryGrid { grid-template-columns: minmax(0, 1fr); gap: 11px; }
   .categoryCard { min-height: 100px; padding: 16px 19px; }
-  .cardHeadline h3 { font-size: 22px; }
+  .cardHeadline h3 { font-size: 21px; }
   .cardText p { font-size: 12px; }
-  .wideCard { grid-column: auto; } .wideCard .cardArt { width: 65%; }
+  .guideCard { grid-column: auto; min-height: 142px; } .guideCard .cardArt { width: 49%; right: 0; }
+  .guideCard .cardHeadline h3 { font-size: 27px; } .guideCard .cardText { max-width: 70%; }
+  .guideCard .cardArt img, .guideCard:hover .cardArt img { transform: scale(1.25); }
+  .cardArt { width: 46%; right: 0; } .cardHeadline { gap: 8px; } .cardArrow { width: 25px; height: 25px; flex-basis: 25px; }
   .footer { padding: 22px 0 72px; gap: 15px; flex-wrap: wrap; }
   .footerLogo { width: 145px; } .communityLinks { gap: 7px; } .communityLink { width: 34px; height: 34px; }
 }
 @media (prefers-reduced-motion: reduce) { .categoryCard, .cardArt img, .communityLink { transition: none; } }
+
+@media (max-width: 380px) { .cardHeadline h3 { font-size: 19px; } .cardHeadline > svg { width: 29px; height: 29px; } .cardText p { margin-left: 37px; font-size: 11px; } .cardBadge { margin-left: 37px; font-size: 10px; } .heroTitle { font-size: 42px; gap: 7px; } .heroQuestion { gap: 4px; font-size: 19px; } .heroQuestion > svg { width: 21px; } }

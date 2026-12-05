@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { ModalCard } from './Modal';
 import { recordFaqView } from '@/wiki/lib/faqView';
 import styles from './floatingFaq.module.css';
 
@@ -44,7 +45,7 @@ export default function FloatingFaq() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [retry, setRetry] = useState(0);
-  const [selected, setSelected] = useState<number | null>(null);
+  const [selected, setSelected] = useState<Question | null>(null);
   const [answers, setAnswers] = useState<Record<number, string>>({});
   const [answerLoading, setAnswerLoading] = useState<number | null>(null);
   const [answerError, setAnswerError] = useState<number | null>(null);
@@ -52,6 +53,8 @@ export default function FloatingFaq() {
   const inputRef = useRef<HTMLInputElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const answerController = useRef<AbortController | null>(null);
+  const detailOpenRef = useRef(false);
+  detailOpenRef.current = selected !== null;
   const visible = pathname === '/' || pathname === '/wiki';
 
   useEffect(() => { setOpen(false); }, [pathname]);
@@ -64,9 +67,11 @@ export default function FloatingFaq() {
       .catch(() => { if (active) setError('질문 목록을 불러오지 못했습니다.'); })
       .finally(() => { if (active) setLoading(false); });
     inputRef.current?.focus();
-    const outside = (event: PointerEvent) => { if (!rootRef.current?.contains(event.target as Node)) setOpen(false); };
+    const outside = (event: PointerEvent) => {
+      if (!detailOpenRef.current && !rootRef.current?.contains(event.target as Node)) setOpen(false);
+    };
     const escape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') { setOpen(false); toggleRef.current?.focus(); }
+      if (event.key === 'Escape' && !detailOpenRef.current) { setOpen(false); toggleRef.current?.focus(); }
     };
     document.addEventListener('pointerdown', outside); window.addEventListener('keydown', escape);
     return () => { active = false; document.removeEventListener('pointerdown', outside); window.removeEventListener('keydown', escape); };
@@ -78,13 +83,13 @@ export default function FloatingFaq() {
   const matches = term ? items.filter(q => compact(q.title + ' ' + q.tags.join(' ')).includes(term)) : items;
   const shown = matches.slice(0, term ? 12 : 6);
 
+  function closeAnswer() {
+    answerController.current?.abort(); setSelected(null); setAnswerLoading(null); setAnswerError(null);
+  }
+
   async function openQuestion(question: Question) {
-    if (selected === question.id) {
-      answerController.current?.abort(); setSelected(null); setAnswerLoading(null); return;
-    }
-    setSelected(question.id); setAnswerError(null);
+    setSelected(question); setAnswerError(null);
     answerController.current?.abort();
-    if (answers[question.id] !== undefined) { setAnswerLoading(null); return; }
     const cached = answerCache.get(question.id);
     if (cached && cached.expires > Date.now()) {
       setAnswers(values => ({ ...values, [question.id]: cached.answer.content })); setAnswerLoading(null); return;
@@ -104,41 +109,45 @@ export default function FloatingFaq() {
     finally { if (!controller.signal.aborted) setAnswerLoading(null); }
   }
 
-  return <div ref={rootRef} className={styles.root}>
-    {open && <section id="floating-faq-panel" className={styles.panel} role="dialog" aria-modal="false" aria-labelledby="floating-faq-title">
-      <div className={styles.heading}>
-        <QuestionMark /><h2 id="floating-faq-title">자주 묻는 질문</h2>
-        <button className={styles.close} type="button" aria-label="자주 묻는 질문 닫기"
-          onClick={() => { setOpen(false); toggleRef.current?.focus(); }}>×</button>
-      </div>
-      <label className={styles.search}><span className={styles.visuallyHidden}>질문 검색</span>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></svg>
-        <input ref={inputRef} value={query} onChange={event => {
-          answerController.current?.abort(); setAnswerLoading(null); setQuery(event.target.value); setSelected(null);
-        }} placeholder="궁금한 질문을 검색해 보세요" />
-        {query && <button type="button" aria-label="질문 검색어 지우기" onClick={() => { setQuery(''); inputRef.current?.focus(); }}>×</button>}
-      </label>
-      <div className={styles.list} aria-busy={loading}>
-        {loading && <p role="status" className={styles.message}>질문을 불러오는 중입니다.</p>}
-        {error && <div role="alert" className={styles.message}>{error}<button type="button" onClick={() => setRetry(value => value + 1)}>다시 시도</button></div>}
-        {!loading && !error && shown.length === 0 && <p className={styles.message}>검색 결과가 없습니다.<br />다른 단어로 검색해 보세요.</p>}
-        {!loading && !error && <ul>{shown.map(question => <li key={question.id}>
-          <button type="button" className={styles.question} aria-expanded={selected === question.id}
-            aria-controls={'quick-faq-answer-' + question.id} onClick={() => void openQuestion(question)}>
-            <span>{question.title}</span><Chevron open={selected === question.id} />
-          </button>
-          {selected === question.id && <div id={'quick-faq-answer-' + question.id} className={styles.answer}>
-            {answerLoading === question.id ? <p role="status">답변을 불러오는 중입니다.</p>
-              : answerError === question.id ? <p role="alert">답변을 불러오지 못했습니다. 질문을 다시 눌러 주세요.</p>
-                : <p>{answers[question.id]}</p>}
-          </div>}
-        </li>)}</ul>}
-      </div>
-      <footer className={styles.footer}><span>{items.length > 0 ? (term ? matches.length + '개 검색됨' : items.length + '개의 질문') : 'FAQ'}</span>
-        <Link href="/wiki?id=71" prefetch={false} onClick={() => setOpen(false)}>상세 보기 <span aria-hidden="true">→</span></Link>
-      </footer>
-    </section>}
-    <button ref={toggleRef} type="button" className={styles.toggle} onClick={() => setOpen(value => !value)}
-      aria-expanded={open} aria-controls="floating-faq-panel"><QuestionMark /><span>자주 묻는 질문</span><Chevron open={open} /></button>
-  </div>;
+  return <>
+    <div ref={rootRef} className={styles.root}>
+      {open && <section id="floating-faq-panel" className={styles.panel} role="dialog" aria-modal="false" aria-labelledby="floating-faq-title">
+        <div className={styles.heading}>
+          <QuestionMark /><h2 id="floating-faq-title">자주 묻는 질문</h2>
+          <button className={styles.close} type="button" aria-label="자주 묻는 질문 닫기"
+            onClick={() => { setOpen(false); toggleRef.current?.focus(); }}>×</button>
+        </div>
+        <label className={styles.search}><span className={styles.visuallyHidden}>질문 검색</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></svg>
+          <input ref={inputRef} value={query} onChange={event => setQuery(event.target.value)} placeholder="궁금한 질문을 검색해 보세요" />
+          {query && <button type="button" aria-label="질문 검색어 지우기" onClick={() => { setQuery(''); inputRef.current?.focus(); }}>×</button>}
+        </label>
+        <div className={styles.list} aria-busy={loading}>
+          {loading && <p role="status" className={styles.message}>질문을 불러오는 중입니다.</p>}
+          {error && <div role="alert" className={styles.message}>{error}<button type="button" onClick={() => setRetry(value => value + 1)}>다시 시도</button></div>}
+          {!loading && !error && shown.length === 0 && <p className={styles.message}>검색 결과가 없습니다.<br />다른 단어로 검색해 보세요.</p>}
+          {!loading && !error && <ul>{shown.map(question => <li key={question.id}>
+            <button type="button" className={styles.question} aria-haspopup="dialog"
+              data-faq-question={question.id} onClick={() => void openQuestion(question)}>
+              <span>{question.title}</span><span className={styles.questionArrow}><Chevron /></span>
+            </button>
+          </li>)}</ul>}
+        </div>
+        <footer className={styles.footer}><span>{items.length > 0 ? (term ? matches.length + '개 검색됨' : items.length + '개의 질문') : 'FAQ'}</span>
+          <Link href="/wiki?id=71" prefetch={false} onClick={() => setOpen(false)}>상세 보기 <span aria-hidden="true">→</span></Link>
+        </footer>
+      </section>}
+      <button ref={toggleRef} type="button" className={styles.toggle} onClick={() => setOpen(value => !value)}
+        aria-expanded={open} aria-controls="floating-faq-panel"><QuestionMark /><span>자주 묻는 질문</span><Chevron open={open} /></button>
+    </div>
+    <ModalCard open={Boolean(selected)} onClose={closeAnswer} title={selected?.title ?? '자주 묻는 질문'} width={660}>
+      {selected && <div className={styles.detail} data-faq-detail={selected.id}>
+        <span className={styles.answerLabel}>답변</span>
+        {answerLoading === selected.id ? <p role="status">답변을 불러오는 중입니다.</p>
+          : answerError === selected.id ? <div role="alert"><p>답변을 불러오지 못했습니다.</p><button type="button" className="rd-btn" onClick={() => void openQuestion(selected)}>다시 시도</button></div>
+            : <p className={styles.answerText}>{answers[selected.id]}</p>}
+        {selected.tags.length > 0 && <div className={styles.tags}>{selected.tags.map(tag => <span key={tag}>#{tag}</span>)}</div>}
+      </div>}
+    </ModalCard>
+  </>;
 }
