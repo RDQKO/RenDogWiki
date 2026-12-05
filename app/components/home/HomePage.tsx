@@ -72,7 +72,7 @@ export default function HomePage() {
       <section className={styles.categories} aria-labelledby="home-categories-title">
         <div className={styles.sectionHeading}>
           <h2 id="home-categories-title"><svg viewBox="0 0 20 20" width="19" height="19" aria-hidden="true"><path fill="#72a954" d="M1 1h7v7H1Zm11 0h7v7h-7ZM1 12h7v7H1Zm11 0h7v7h-7Z" /></svg>카테고리 바로가기</h2>
-          <Link href="/wiki" prefetch={false} className={styles.allDocuments}>전체 문서 보기 <span aria-hidden="true">›</span></Link>
+          <Link href="/wiki?id=355" prefetch={false} className={styles.allDocuments}>전체 문서 보기 <span aria-hidden="true">›</span></Link>
         </div>
         <div className={styles.categoryGrid}>
           {categories.map((category, index) => <Link key={category.key} href={category.href} prefetch={false}

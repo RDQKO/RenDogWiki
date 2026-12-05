@@ -35,11 +35,15 @@
 .message button { display: block; margin: 8px auto 0; border: 1px solid var(--faq-border); border-radius: 8px; padding: 5px 12px; background: var(--faq-panel); color: var(--faq-ink); cursor: pointer; }
 .visuallyHidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .root button:focus-visible, .root a:focus-visible { outline: 2px solid #71a86b; outline-offset: 2px; }
-:global(:root[data-theme='dark']) .root { --faq-panel: #17281f; --faq-ink: #e0ecdd; --faq-muted: #a7b8a4; --faq-border: #3c5542; }
-:global(:root[data-theme='dark']) .search { background: #122219; }
+:global(:root[data-theme='dark']) .root { --faq-panel: #19262d; --faq-ink: #e5eee7; --faq-muted: #b5c5c0; --faq-border: #40545a; }
+:global(:root[data-theme='dark']) .search { background: #122129; }
 :global(:root[data-theme='dark']) .question:hover,
-:global(:root[data-theme='dark']) .question:focus-visible { background: #243b2b; }
-:global(:root[data-theme='dark']) .footer a { color: #b8d99f; }
+:global(:root[data-theme='dark']) .question:focus-visible { background: #253a3e; }
+:global(:root[data-theme='dark']) .heading { color: #92bd7c; }
+:global(:root[data-theme='dark']) .footer a { color: #bfd9a9; }
+:global(:root[data-theme='dark']) .toggle { background: #366d47; border-color: #80ab82; }
+:global(:root[data-theme='dark']) .toggle:hover { background: #3e7a51; }
+:global(:root[data-theme='dark']) .toggle > svg:first-child { --faq-mark-color: #366d47; }
 @keyframes arrive { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
 @media (max-width: 520px) { .root { right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); } .panel { width: min(350px, calc(100vw - 24px)); box-sizing: border-box; } .toggle { padding: 11px 14px; font-size: 12px; } }
 @media (prefers-reduced-motion: reduce) { .panel { animation: none; } }

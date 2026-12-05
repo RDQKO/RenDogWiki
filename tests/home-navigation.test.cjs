@@ -71,6 +71,7 @@ test('home contains nine illustrated cards, side scenery, search and the origina
   assert.ok(cards[0].classList.contains('guideCard'));
   assert.ok(cards.slice(1).every(card => !card.classList.contains('guideCard')));
   assert.equal(page.querySelector('.cardArrow'), null);
+  assert.equal(page.querySelector('.allDocuments').getAttribute('href'), '/wiki?id=355');
   assert.equal(page.querySelectorAll('[data-home-hero] h1 svg').length, 2);
   assert.equal(page.querySelectorAll('[data-home-hero] h2 svg').length, 2);
   assert.equal(page.querySelectorAll('[data-home-rail]').length, 2);
@@ -106,9 +107,9 @@ test('FAQ keeps searchable questions in its panel and opens answers in a separat
   const requests = [], views = [];
   fetchMock = async (url, options) => {
     requests.push({ url, options });
-    if (url === '/api/faq?summary=1') return Response.json({ items: [
-      { id: 1, title: '처음 접속은 어떻게 하나요?', tags: ['시작'] },
+    if (url === '/api/faq?summary=1&sort=views') return Response.json({ items: [
       { id: 2, title: '강화는 어디서 하나요?', tags: ['장비'] },
+      { id: 1, title: '처음 접속은 어떻게 하나요?', tags: ['시작'] },
     ] });
     if (url === '/api/faq/2') return Response.json({ id: 2, content: '장비 강화 안내입니다.' });
     throw new Error('Unexpected URL: ' + url);
@@ -118,7 +119,8 @@ test('FAQ keeps searchable questions in its panel and opens answers in a separat
   await render(h(faqLoad('app/components/common/FloatingFaq.tsx').default));
   assert.equal(requests.length, 0);
   await click(document.querySelector('[aria-controls="floating-faq-panel"]'));
-  assert.deepEqual(requests.map(r => r.url), ['/api/faq?summary=1']);
+  assert.deepEqual(requests.map(r => r.url), ['/api/faq?summary=1&sort=views']);
+  assert.deepEqual([...document.querySelectorAll('[data-faq-question]')].map(el => el.dataset.faqQuestion), ['2', '1']);
   assert.equal(document.activeElement, document.querySelector('input'));
   await input(document.querySelector('input'), '장 비');
   assert.equal(document.querySelectorAll('li').length, 1);

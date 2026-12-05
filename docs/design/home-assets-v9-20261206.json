@@ -1,0 +1,137 @@
+{
+  "revision": 9,
+  "dateKST": "2026-12-06",
+  "previousManifest": "docs/design/home-assets-v8-20261206.json",
+  "scope": "Final five user-requested adjustments, preview only. Do not merge main or promote production.",
+  "requests": [
+    "Correct both cyan relic skulls to the supplied original geometry and pixel skin.",
+    "Refine the homepage dark palette and rounded card borders.",
+    "Order floating FAQ quick-access questions by highest cumulative views.",
+    "Point 전체 문서 보기 to document 355.",
+    "Replace the bright orange light-theme switch knob with a detailed cream and grass-green sun."
+  ],
+  "generation": {
+    "mode": "Built-in image generation edit with original banner, native skull and nearest-neighbor enlarged reference. Final image inspected; no other category background replaced.",
+    "selectedAsset": {
+      "key": "items",
+      "path": "public/images/home/categories/v9/items-94d50ec977.webp",
+      "replaces": "public/images/home/categories/v8/items-8ca89c7ca4.webp",
+      "width": 960,
+      "height": 320,
+      "bytes": 47034,
+      "sha256": "94d50ec9776fcf15f33b0b9f80b1b5c9e2739c87cf100b1e07364f0de2424999",
+      "prompt": "Use case: compositing / identity-preserving object edit. Image 1 is the exact existing Minecraft storeroom banner to edit. Image 2 is the ORIGINAL cyan relic skull model supplied by the user. Image 3 is ONLY a nearest-neighbor enlargement of the SAME original, to make its exact pixel skin clear.\nReplace BOTH incorrect cyan skull cubes in image 1: the small one on the FLOOR in front of the chest, and the one INSIDE the chest toward the right. At each position use the IDENTICAL ORIGINAL MODEL from image 2/3, simply scaled to the existing object's size. Copy its actual geometry, orientation and pixel skin faithfully: pale butter/ivory and mint top rim, cyan horizontal/spiral top markings, pastel teal side bands, and the specific purple/lavender/magenta face markings visible in the original reference. Preserve those exact recognizable patterns and their positions across the visible planes. Do NOT invent a generic Minecraft Creeper face, red square eyes, large square black mouth, a plain checkerboard, or a different skull design. Do NOT create new additional face graphics; use only what exists on the original reference's face. The two instances must clearly be the same original skull model, not two variations.\nKeep each existing placement and approximate scale, with natural contact shadow and no floating. The floor instance stays on the stone floor, and the chest instance stays among the existing contents without hiding surrounding items. Preserve EVERY OTHER pixel-level design decision in image 1: the gold axe and plain black sword on the rack, all eleven colorful added materials, existing large purple and white weapons, gray chestplate inside the chest, bags, chest shape and contents, the empty floor where armor was removed, stone room, window, barrels, camera, sunlight and original Minecraft render style. No text, labels, characters, extra items, new props or broad redesign. This is a strict original-asset replacement, not permission to redesign the skull."
+    },
+    "preserve": [
+      "Original Minecraft render style, camera and lighting",
+      "Gold axe and plain black sword on the left rack",
+      "Empty floor where armor was removed",
+      "Existing chest equipment and eleven added materials",
+      "Existing skull positions: stone floor and right inside the chest"
+    ],
+    "originalReference": "libfile_cb65203022b8819185e84045a3148c40",
+    "referencePreparation": "85x85 source enlarged by nearest neighbor only for tool visibility, not a replacement or redesign of the source.",
+    "identity": "Ivory/mint rim, cyan top spiral and teal/lavender/magenta face pattern from original. No generic Creeper face."
+  },
+  "darkPalette": {
+    "paper": "#101923",
+    "card": "#192630",
+    "text": "#e5eee6",
+    "muted": "#b4c3c1",
+    "border": "#3a4c55",
+    "artFilter": "brightness(.76) saturate(.85)",
+    "guide": "linear-gradient(100deg,#1d302e,var(--home-card) 72%)",
+    "search": "Home-specific search-wrapper variables, matching the actual SearchBox markup.",
+    "faq": "Blue-gray panel #19262d, subdued green launcher #366d47, coordinated muted text and borders."
+  },
+  "cardEdges": {
+    "outerRadiusPx": 17,
+    "innerArtworkRightRadiusPx": 16,
+    "borderPx": 1,
+    "backgroundClip": "padding-box",
+    "imageRendering": "auto",
+    "clip": "Artwork wrapper overflow:hidden and matching inner corner; image inherits inner radius.",
+    "verification": "CSS parsing and build checks, not actual browser pixel-level antialiasing approval."
+  },
+  "faqPopularity": {
+    "clientRequest": "/api/faq?summary=1&sort=views",
+    "source": "faq_stats_total.views joined by faq_id",
+    "sort": "COALESCE(views,0) DESC, faq_questions.id ASC",
+    "unviewed": "Include missing/null view records as zero.",
+    "projection": [
+      "id",
+      "title",
+      "tags"
+    ],
+    "serverCacheKey": "faq:summary:views:v1",
+    "serverCacheTtlSec": 60,
+    "clientCacheTtlSec": 60,
+    "defaultSummary": "Original ID order and separate 300-second cache preserved.",
+    "invalidationTags": [
+      "faq:list",
+      "home:faq"
+    ],
+    "preserve": "Client-side metadata search, answer cache, shared Q/A modal, focus return and cancellation. No database migration or production data write."
+  },
+  "allDocuments": {
+    "userProvidedUrl": "https://ren-dog-wiki-ho31646vw-qko1290s-projects.vercel.app/wiki?id=355",
+    "href": "/wiki?id=355",
+    "reason": "Use the document ID on the current site, without hard-coding a temporary deployment host."
+  },
+  "lightThemeSwitch": {
+    "track": "linear-gradient(145deg,#fafcf7,#eef4e7)",
+    "knob": "radial-gradient(circle at 30% 25%,#fff5bc 0%,#d9e9ac 38%,#abd080 72%,#78a85a 100%)",
+    "details": "Decorative cream sun SVG with green rays; highlight and inner/outer shadows.",
+    "preserve": "Switch size, state, theme storage and existing dark moon. Checked track explicitly resets the gradient.",
+    "reducedMotion": "Disable decorative transitions."
+  },
+  "references": [
+    {
+      "name": "성물_해골_2(1).webp",
+      "libraryFileId": "libfile_cb65203022b8819185e84045a3148c40",
+      "purpose": "Original relic skull, 85x85; canonical geometry and pixel skin for both instances."
+    },
+    {
+      "name": "image(20261205-221025).webp",
+      "libraryFileId": "libfile_d0be710f3c308191a1e5d67bd5d06d81",
+      "purpose": "First incorrect skull crop."
+    },
+    {
+      "name": "image(20261205-221028).webp",
+      "libraryFileId": "libfile_60e98e5dc44881918b0804032d22b45b",
+      "purpose": "Second incorrect skull crop."
+    },
+    {
+      "name": "image(20261205-221150).webp",
+      "libraryFileId": "libfile_dcbbd84c16a88191bdda8fa20268f50c",
+      "purpose": "Dark homepage palette and border feedback."
+    },
+    {
+      "name": "image(20261205-221235).webp",
+      "libraryFileId": "libfile_6a06b11765c88191a0fc0f3fd33688e1",
+      "purpose": "Floating FAQ quick-access list."
+    },
+    {
+      "name": "image(20261205-221419).webp",
+      "libraryFileId": "libfile_75361e6ba6908191bf17d070dfb3bdfe",
+      "purpose": "All documents button."
+    },
+    {
+      "name": "image(20261205-221517).webp",
+      "libraryFileId": "libfile_31dff9fd376481919bb1715de2728e84",
+      "purpose": "Light theme switch orange knob to replace."
+    }
+  ],
+  "activeAssetBytes": {
+    "categoryBackgrounds": 400728,
+    "categoryIcons": 81962,
+    "categoryImages": 482690,
+    "displayFont": 17872,
+    "imagesAndFont": 500562,
+    "excludes": "Existing hero and side scenery"
+  },
+  "validation": {
+    "functional": "Real PostgreSQL-compatible PGlite query test verifies cumulative view order, ties, missing/null totals and separate caches; component tests verify request and link.",
+    "visual": "Edited WebP inspected directly. Live desktop/mobile browser inspection remains incomplete; do not label design as visually approved."
+  }
+}

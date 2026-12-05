@@ -16,7 +16,7 @@ const answerCache = new Map<number, { expires: number; answer: Answer }>();
 async function getQuestions() {
   if (summaryCache && summaryCache.expires > Date.now()) return summaryCache.items;
   if (summaryPending) return summaryPending;
-  summaryPending = fetch('/api/faq?summary=1').then(async response => {
+  summaryPending = fetch('/api/faq?summary=1&sort=views').then(async response => {
     if (!response.ok) throw new Error('FAQ 목록 조회 실패');
     const payload = await response.json();
     if (!Array.isArray(payload.items)) throw new Error('올바르지 않은 FAQ 목록');
