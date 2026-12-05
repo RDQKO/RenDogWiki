@@ -267,6 +267,7 @@
 }
 
 .wiki-search-dropdown {
+  text-align: left;
   position:
     absolute !important;
   z-index:
@@ -400,6 +401,7 @@
 }
 
 .search-result-item {
+  text-align: left;
   display: flex;
   align-items: flex-start;
   box-sizing: border-box;
@@ -576,6 +578,7 @@
 }
 
 .search-faq-item {
+  text-align: left;
   display: flex;
   align-items: flex-start;
   box-sizing: border-box;

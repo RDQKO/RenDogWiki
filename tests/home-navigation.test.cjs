@@ -74,6 +74,7 @@ test('home contains nine illustrated cards, side scenery, search and the origina
   assert.equal(page.querySelectorAll('[data-home-hero] h1 svg').length, 2);
   assert.equal(page.querySelectorAll('[data-home-hero] h2 svg').length, 2);
   assert.equal(page.querySelectorAll('[data-home-rail]').length, 2);
+  assert.ok(page.querySelector('[data-home-atmosphere][aria-hidden="true"] [data-home-particle]'));
   assert.ok(page.querySelector('[data-home-hero] input'));
   for (const href of ['https://discord.gg/rendogkr','https://cafe.naver.com/rendogserver','https://minelist.kr/servers/2113-rendog.kr']) assert.ok(page.querySelector('footer a[href="' + href + '"]'));
   assert.doesNotMatch(html, /최근 수정 문서|인기문서|추천 문서/);

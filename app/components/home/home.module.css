@@ -46,11 +46,13 @@
 .cardText { position: relative; max-width: 77%; }
 .cardHeadline { display: flex; align-items: center; gap: 12px; }
 .cardHeadline > [data-category-icon] { flex: 0 0 auto; }
+.cardHeadline > [data-category-icon='trading'] { transform: scale(.88); transform-origin: center; }
 .cardCopy { min-width: 0; }
 .cardHeadline h3 { margin: 0; font-size: 28px; font-weight: 900; letter-spacing: -.8px; line-height: 1.3; white-space: nowrap; }
 .cardText p { margin: 4px 0 0; color: var(--home-muted); font-size: 16px; font-weight: 700; line-height: 1.35; }
-.cardBadge { display: table; margin: 0 0 6px 69px; padding: 3px 8px; border-radius: 4px; background: #c8e7a2; color: #355c25; font-size: 12px; font-weight: 800; line-height: 1.25; }
+.cardBadge { display: table; margin: 0 0 7px; padding: 4px 10px; border-radius: 4px; background: #c8e7a2; color: #355c25; font-size: 14px; font-weight: 800; line-height: 1.25; white-space: nowrap; }
 .guideCard { grid-column: 1 / -1; min-height: 124px; padding: 18px 24px; background: linear-gradient(100deg, #f1f8e9 0%, var(--home-card) 54%, #eef5e6); }
+.guideCard .cardText { max-width: 90%; }
 .guideCard .cardArt { width: 58%; }
 .guideCard .cardArt img { object-position: right 78%; }
 .guideCard .cardHeadline h3 { color: #123b1b; font-size: 32px; }
@@ -107,7 +109,7 @@
   .guideCard .cardHeadline h3 { font-size: 30px; }
   .guideCard .cardHeadline > [data-category-icon] { width: 54px; height: 54px; }
   .guideCard .cardText p { font-size: 16px; }
-  .cardBadge { margin-left: 62px; font-size: 11px; }
+  .cardBadge { font-size: 13px; }
   .cardArt { width: 65%; } .cardHeadline { gap: 8px; }
   .footer { padding: 22px 0 72px; gap: 15px; flex-wrap: wrap; }
   .footerLogo { width: 145px; } .communityLinks { gap: 7px; } .communityLink { width: 34px; height: 34px; }
@@ -119,4 +121,4 @@
   .categoryCard, .eyebrow, .heroTitle, .heroQuestion { animation: none; }
 }
 
-@media (max-width: 380px) { .cardHeadline h3 { font-size: 24px; } .cardHeadline > [data-category-icon] { width: 44px; height: 44px; } .cardText p { font-size: 14px; } .guideCard .cardHeadline h3 { font-size: 28px; } .guideCard .cardHeadline > [data-category-icon] { width: 51px; height: 51px; } .guideCard .cardText p { font-size: 15px; } .cardBadge { margin-left: 59px; } .heroTitle { font-size: 42px; gap: 7px; } .heroQuestion { gap: 4px; font-size: 19px; } .heroQuestion > svg { width: 21px; } }
+@media (max-width: 380px) { .cardHeadline h3 { font-size: 24px; } .cardHeadline > [data-category-icon] { width: 44px; height: 44px; } .cardText p { font-size: 14px; } .guideCard .cardHeadline h3 { font-size: 28px; } .guideCard .cardHeadline > [data-category-icon] { width: 51px; height: 51px; } .guideCard .cardText p { font-size: 15px; } .heroTitle { font-size: 42px; gap: 7px; } .heroQuestion { gap: 4px; font-size: 19px; } .heroQuestion > svg { width: 21px; } }

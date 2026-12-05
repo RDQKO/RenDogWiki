@@ -11,6 +11,7 @@ import { useSiteNavigation } from '@/components/common/SiteNavigationProvider';
 import NpcDetailModal, { type Npc } from '@/components/wiki/NpcDetailModal';
 import { normalizeNpcPayload } from './homeNpcDetails';
 import { categoryImages, sceneryImages } from './homeImages';
+import HomeAtmosphere from './HomeAtmosphere';
 import styles from './home.module.css';
 
 const scenery = Object.fromEntries(Object.entries(sceneryImages).map(([key, image]) => [
@@ -55,6 +56,7 @@ export default function HomePage() {
 
   return <div className={styles.page} style={scenery}>
     <WikiHeader user={user} onQuestNpcClick={openNpc} />
+    <HomeAtmosphere />
     <aside className={`${styles.rail} ${styles.leftRail}`} aria-hidden="true" data-home-rail="left" />
     <aside className={`${styles.rail} ${styles.rightRail}`} aria-hidden="true" data-home-rail="right" />
     <main className={styles.main}>
@@ -83,10 +85,12 @@ export default function HomePage() {
                 sizes={category.key === 'guide' ? '(max-width: 760px) 50vw, 400px' : '(max-width: 760px) 50vw, 250px'} />
             </div>
             <div className={styles.cardText}>
-              {category.key === 'guide' && <span className={styles.cardBadge}>처음이라면 여기부터</span>}
               <div className={styles.cardHeadline}>
                 <CategoryIcon kind={category.key} size={51} />
-                <div className={styles.cardCopy}><h3>{category.title}</h3><p>{category.description}</p></div>
+                <div className={styles.cardCopy}>
+                  {category.key === 'guide' && <span className={styles.cardBadge}>처음이라면 여기부터!</span>}
+                  <h3>{category.title}</h3><p>{category.description}</p>
+                </div>
               </div>
             </div>
           </Link>)}
