@@ -247,6 +247,43 @@ test('wiki API and SQL integration against isolated Postgres', async (t) => {
     await asUser(1);
   });
 
+  await t.test('renaming a legacy root accepts zero or null without changing its document or children', async () => {
+    await asUser(1);
+    const representative = (await sql`INSERT INTO documents(title,path,is_featured) VALUES('지역','51',true) RETURNING id,updated_at`)[0];
+    await sql`INSERT INTO document_contents(document_id,content) VALUES(${representative.id},'[{"type":"paragraph","children":[{"text":"보존할 지역 본문"}]}]')`;
+    await sql`INSERT INTO categories(id,name,parent_id,"order",document_id,icon,mode_tags) VALUES(51,'지역',0,6,${representative.id},'🌍',ARRAY['RPG']),(52,'마을',51,0,NULL,NULL,ARRAY[]::text[])`;
+    try {
+      const update = load('app/api/categories/[id]/route.ts').PUT;
+      for (const parentId of [0, '0', null]) {
+        await sql`UPDATE categories SET parent_id=0 WHERE id=51`;
+        const response = await update(request('/api/categories/51', {
+          name:'지역·NPC', parent_id:parentId, order:6, document_id:representative.id,
+          icon:'🌍', mode_tags:['RPG'],
+        }, 'PUT'), params(51));
+        assert.equal(response.status,200,await response.clone().text());
+        const category = (await sql`SELECT id,name,parent_id,"order",document_id,icon,mode_tags FROM categories WHERE id=51`)[0];
+        assert.equal(category.id,51); assert.equal(category.name,'지역·NPC');
+        assert.equal(category.parent_id,null); assert.equal(category.order,6);
+        assert.equal(category.document_id,representative.id); assert.equal(category.icon,'🌍');
+        assert.deepEqual(category.mode_tags,['RPG']);
+        assert.equal((await sql`SELECT parent_id FROM categories WHERE id=52`)[0].parent_id,51);
+        const document = (await sql`SELECT title,path,updated_at FROM documents WHERE id=${representative.id}`)[0];
+        assert.equal(document.title,'지역'); assert.equal(document.path,'51');
+        assert.equal(document.updated_at.getTime(),representative.updated_at.getTime());
+        assert.match((await sql`SELECT content FROM document_contents WHERE document_id=${representative.id}`)[0].content,/보존할 지역 본문/);
+      }
+      const invalid = await update(request('/api/categories/51', {
+        name:'반영되면 안 됨', parent_id:999999, document_id:representative.id,
+      }, 'PUT'), params(51));
+      assert.equal(invalid.status,400);
+      assert.equal((await sql`SELECT name FROM categories WHERE id=51`)[0].name,'지역·NPC');
+    } finally {
+      await sql`DELETE FROM categories WHERE id IN (51,52)`;
+      await sql`DELETE FROM document_contents WHERE document_id=${representative.id}`;
+      await sql`DELETE FROM documents WHERE id=${representative.id}`;
+    }
+  });
+
   await t.test('category descendants cannot become their own ancestors', async () => {
     await sql`INSERT INTO categories(id,name,parent_id) VALUES(2,'하위 분류',1)`;
     const response = await load('app/api/categories/[id]/route.ts').PUT(request('/api/categories/1',{

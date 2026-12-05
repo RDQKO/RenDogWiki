@@ -30,6 +30,69 @@ const ImageUploadModal = load('app/components/image/ImageUploadModal.tsx').defau
 const CollapsibleBlock = load('app/components/wiki-render/collapsible/CollapsibleBlock.tsx').default;
 const { revealCollapsedAncestors } = load('app/wiki/lib/collapsible.ts');
 const h = React.createElement;
+
+function loadCategoryManager() {
+  const passthrough = ({ children }) => h(React.Fragment, null, children);
+  const categoryLoad = makeLoader({
+    '@dnd-kit/core': { DndContext: passthrough, closestCenter() {}, PointerSensor: class {}, useSensor() {}, useSensors: () => [] },
+    '@dnd-kit/sortable': { ...require('@dnd-kit/sortable'), SortableContext: passthrough, useSortable: () => ({ attributes: {}, listeners: {}, setNodeRef() {}, transform: null }) },
+    '@/components/common/Header': { __esModule: true, default: () => null },
+    '@/components/image/ImageSelectModal': { __esModule: true, default: () => null },
+    '../../image/logo.png': { __esModule: true, default: { src: '/logo.png' } },
+    'next/image': { __esModule: true, default: ({ src, ...props }) => h('img', { ...props, src: typeof src === 'string' ? src : src.src }) },
+  }, { ...globals, localStorage: window.localStorage });
+  return categoryLoad('app/manage/category/page.tsx').default;
+}
+
+async function openCategoryRename(onSave) {
+  let category = { id: 51, name: '지역', parent_id: 0, order: 6, document_id: 275, icon: '', mode_tags: ['RPG'] };
+  const requests = [];
+  fetchMock = async (url, options = {}) => {
+    if (String(url) === '/api/auth/me') return Response.json({ user: { role: 'admin' } });
+    if (String(url).startsWith('/api/categories?')) return Response.json([category]);
+    if (String(url).startsWith('/api/documents?')) return Response.json([]);
+    assert.equal(url, '/api/categories/51'); assert.equal(options.method, 'PUT');
+    const payload = JSON.parse(options.body); requests.push(payload);
+    const response = await onSave(payload);
+    if (response.ok) category = { ...category, ...payload };
+    return response;
+  };
+  await render(h(loadCategoryManager()));
+  const categoryButton = [...document.querySelectorAll('.category-label')].find(b => b.textContent.endsWith('지역'));
+  assert.ok(categoryButton);
+  await click(categoryButton);
+  const input = document.getElementById('category-name');
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set.call(input, '지역·NPC');
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await click(document.querySelector('button[title="저장"]'));
+  return { requests, input: document.getElementById('category-name') };
+}
+
+test('category rename normalizes a legacy root before saving and refreshes the saved name', async () => {
+  await cleanup();
+  const { requests, input } = await openCategoryRename(async () => Response.json({ message: 'updated' }));
+  assert.equal(requests.length, 1);
+  assert.equal(requests[0].name, '지역·NPC'); assert.equal(requests[0].parent_id, null);
+  assert.equal(requests[0].document_id, 275); assert.deepEqual(requests[0].mode_tags, ['RPG']);
+  assert.equal(input.value, '지역·NPC'); assert.deepEqual(alerts, []);
+});
+
+test('category rename shows API validation errors without discarding the edited name', async () => {
+  await cleanup();
+  const { input } = await openCategoryRename(async () => Response.json({ error: '대표 문서를 찾을 수 없습니다.' }, { status: 400 }));
+  assert.equal(input.value, '지역·NPC');
+  assert.deepEqual(alerts, ['대표 문서를 찾을 수 없습니다.']);
+});
+
+test('category rename catches network errors and retains the edited name', async () => {
+  await cleanup();
+  const { input } = await openCategoryRename(async () => { throw new Error('offline'); });
+  assert.equal(input.value, '지역·NPC');
+  assert.deepEqual(alerts, ['카테고리 저장에 실패했습니다.']);
+});
+
 let activeRoots = [];
 async function render(element) {
   const container = document.createElement('div'); document.body.append(container);
