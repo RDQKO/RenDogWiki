@@ -6,7 +6,7 @@ import { resolveSiteCategoryLinks, type SiteNavigationRow } from './siteNavigati
 /** Home and every header share one small, invalidatable metadata read. */
 export async function getSiteCategoryLinks() {
   try {
-    return await cached('site:category-navigation:v1', {
+    return await cached('site:category-navigation:v2', {
       ttlSec: 600,
       tags: ['category:list', 'category:tree', 'doc:list'],
     }, async () => {

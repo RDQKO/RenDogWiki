@@ -75,6 +75,7 @@ export default function HomePage() {
         <div className={styles.categoryGrid}>
           {categories.map((category, index) => <Link key={category.key} href={category.href} prefetch={false}
             className={`${styles.categoryCard} ${category.key === 'guide' ? styles.guideCard : ''}`}
+            style={{ '--home-card-index': index } as CSSProperties}
             data-home-card="category" data-category-key={category.key} aria-disabled={!category.documentId || undefined}
             tabIndex={category.documentId ? undefined : -1} onClick={event => { if (!category.documentId) event.preventDefault(); }}>
             <div className={styles.cardArt} aria-hidden="true">

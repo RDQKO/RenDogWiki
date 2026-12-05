@@ -1,8 +1,8 @@
 import { createWikiDocumentHref } from './wikiDocumentLinks';
 
 export const SITE_CATEGORIES = [
-  { key: 'guide', title: '가이드', description: '시작하기 · 차수별 성장', categoryId: 32 },
-  { key: 'server', title: '서버 안내', description: '규칙 · 조작 · 편의 기능', categoryId: 87 },
+  { key: 'guide', title: '가이드', description: '길라잡이 · 뉴비 가이드', categoryId: 32 },
+  { key: 'server', title: '서버 안내', description: '규칙 · 편의기능', categoryId: 87 },
   { key: 'content', title: '컨텐츠', description: '던전 · 보스 · 레이드', categoryId: 34 },
   { key: 'growth', title: '성장 · 강화', description: '전직 · 장비 · 강화', categoryId: 88 },
   { key: 'trading', title: '거래 · 상점', description: '거래 방법 · 상점 안내', categoryId: 89 },

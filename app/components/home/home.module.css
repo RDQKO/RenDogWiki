@@ -19,6 +19,9 @@
 .heroTitle svg { width: 34px; height: 34px; flex-shrink: 0; } .mirroredLeaf { transform: scaleX(-1); }
 .heroQuestion { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 8px 0 17px; color: #143c1b; font-size: 24px; font-weight: 900; line-height: 1.25; letter-spacing: -.7px; }
 .heroQuestion > svg { width: 27px; height: 23px; flex-shrink: 0; color: #9dc15f; }
+.eyebrow, .heroTitle, .heroQuestion { animation: heroTextIn 600ms cubic-bezier(.22, .61, .36, 1) backwards; }
+.heroTitle { animation-delay: 70ms; }
+.heroQuestion { animation-delay: 140ms; }
 .mirroredAccent { transform: scaleX(-1); }
 .heroSearch { position: relative; z-index: 30; width: min(740px, 100%); }
 .heroSearch :global(.search-bar) { width: 100% !important; border-color: #a8c79b; border-radius: 999px; background: #fffffff0; min-height: 48px; box-shadow: 0 5px 17px #37673b0e; }
@@ -30,8 +33,10 @@
 .allDocuments:hover { border-color: #8fb187; background: #f1f7eb; }
 .categoryGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 16px; }
 .categoryCard { position: relative; isolation: isolate; display: flex; align-items: center; min-width: 0; min-height: 104px; box-sizing: border-box; padding: 16px 21px; overflow: hidden; border: 1px solid var(--home-border); border-radius: 17px; color: inherit; background: var(--home-card); text-decoration: none; box-shadow: 0 1px 3px #18371e05; transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease; }
+.categoryCard { animation: categoryFadeIn 520ms ease-out backwards; animation-delay: calc(180ms + var(--home-card-index, 0) * 55ms); }
 .categoryCard:hover { transform: translateY(-1px); border-color: #a6c18c; box-shadow: 0 6px 20px #365c2612; }
 .categoryCard:focus-visible, .allDocuments:focus-visible { outline: 3px solid #79ab65; outline-offset: 3px; }
+.categoryCard:focus-visible { animation: none; }
 .categoryCard[aria-disabled='true'] { opacity: .55; cursor: default; }
 .categoryCard[aria-disabled='true']:hover { transform: none; box-shadow: none; }
 /* Scenic artwork fades into the readable title area; the scene remains visible. */
@@ -107,6 +112,11 @@
   .footer { padding: 22px 0 72px; gap: 15px; flex-wrap: wrap; }
   .footerLogo { width: 145px; } .communityLinks { gap: 7px; } .communityLink { width: 34px; height: 34px; }
 }
-@media (prefers-reduced-motion: reduce) { .categoryCard, .cardArt img, .communityLink { transition: none; } }
+@keyframes categoryFadeIn { from { opacity: 0; } }
+@keyframes heroTextIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .categoryCard, .cardArt img, .communityLink { transition: none; }
+  .categoryCard, .eyebrow, .heroTitle, .heroQuestion { animation: none; }
+}
 
 @media (max-width: 380px) { .cardHeadline h3 { font-size: 24px; } .cardHeadline > [data-category-icon] { width: 44px; height: 44px; } .cardText p { font-size: 14px; } .guideCard .cardHeadline h3 { font-size: 28px; } .guideCard .cardHeadline > [data-category-icon] { width: 51px; height: 51px; } .guideCard .cardText p { font-size: 15px; } .cardBadge { margin-left: 59px; } .heroTitle { font-size: 42px; gap: 7px; } .heroQuestion { gap: 4px; font-size: 19px; } .heroQuestion > svg { width: 21px; } }
