@@ -12,6 +12,9 @@ function makeLoader(overrides = {}, globals = {}) {
       if (fs.existsSync(filename) && fs.statSync(filename).isDirectory()) filename = path.join(filename, 'index');
       filename += fs.existsSync(filename + '.ts') ? '.ts' : '.tsx';
     }
+    if (/\.(?:webp|png|jpe?g|gif|avif)$/i.test(filename)) {
+      return { __esModule: true, default: { src: '/' + path.relative(root, filename).replace(/^public\//, ''), width: 128, height: 128 } };
+    }
     if (modules.has(filename)) return modules.get(filename).exports;
     const module = { exports: {} };
     modules.set(filename, module);

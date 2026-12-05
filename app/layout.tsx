@@ -14,6 +14,9 @@ import "@/wiki/css/fonts-kor.css";
 import { Analytics } from "@vercel/analytics/react";
 import logoImg from "./image/logo.png";
 import AuthProvider from "@/components/auth/AuthProvider";
+import { SiteNavigationProvider } from "@/components/common/SiteNavigationProvider";
+import { getSiteCategoryLinks } from "@/wiki/lib/siteNavigation.server";
+import FloatingFaq from "@/components/common/FloatingFaq";
 import ImageReplacementProvider from "@/components/image/ImageReplacementProvider";
 import { getImageManifest } from "@/wiki/lib/imageReplacementStore";
 import "./wiki/css/header.css";
@@ -100,7 +103,7 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const imageManifest = await getImageManifest();
+  const [imageManifest, navigationLinks] = await Promise.all([getImageManifest(), getSiteCategoryLinks()]);
   return (
     <html lang="ko" suppressHydrationWarning>
       <body className={inter.className}>
@@ -123,9 +126,11 @@ export default async function RootLayout({
           `}
         </Script>
 
+        <SiteNavigationProvider links={navigationLinks}>
         <AuthProvider>
-          <ImageReplacementProvider initialAliases={imageManifest.aliases} initialVariants={imageManifest.variants}>{children}</ImageReplacementProvider>
+          <ImageReplacementProvider initialAliases={imageManifest.aliases} initialVariants={imageManifest.variants}>{children}<FloatingFaq /></ImageReplacementProvider>
         </AuthProvider>
+        </SiteNavigationProvider>
         <Analytics />
       </body>
     </html>
