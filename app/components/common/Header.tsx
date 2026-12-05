@@ -1,126 +1,236 @@
+// =============================================
+// File: app/components/common/Header.tsx
+// 전체 코드
+// - 홈 헤더와 동일한 디자인 적용
+// - 문서 헤더에만 중앙 검색창 유지
+// - 바로가기/즐겨찾기 전환 버튼 제거
+// - 기존 관리자 메뉴 및 모바일 카테고리 동작 유지
+// - 홈 분위기의 카테고리·문서 목차 스타일 적용
+// =============================================
+
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import {
+  useEffect,
+  useState,
+} from 'react';
 import Image from 'next/image';
-import Link from 'next/link';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faBars, faFolderTree, faMagnifyingGlass, faXmark } from '@fortawesome/free-solid-svg-icons';
-import HamburgerMenu from './HamburgerMenu';
-import SearchBox from './SearchBox';
-import ThemeToggle from './ThemeToggle';
-import ImageStyleSelector from './ImageStyleSelector';
-import CategoryIcon from './CategoryIcon';
-import { useSiteNavigation } from './SiteNavigationProvider';
-import { HEADER_CATEGORY_KEYS } from '@/wiki/lib/siteNavigation';
+import {
+  faBars,
+  faFolderTree,
+  faMagnifyingGlass,
+  faXmark,
+} from '@fortawesome/free-solid-svg-icons';
+import Link from 'next/link';
+
+import HamburgerMenu from '@/components/common/HamburgerMenu';
+import SearchBox from '@/components/common/SearchBox';
+import ThemeToggle from '@/components/common/ThemeToggle';
+import ImageStyleSelector from '@/components/common/ImageStyleSelector';
+import DocBadgeModeSwitcher from '@/components/wiki/DocBadgeModeSwitcher';
+
 import '@/wiki/css/header.css';
 import '@/wiki/css/categoryTree.css';
 import '@/wiki/css/tableOfContentsHome.css';
+
 import styles from '@/wiki/css/wikiHeaderHome.module.css';
 
 type WikiHeaderProps = {
-  user: { id: number; username: string; minecraft_name: string; email: string } | null;
+  user: {
+    id: number;
+    username: string;
+    minecraft_name: string;
+    email: string;
+  } | null;
   onQuestNpcClick?: (id: number) => void;
   mobileCategoryOpen?: boolean;
   onToggleMobileCategory?: () => void;
   hideAdminMenu?: boolean;
-  currentDocumentId?: number | null;
 };
 
 export default function WikiHeader({
-  user, onQuestNpcClick, mobileCategoryOpen = false, onToggleMobileCategory,
-  hideAdminMenu = false, currentDocumentId,
+  user,
+  mobileCategoryOpen = false,
+  onToggleMobileCategory,
+  hideAdminMenu = false,
+  onQuestNpcClick,
 }: WikiHeaderProps) {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
-  const discoveryRef = useRef<HTMLDivElement>(null);
-  const searchButtonRef = useRef<HTMLButtonElement>(null);
-  const links = useSiteNavigation();
-  const navigation = links.filter(link => HEADER_CATEGORY_KEYS.includes(link.key));
-
-  const closeSearch = (restoreFocus = false) => {
-    setSearchOpen(false);
-    if (restoreFocus) requestAnimationFrame(() => searchButtonRef.current?.focus());
-  };
+  const [
+    isMenuOpen,
+    setIsMenuOpen,
+  ] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
 
   useEffect(() => {
-    if (!searchOpen) return;
-    discoveryRef.current?.querySelector<HTMLInputElement>('input')?.focus();
-    const outside = (event: PointerEvent) => {
-      const target = event.target as Element | null;
-      if (target?.closest?.('[role="dialog"]')) return;
-      if (target && !discoveryRef.current?.contains(target)) setSearchOpen(false);
-    };
-    const escape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && !document.querySelector('[aria-modal="true"]')) {
-        setSearchOpen(false);
-        requestAnimationFrame(() => searchButtonRef.current?.focus());
+    if (!isMenuOpen) {
+      return;
+    }
+
+    const onKeyDown = (
+      event: KeyboardEvent,
+    ) => {
+      if (event.key === 'Escape') {
+        setIsMenuOpen(false);
       }
     };
-    document.addEventListener('pointerdown', outside);
-    window.addEventListener('keydown', escape);
-    return () => { document.removeEventListener('pointerdown', outside); window.removeEventListener('keydown', escape); };
-  }, [searchOpen]);
 
-  useEffect(() => {
-    if (!isMenuOpen) return;
-    const escape = (event: KeyboardEvent) => { if (event.key === 'Escape') setIsMenuOpen(false); };
-    window.addEventListener('keydown', escape);
-    return () => window.removeEventListener('keydown', escape);
+    window.addEventListener(
+      'keydown',
+      onKeyDown,
+    );
+
+    return () => {
+      window.removeEventListener(
+        'keydown',
+        onKeyDown,
+      );
+    };
   }, [isMenuOpen]);
+
+  const openAdminMenu = () => {
+    setIsMenuOpen(true);
+  };
 
   async function handleLogout() {
     try {
-      const response = await fetch('/api/auth/logout', { method: 'POST' });
-      if (!response.ok) { window.alert('로그아웃에 실패했습니다.'); return; }
+      const response = await fetch(
+        '/api/auth/logout',
+        {
+          method: 'POST',
+        },
+      );
+
+      if (!response.ok) {
+        window.alert(
+          '로그아웃에 실패했습니다.',
+        );
+        return;
+      }
+
       window.location.href = '/';
-    } catch { window.alert('로그아웃 요청 중 오류가 발생했습니다.'); }
+    } catch (error) {
+      console.error(
+        '[WikiHeader] 로그아웃 실패:',
+        error,
+      );
+
+      window.alert(
+        '로그아웃 요청 중 오류가 발생했습니다.',
+      );
+    }
   }
 
-  return <>
-    <header className={`${styles.header} wiki-site-header`}>
-      <div className={styles.inner}>
-        <Link href="/" prefetch={false} className={styles.brand} aria-label="RDWIKI 홈">
-          <Image src="/images/home/branding/rdwiki-logo.png" alt="RDWIKI" width={360} height={120} className={styles.brandLogo} priority />
-        </Link>
-        <div className={styles.discovery} ref={discoveryRef}>
-          {searchOpen ? <div id="wiki-header-search" className={styles.search}>
-            <div className={styles.searchField}>
-              <SearchBox width="100%" paddingLeft={0} placeholder="문서나 아이템을 검색해 보세요"
-                onQuestNpcClick={onQuestNpcClick ? id => { closeSearch(); onQuestNpcClick(id); } : undefined} />
-            </div>
-            <button type="button" className={styles.iconButton} onClick={() => closeSearch(true)} aria-label="검색 닫기" aria-expanded="true">
-              <FontAwesomeIcon icon={faXmark} />
+  // 접혀 있던 검색창을 펼치면 바로 입력할 수 있게 포커스를 옮긴다.
+  useEffect(() => {
+    if (!mobileSearchOpen) return;
+    document
+      .querySelector<HTMLInputElement>('#wiki-header-search input')
+      ?.focus();
+  }, [mobileSearchOpen]);
+
+  return (
+    <>
+      <header className={styles.header}>
+        <div className={styles.inner}>
+          <Link
+            href="/"
+            className={styles.brand}
+            aria-label="RDWIKI 홈"
+          >
+            <Image
+              src="/images/home/branding/rdwiki-logo.png"
+              alt="RDWIKI"
+              width={360}
+              height={120}
+              className={styles.brandLogo}
+              priority
+            />
+          </Link>
+
+          <div
+            id="wiki-header-search"
+            className={`${styles.search} ${mobileSearchOpen ? styles.searchOpen : ''}`}
+          >
+            <SearchBox
+              align="center"
+              width="100%"
+              paddingLeft={0}
+              onQuestNpcClick={
+                onQuestNpcClick
+              }
+            />
+          </div>
+
+          <div className={styles.actions}>
+            {/* 좁은 화면에서는 검색창을 접어 두고 이 버튼으로 헤더 아래에 펼친다. */}
+            <button
+              type="button"
+              className={`${styles.iconButton} ${styles.mobileSearchButton}`}
+              onClick={() => setMobileSearchOpen((open) => !open)}
+              aria-label={mobileSearchOpen ? '검색 닫기' : '검색 열기'}
+              aria-expanded={mobileSearchOpen}
+              aria-controls="wiki-header-search"
+            >
+              <FontAwesomeIcon icon={mobileSearchOpen ? faXmark : faMagnifyingGlass} />
             </button>
-          </div> : <>
-            <nav className={styles.navigation} aria-label="대표 문서 탐색">
-              {navigation.map(link => link.documentId ? <Link
-                key={link.key} href={link.href} prefetch={false}
-                className={styles.navLink} aria-current={currentDocumentId === link.documentId ? 'page' : undefined}>
-                <CategoryIcon kind={link.key} size={25} /><span>{link.title}</span>
-              </Link> : <span key={link.key} className={`${styles.navLink} ${styles.unavailable}`} aria-disabled="true">
-                <CategoryIcon kind={link.key} size={25} /><span>{link.title}</span>
-              </span>)}
-            </nav>
-            <button ref={searchButtonRef} type="button" className={`${styles.iconButton} ${styles.searchButton}`}
-              onClick={() => setSearchOpen(true)} aria-label="검색 열기" aria-expanded="false">
-              <FontAwesomeIcon icon={faMagnifyingGlass} />
-            </button>
-          </>}
+
+            {onToggleMobileCategory && (
+              <button
+                type="button"
+                className={`${styles.iconButton} ${styles.mobileMenuButton}`}
+                onClick={
+                  onToggleMobileCategory
+                }
+                aria-label={
+                  mobileCategoryOpen
+                    ? '카테고리 닫기'
+                    : '카테고리 열기'
+                }
+                aria-expanded={
+                  mobileCategoryOpen
+                }
+              >
+                <FontAwesomeIcon icon={faFolderTree} />
+              </button>
+            )}
+
+            <ImageStyleSelector />
+            <ThemeToggle />
+
+            {/* 메뉴(로그인·마이페이지·관리)는 모든 화면 크기에서 접근할 수 있어야 한다. */}
+            {!hideAdminMenu && (
+              <button
+                type="button"
+                onClick={openAdminMenu}
+                className={styles.iconButton}
+                aria-label="메뉴 열기"
+                aria-haspopup="dialog"
+                aria-expanded={isMenuOpen}
+              >
+                <FontAwesomeIcon icon={faBars} />
+              </button>
+            )}
+          </div>
         </div>
-        <div className={styles.actions}>
-          {onToggleMobileCategory && <button type="button" className={`${styles.iconButton} ${styles.mobileMenuButton}`}
-            onClick={onToggleMobileCategory} aria-label={mobileCategoryOpen ? '카테고리 닫기' : '카테고리 열기'} aria-expanded={mobileCategoryOpen}>
-            <FontAwesomeIcon icon={faFolderTree} />
-          </button>}
-          <ImageStyleSelector /><ThemeToggle />
-          {!hideAdminMenu && <button type="button" className={styles.iconButton} onClick={() => setIsMenuOpen(true)}
-            aria-label="메뉴 열기" aria-haspopup="dialog" aria-expanded={isMenuOpen}>
-            <FontAwesomeIcon icon={faBars} />
-          </button>}
-        </div>
-      </div>
-    </header>
-    {isMenuOpen && !hideAdminMenu && <HamburgerMenu isOpen onClose={() => setIsMenuOpen(false)}
-      isLoggedIn={Boolean(user)} username={user?.minecraft_name || ''} uuid={undefined} onLogout={handleLogout} />}
-  </>;
+
+        <DocBadgeModeSwitcher />
+      </header>
+
+      {isMenuOpen && !hideAdminMenu && (
+        <HamburgerMenu
+          isOpen={isMenuOpen}
+          onClose={() => {
+            setIsMenuOpen(false);
+          }}
+          isLoggedIn={Boolean(user)}
+          username={
+            user?.minecraft_name || ''
+          }
+          uuid={undefined}
+          onLogout={handleLogout}
+        />
+      )}
+    </>
+  );
 }

@@ -109,7 +109,6 @@ type SearchQueryRequestDetail = {
 };
 
 type Props = {
-  placeholder?: string;
   /** 헤더 안 정렬 */
   align?: 'center' | 'left';
 
@@ -466,7 +465,6 @@ function ClearIcon() {
 }
 
 export default function SearchBox({
-  placeholder = 'Search',
   align = 'center',
   width =
     'min(720px, 56vw)',
@@ -1549,7 +1547,7 @@ export default function SearchBox({
           type="text"
           ref={inputRef}
           className="search-input"
-          placeholder={placeholder}
+          placeholder="Search"
           value={query}
           onChange={(event) => {
             updateQuery(

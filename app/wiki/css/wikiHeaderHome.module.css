@@ -1,69 +1,264 @@
-.header {
-  position: fixed; inset: 0 0 auto; height: var(--wiki-header-height); z-index: 900;
-  background: color-mix(in srgb, var(--header-bg) 96%, transparent);
-  border-bottom: 1px solid var(--border); box-shadow: 0 2px 14px #23402b06;
-  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-  font-family: 'NanumSquareRound', system-ui, sans-serif;
-}
-.inner {
-  display: grid; grid-template-columns: minmax(130px, 205px) minmax(0, 1fr) auto;
-  align-items: center; gap: 24px; max-width: 1600px; height: 100%; margin: auto; padding: 0 30px;
-}
-.brand { display: inline-flex; min-width: 0; text-decoration: none; }
-.brandLogo { display: block; width: 100%; max-width: 205px; height: auto; max-height: 54px; object-fit: contain; }
-.discovery { position: relative; display: flex; align-items: center; justify-content: center; gap: 14px; min-width: 0; }
-.navigation { display: flex; justify-content: center; align-items: center; gap: 8px; min-width: 0; }
-.navLink {
-  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-  padding: 9px 10px; white-space: nowrap; text-decoration: none; color: var(--foreground);
-  border-radius: 11px; font-size: 14px; font-weight: 800; line-height: 1.2;
-  transition: background .16s ease, color .16s ease;
-}
-.navLink svg { flex-shrink: 0; }
-.navLink:hover, .navLink[aria-current="page"] { color: #347647; background: #dff0df8c; }
-.unavailable { opacity: .45; }
-.actions { display: flex; align-items: center; justify-content: flex-end; gap: 9px; }
-.iconButton {
-  display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
-  width: 38px; min-width: 38px; height: 38px; border: 0; border-radius: 11px;
-  padding: 0; color: var(--foreground); background: transparent; font-size: 20px; cursor: pointer;
-}
-.iconButton svg { width: 19px; height: 19px; }
-.iconButton:hover { background: #75b77d18; color: #357c47; }
-.searchButton { background: #eef6ed; color: #457c4e; }
-.iconButton:focus-visible, .navLink:focus-visible { outline: 2px solid #69a775; outline-offset: 3px; }
-.search { display: flex; align-items: center; gap: 5px; width: 100%; max-width: 740px; }
-.searchField { flex: 1; min-width: 0; }
-.searchField :global(.search-bar) { width: 100% !important; }
-.mobileMenuButton { display: none; }
-:global(:root[data-theme='dark']) .navLink:hover,
-:global(:root[data-theme='dark']) .navLink[aria-current="page"],
-:global(:root[data-theme='dark']) .searchButton { background: #244232; color: #d5ebd8; }
+/* =============================================
+ * File: app/components/common/wikiHeaderHome.module.css
+ * 전체 코드
+ * - 홈과 문서에서 공유하는 헤더 디자인과 배치
+ * - 문서 헤더의 중앙 검색창만 추가 유지
+ * ============================================= */
 
-@media (max-width: 1200px) {
-  .inner { grid-template-columns: 170px minmax(0, 1fr) auto; padding-inline: 20px; gap: 14px; }
-  .navigation { gap: 1px; } .navLink { padding-inline: 6px; gap: 5px; font-size: 13px; }
-  .navLink svg { width: 22px; height: 22px; } .discovery { gap: 7px; } .actions { gap: 5px; }
+.header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 900;
+  width: 100%;
+  height: var(--wiki-header-height);
+  font-size: 1rem;
+  border-bottom:
+    1px solid var(--border);
+  background:
+    color-mix(
+      in srgb,
+      var(--header-bg) 94%,
+      transparent
+    );
+  box-shadow:
+    0 1px 7px
+    rgba(15, 23, 42, 0.05);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
 }
-@media (min-width: 761px) and (max-width: 960px) {
-  .inner { grid-template-columns: 142px minmax(0, 1fr) auto; padding-inline: 16px; gap: 10px; }
-  .navLink { font-size: 11px; padding-inline: 4px; gap: 3px; }
-  .navLink svg { width: 18px; height: 18px; } .actions { gap: 2px; }
+
+.inner {
+  display: grid;
+  grid-template-columns:
+    minmax(205px, 1fr)
+    minmax(320px, 700px)
+    minmax(120px, 1fr);
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 0 24px 0 var(--wiki-sidebar-inset);
+  gap: 24px;
 }
-@media (max-width: 760px) {
-  .inner { grid-template-columns: minmax(80px, 1fr) auto; grid-template-rows: 62px 50px; padding-inline: 12px; gap: 0 10px; }
-  .brand { grid-column: 1; grid-row: 1; } .brandLogo { max-width: 155px; max-height: 46px; }
-  .actions { grid-column: 2; grid-row: 1; gap: 4px; }
-  .discovery { grid-column: 1 / -1; grid-row: 2; gap: 10px; align-self: stretch; border-top: 1px solid color-mix(in srgb, var(--border) 65%, transparent); }
-  .navigation { flex: 1; justify-content: space-between; gap: 0; }
-  .navLink { flex: 1; flex-direction: column; gap: 1px; padding: 3px 6px; font-size: 11px; min-width: 0; }
-  .navLink svg { width: 22px; height: 22px; }
-  .mobileMenuButton { display: inline-flex; }
-  .iconButton { width: 32px; min-width: 32px; height: 34px; }
-  .iconButton svg { width: 18px; height: 18px; }
-  .search { max-width: none; } .search :global(.search-input) { font-size: 14px; }
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  grid-column: 1;
+  min-width: 0;
+  color: inherit;
+  text-decoration: none;
 }
-@media (max-width: 380px) {
-  .inner { padding-inline: 9px; gap: 0 6px; } .brandLogo { max-width: 104px; } .actions { gap: 2px; }
+
+.brandLogo {
+  display: block;
+  width: 205px;
+  height: auto;
+  max-height: 54px;
+  object-fit: contain;
+  object-position: left center;
 }
-@media (prefers-reduced-motion: reduce) { .navLink { transition: none; } }
+
+.search {
+  position: relative;
+  z-index: 2;
+  justify-self: center;
+  grid-column: 2;
+  width: 100%;
+  min-width: 0;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-self: end;
+  grid-column: 3;
+  gap: 10px;
+  min-width: max-content;
+}
+
+.iconButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  box-shadow: none;
+  color: var(--foreground);
+  font-family: inherit;
+  font-size: 29px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    color 0.15s ease,
+    background-color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.iconButton:hover {
+  color: #4f9e5c;
+  background:
+    color-mix(
+      in srgb,
+      #72bd7c 12%,
+      transparent
+    );
+  transform: translateY(-1px);
+}
+
+.iconButton:active {
+  transform: translateY(0);
+}
+
+.iconButton:focus-visible {
+  outline:
+    2px solid
+    color-mix(
+      in srgb,
+      #72bd7c 72%,
+      transparent
+    );
+  outline-offset: 2px;
+}
+
+.iconButton svg {
+  width: 20px;
+  height: 20px;
+}
+
+.mobileMenuButton,
+.mobileSearchButton {
+  display: none;
+}
+
+:global(
+  :root[data-theme='dark']
+) .iconButton:hover {
+  color: #a8ddb0;
+  background:
+    rgba(111, 180, 124, 0.12);
+}
+
+@media (max-width: 1180px) {
+  .inner {
+    grid-template-columns:
+      minmax(180px, 0.8fr)
+      minmax(280px, 620px)
+      minmax(110px, 0.8fr);
+    gap: 18px;
+  }
+
+  .brandLogo {
+    width: 185px;
+  }
+}
+
+@media (max-width: 900px) {
+  .inner {
+    grid-template-columns:
+      164px
+      minmax(0, 1fr)
+      auto;
+    gap: 14px;
+  }
+
+  .brandLogo {
+    width: 164px;
+  }
+}
+
+@media (max-width: 768px) {
+  .inner {
+    padding-inline: 12px;
+    grid-template-columns:
+      150px
+      minmax(0, 1fr)
+      auto;
+    gap: 12px;
+  }
+
+  .brandLogo {
+    width: 150px;
+    max-height: 48px;
+  }
+
+
+  .mobileMenuButton {
+    display: inline-flex;
+  }
+
+  .actions {
+    gap: 8px;
+  }
+
+  .iconButton {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    font-size: 26px;
+  }
+}
+
+@media (max-width: 640px) {
+  .inner {
+    grid-template-columns:
+      minmax(0, 142px)
+      minmax(0, 1fr)
+      auto;
+    gap: 8px;
+  }
+
+  .brand {
+    width: 100%;
+  }
+
+  .brandLogo {
+    width: 100%;
+    max-width: 142px;
+  }
+
+  .mobileSearchButton {
+    display: inline-flex;
+  }
+
+  /* 검색창은 접어 두었다가 검색 버튼으로 헤더 바로 아래에 펼친다.
+     헤더 높이는 그대로이므로 본문 배치에 영향을 주지 않는다. */
+  .search {
+    display: none;
+  }
+
+  .search.searchOpen {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    padding: 8px 12px 10px;
+    border-bottom: 1px solid var(--border);
+    background: var(--header-bg);
+    box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+  }
+
+  .actions {
+    gap: 4px;
+  }
+}
+
+@media (
+  prefers-reduced-motion:
+  reduce
+) {
+  .iconButton {
+    transition: none;
+  }
+}
