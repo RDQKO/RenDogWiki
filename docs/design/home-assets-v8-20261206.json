@@ -1,0 +1,267 @@
+{
+  "revision": 8,
+  "dateKST": "2026-12-06",
+  "previousManifest": "docs/design/home-assets-v7-20261206.json",
+  "scope": "User authorized the collected adjustments. Preview only; no main merge or production promotion.",
+  "requests": [
+    "Restore falling leaves in light mode and rising fireflies in dark mode.",
+    "Center the guide icon vertically against the full card, including its badge.",
+    "Slightly reduce only the trading emerald icon.",
+    "Hang the supplied gold axe and black sword on the rack left of the item chest.",
+    "Remove the gray armor on the floor in front of the chest.",
+    "Show a face on only one plane of each cyan skull; other planes keep color texture only.",
+    "Add the supplied eleven materials to the item chest alongside existing contents.",
+    "Badge text: 처음이라면 여기부터!; enlarge badge and its type slightly.",
+    "Left-align search-result document and FAQ headings, titles and descriptions, as in the original search UI."
+  ],
+  "particles": {
+    "count": 14,
+    "originalCommit": "05e5c236b16eb6c21e78554f9eb78202d43ce817",
+    "originalStyles": [
+      "app/components/home/home.module.css: springLeaf rules and springLeafFall",
+      "app/components/home/homeDarkBackgrounds.module.css: homeDarkFireflyRise/Pulse and particle rules"
+    ],
+    "restoredModule": "app/components/home/homeAtmosphere.module.css",
+    "light": "Original green falling leaf shape, vein, positions and staggered fall durations",
+    "dark": "Original rising green lights, drifting paths and pulses",
+    "layer": "Fixed below the header, above scenic rails and behind readable main content; aria-hidden and pointer-events:none",
+    "responsive": "Original policy: hide at viewport widths <= 1024px",
+    "reducedMotion": "Hide decorative atmosphere when prefers-reduced-motion:reduce",
+    "runtime": "CSS only, no timers, random hydration values, canvas or extra network requests"
+  },
+  "guide": {
+    "alignment": "Badge now belongs to the same text-copy block as the title and description; the adjacent icon centers against that entire block and the card.",
+    "badge": {
+      "text": "처음이라면 여기부터!",
+      "fontSizePx": {
+        "desktop": 14,
+        "mobile": 13
+      },
+      "paddingPx": [
+        4,
+        10
+      ],
+      "background": "#c8e7a2",
+      "foreground": "#355c25",
+      "decoration": false
+    }
+  },
+  "tradingIcon": {
+    "visualScale": 0.88,
+    "reductionPercent": 12,
+    "layout": "Retain existing icon box and text alignment; scale artwork from its center in home cards only. This user-requested exception supersedes v6 minimum scale for this icon."
+  },
+  "search": {
+    "alignment": "left",
+    "selectors": [
+      ".wiki-search-dropdown",
+      ".search-result-item",
+      ".search-faq-item"
+    ],
+    "reason": "Prevent centered hero text alignment or native button defaults from centering results.",
+    "unchanged": "Hero headings, dropdown dimensions, search logic and FAQ detail modal."
+  },
+  "generation": {
+    "mode": "Built-in image generation edit",
+    "selectedAsset": {
+      "key": "items",
+      "replaces": "public/images/home/categories/v4/items-8a9b55e8b7.webp",
+      "path": "public/images/home/categories/v8/items-8ca89c7ca4.webp",
+      "width": 960,
+      "height": 320,
+      "bytes": 45504,
+      "sha256": "8ca89c7ca49dc202dd4e1813d86511cc431aef13d5b2f1d31a33d2d592a24ee6",
+      "prompt": "Use case: precise-object-edit. Asset: the EXACT existing wide 3:1 Minecraft items-category banner in image 1. Image 1 is the edit target and style lock: preserve its pixel-textured Minecraft stone storeroom, sunny window, barrels, wooden rack, large open chest, camera, lighting, colors and quiet left side. Image 2 is the exact gold axe weapon reference. Image 3 is the exact black sword weapon reference. Image 4 is a numbered contact sheet of eleven item references; numbers are identification only and must NOT appear in the scene.\nMake these localized changes only:\n1. On the small wooden weapon rack LEFT of the chest, replace the two current hanging weapons with the golden axe from image 2 and the black moon blade from image 3. Preserve the gold axe's curved crescent blades and dark handle, and the black sword's long narrow dark blade, gray hilt and brown handle. Hang both naturally as physical inventory weapons at the original rack scale, without changing the rack or adding more racks.\n2. Remove the gray/purple chestplate armor lying on the FLOOR just in front of the chest. Restore that patch of stone floor. Keep the small cyan skull cube on the floor.\n3. Each cyan/blue skull cube must have a FACE ON ONLY ONE FRONT PLANE. Keep one recognizable face on the front; the top and side planes show cyan/lavender pixel texture only, with absolutely no extra eyes or mouths.\n4. Make the chest contents richer by adding the supplied items from sheet image 4 INTO the chest alongside its existing contents. Include the five green, blue, gold/yellow, violet and red pointed gems (#1-5) as small colorful clustered stones; the magenta/dark-purple rune cube (#6); the bright cyan essence orb (#7); the pale lavender cube (#8); the orange/gray patterned token crate (#9), the dark-purple four-point enhancement crystal (#10), and the elongated dark-teal shard (#11). Preserve the distinctive colors and silhouettes from the sheet. Arrange these at varied depths and modest scales in a convincing full treasure pile, peeking around the existing large weapons and relic. Do not replace the existing prominent purple and white/blue weapons leaning out of the chest. Keep the pile comfortably inside and below/just above the chest rim rather than filling the whole canvas or spilling new objects onto the floor.\nPreserve the ORIGINAL clean Minecraft voxel render style. No new characters, no UI, typography, numbers, watermark, painted/anime style, extra armor on the floor or extra faces on cube sides. Preserve every unrequested part of the original room and chest.",
+      "finalPrompt": "Use case: precise-object-edit. Change ONLY the black sword hanging on the RIGHT peg of the small wooden rack in image 1, to exactly match the plain Minecraft sword reference in image 2. The current ornate sword with a red jewel and elaborate spiked crossguard is WRONG. Replace it with a simple pixel-inventory Minecraft weapon: long straight narrow charcoal/black blade with blocky tapered edges, a small plain light-gray guard, and a short brown wooden grip. It must match image 2's actual silhouette and flat pixel colors. It may be rotated to hang naturally by its brown handle with the blade pointing down, at the same rack position and modest size. NO red gemstone, round jewel, elaborate guard, curls, spikes, skull, cross symbol or ornament. Do not reinterpret it as a realistic fantasy sword. Keep the golden axe on the left peg, both pegs and the whole wooden rack unchanged. Preserve EVERY other part of image 1 exactly: the full chest, all colorful items and weapons inside, the single-faced cyan skull on the floor, empty floor where the armor was removed, the stone room, window, barrels, lighting, camera, composition and original clean Minecraft rendering. No text or new objects."
+    },
+    "referenceSheet": {
+      "columns": 4,
+      "cellSizePx": 180,
+      "renderFitPx": 125,
+      "kernel": "nearest",
+      "numberedMaterials": [
+        {
+          "number": 1,
+          "file": "초록_초월석(1).png",
+          "width": 16,
+          "height": 16
+        },
+        {
+          "number": 2,
+          "file": "파랑_초월석.png",
+          "width": 16,
+          "height": 16
+        },
+        {
+          "number": 3,
+          "file": "노랑_초월석.png",
+          "width": 16,
+          "height": 16
+        },
+        {
+          "number": 4,
+          "file": "보라_초월석.png",
+          "width": 16,
+          "height": 16
+        },
+        {
+          "number": 5,
+          "file": "빨강_초월석(1).png",
+          "width": 16,
+          "height": 16
+        },
+        {
+          "number": 6,
+          "file": "태초의_룬_스테들러_2.webp",
+          "width": 85,
+          "height": 85
+        },
+        {
+          "number": 7,
+          "file": "완전체_정수(1).png",
+          "width": 16,
+          "height": 16
+        },
+        {
+          "number": 8,
+          "file": "심해_자수정.webp",
+          "width": 85,
+          "height": 85
+        },
+        {
+          "number": 9,
+          "file": "슈페리얼_토큰(1).png",
+          "width": 185,
+          "height": 185
+        },
+        {
+          "number": 10,
+          "file": "10강_강화석.png",
+          "width": 16,
+          "height": 16
+        },
+        {
+          "number": 11,
+          "file": "칠흑_파편.png",
+          "width": 160,
+          "height": 160
+        }
+      ]
+    }
+  },
+  "materialSources": [
+    {
+      "file": "gold_execution.webp",
+      "library_file_id": "libfile_3050a52bd50081918af7b8e68378fac9",
+      "role": "rack gold axe"
+    },
+    {
+      "file": "black_moon_blade.webp",
+      "library_file_id": "libfile_0951b27d40088191ad13054c7272f6cd",
+      "role": "rack black sword"
+    },
+    {
+      "file": "초록_초월석(1).png",
+      "library_file_id": "libfile_f28a10a45ba88191945d334a806aedc1",
+      "role": "green pointed gem"
+    },
+    {
+      "file": "파랑_초월석.png",
+      "library_file_id": "libfile_c547ef143f3c819182b3e1ad8b169de6",
+      "role": "blue pointed gem"
+    },
+    {
+      "file": "노랑_초월석.png",
+      "library_file_id": "libfile_7c511d7164ec8191bf7e0376a02ca63f",
+      "role": "yellow pointed gem"
+    },
+    {
+      "file": "보라_초월석.png",
+      "library_file_id": "libfile_5d6d2b36c7e88191a3b515ac3e72e1e2",
+      "role": "violet pointed gem"
+    },
+    {
+      "file": "빨강_초월석(1).png",
+      "library_file_id": "libfile_c85f393cb7188191b8cda932d0bfcaa0",
+      "role": "red pointed gem"
+    },
+    {
+      "file": "태초의_룬_스테들러_2.webp",
+      "library_file_id": "libfile_c18f844d13088191a3e079b0281434c3",
+      "role": "magenta rune cube"
+    },
+    {
+      "file": "완전체_정수(1).png",
+      "library_file_id": "libfile_c871d538cdd08191be0588e1b85fdc1f",
+      "role": "cyan essence orb"
+    },
+    {
+      "file": "심해_자수정.webp",
+      "library_file_id": "libfile_d18a2e27255c8191a36271dcac18fca8",
+      "role": "pale lavender cube"
+    },
+    {
+      "file": "슈페리얼_토큰(1).png",
+      "library_file_id": "libfile_bb15aac4af5c819193cc1a210d6633b4",
+      "role": "orange gray token crate"
+    },
+    {
+      "file": "10강_강화석.png",
+      "library_file_id": "libfile_e85149dc88488191b5ec58ea4158da86",
+      "role": "purple four-point enhancement crystal"
+    },
+    {
+      "file": "칠흑_파편.png",
+      "library_file_id": "libfile_724af52f2afc81918b20d5e325a5c96f",
+      "role": "dark teal shard"
+    }
+  ],
+  "screenshots": [
+    {
+      "file": "image(20261205-213849).webp",
+      "library_file_id": "libfile_de2782dbc5a0819182d1ffb5d644993b",
+      "role": "Guide icon vertical alignment"
+    },
+    {
+      "file": "image(20261205-213936).webp",
+      "library_file_id": "libfile_4d50910e59a88191b14dafac5143c6d4",
+      "role": "Oversized trading emerald"
+    },
+    {
+      "file": "image(20261205-214008).webp",
+      "library_file_id": "libfile_49592b273bf08191af63c6ec5b79c942",
+      "role": "Items background and left rack"
+    },
+    {
+      "file": "image(20261205-214202).webp",
+      "library_file_id": "libfile_e05d52d282908191a76d22998de19bd2",
+      "role": "Items card armor removal reference"
+    },
+    {
+      "file": "image(20261205-214211).webp",
+      "library_file_id": "libfile_95481d7464e081918b3aa156fd847202",
+      "role": "Floor armor crop"
+    },
+    {
+      "file": "image(20261205-214229).webp",
+      "library_file_id": "libfile_4253f4af83a08191b5d8b2a9b646287d",
+      "role": "Floor armor crop"
+    },
+    {
+      "file": "image(20261205-214251).webp",
+      "library_file_id": "libfile_634a7196b694819188853da35321ee50",
+      "role": "Cyan skull face on one plane"
+    },
+    {
+      "file": "image(20261205-214514).webp",
+      "library_file_id": "libfile_cbff1912eee081919ddad8369998a05c",
+      "role": "Badge copy and size"
+    },
+    {
+      "file": "image(20261205-214554).webp",
+      "library_file_id": "libfile_75d0b19114d08191ba83fb9c42d32ca5",
+      "role": "Centered search-result regression"
+    }
+  ],
+  "unchanged": "All eight other scene banners, native category icon sources, category order and links, subtitles, fonts, footer, FAQ behavior and v7 home entrance animations. No DB or S3 content changes."
+}

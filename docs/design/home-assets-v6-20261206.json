@@ -1,0 +1,96 @@
+{
+  "revision": 6,
+  "dateKST": "2026-12-06",
+  "previousManifest": "docs/design/home-assets-v5-20261206.json",
+  "scope": "Preview branch only. No main merge or production promotion.",
+  "requests": [
+    "Increase the titles and descriptions of every category link card beyond v5 sizes.",
+    "Increase home category icons to at least 1.5× their v5 display dimensions at every breakpoint. Header icons are unchanged.",
+    "Quests: retain the original Minecraft model/rendering. NPC faces frame left, away from the noticeboard, and greets a distant approaching visitor with one empty hand raised high in a welcoming wave. No held book or other props.",
+    "Remove the decoration before the first-visit badge. Use a single light grass-green fill instead of a dark-green gradient."
+  ],
+  "typographyPx": {
+    "regular": {
+      "desktop": {
+        "title": 28,
+        "description": 16
+      },
+      "mediumAndMobile": {
+        "title": 26,
+        "description": 15
+      },
+      "compact": {
+        "title": 24,
+        "description": 14
+      }
+    },
+    "guide": {
+      "desktopAndMedium": {
+        "title": 32,
+        "description": 17
+      },
+      "mobile": {
+        "title": 30,
+        "description": 16
+      },
+      "compact": {
+        "title": 28,
+        "description": 15
+      }
+    },
+    "breakpoints": {
+      "medium": 1100,
+      "mobile": 760,
+      "compact": 380
+    }
+  },
+  "iconsPx": {
+    "regular": {
+      "desktopAndMobile": {
+        "previous": 34,
+        "current": 51
+      },
+      "compact": {
+        "previous": 29,
+        "current": 44
+      }
+    },
+    "guide": {
+      "desktop": {
+        "previous": 38,
+        "current": 57
+      },
+      "mobile": {
+        "previous": 36,
+        "current": 54
+      },
+      "compact": {
+        "previous": 34,
+        "current": 51
+      }
+    },
+    "layout": "Icon stays next to a single title-and-description group, centered vertically. The source icon images are unchanged."
+  },
+  "badge": {
+    "text": "처음이라면 여기부터",
+    "background": "#c8e7a2",
+    "foreground": "#355c25",
+    "fill": "solid",
+    "leadingDecoration": false
+  },
+  "generation": {
+    "mode": "Built-in image generation edit",
+    "selectedAsset": {
+      "key": "quests",
+      "path": "public/images/home/categories/v6/quests-35a81963b8.webp",
+      "replaces": "public/images/home/categories/v5/quests-057445ae90.webp",
+      "width": 960,
+      "height": 320,
+      "bytes": 51942,
+      "sha256": "35a81963b8f36e296213eff80fbbda4a81871311b684baf943728d64951bc920",
+      "initialPrompt": "Use case: precise-object-edit. Asset: this exact existing wide 3:1 Minecraft quest banner. Change ONLY the pink-haired NPC's orientation and pose. Keep the same blocky Minecraft NPC model, flat pixel-textured face and eyes, pink cuboid hair, black jacket, pale pink/white shirt, black shorts, pale legs and boots. Turn the NPC's FACE and TORSO toward FRAME LEFT, looking down the village path toward a person arriving from offscreen left, away from the wooden quest board on her right. Show a natural left-facing three-quarter/profile view, NOT looking straight into the camera and NOT looking at the board. She greets that distant arriving visitor with ONE EMPTY HAND raised high beside and slightly above her head, in a friendly side-to-side wave: upper arm raised, a modest elbow bend, forearm and block hand tilted outward in the middle of a welcoming wave. The raised hand must be clearly visible on the near-camera side, not hidden behind her head. The other arm hangs relaxed by her side. This is a cheerful hello wave, not pointing, a military salute, a stop gesture or both hands raised. No hand-held book, paper, scroll or prop. Keep Minecraft cuboid hands and limbs; no individual realistic fingers, rounded arms or anime redesign. Keep her relaxed standing stance in front of the board; fit the entire head, raised hand and feet inside the banner with a little margin. Preserve the original village, wooden board with two attached parchment sheets, cobblestone path, houses, trees, daylight, pixel textures, camera framing and calm left half. Preserve the original Minecraft rendering style exactly. Do not add another character, motion trails, duplicate arms, floating quest symbols, UI, letters, watermark or new objects.",
+      "finalPrompt": "Use case: precise-object-edit. Make ONLY this orientation correction to the waving Minecraft NPC in the input banner: turn her head AND torso farther toward FRAME LEFT, about 65 degrees from the camera, into a clear left-facing three-quarter PROFILE. She is looking down the path toward offscreen left, away from the board, not at the viewer. The camera should see the broad right side of her pink cuboid head and just a narrower front-face plane along its LEFT edge; avoid a full frontal face with both eyes symmetrically visible. Keep the SAME original Minecraft pixel-textured model, hair, facial features, outfit, size, position and friendly high one-hand waving gesture. Keep one empty blocky hand raised beside her head, tilted in a welcoming side-to-side wave, and the other arm relaxed down. Maintain that greeting pose rather than pointing or saluting. Keep her head and raised hand fully in frame. No held objects. Keep the entire village, board, pinned papers, lighting, textures, camera, composition, colors and quiet left half unchanged. No style redesign, anime face, realistic fingers, rounded arms, new characters, text, symbols, motion trails, duplicate limbs or new props."
+    }
+  },
+  "unchanged": "All eight other scene banners, category icon source files, category order and representative links, search, side scenery, footer, common FAQ detail modal, and minimum card heights. Content may naturally grow to fit larger type."
+}

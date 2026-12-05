@@ -33,15 +33,8 @@ type User = {
   email: string;
 } | null;
 
-export type FaqItem = {
-  id: number;
-  title: string;
-  content: string;
-  tags: string[];
-  uploader: string;
-  created_at?: string;
-  updated_at?: string;
-};
+import { FaqDetailModal, type FaqItem } from './FaqDetailModal';
+export { FaqDetailModal, type FaqItem } from './FaqDetailModal';
 
 type MenuState = {
   open: boolean;
@@ -144,128 +137,6 @@ export async function fetchFaqDetail(
 
     return null;
   }
-}
-
-export function FaqDetailModal({
-  sel,
-  onClose,
-}: {
-  sel: FaqItem;
-  onClose: () => void;
-}) {
-  const [portalReady, setPortalReady] =
-    useState(false);
-
-  useEffect(() => {
-    setPortalReady(true);
-
-    const previousOverflow =
-      document.body.style.overflow;
-
-    document.body.style.overflow =
-      'hidden';
-
-    const handleKeyDown = (
-      event: KeyboardEvent,
-    ) => {
-      if (event.key === 'Escape') {
-        onClose();
-      }
-    };
-
-    window.addEventListener(
-      'keydown',
-      handleKeyDown,
-    );
-
-    return () => {
-      window.removeEventListener(
-        'keydown',
-        handleKeyDown,
-      );
-
-      document.body.style.overflow =
-        previousOverflow;
-    };
-  }, [onClose]);
-
-  if (
-    !portalReady ||
-    typeof document === 'undefined'
-  ) {
-    return null;
-  }
-
-  return createPortal(
-    <div
-      className="faq-modal-backdrop"
-      role="presentation"
-      onMouseDown={(event) => {
-        if (
-          event.target ===
-          event.currentTarget
-        ) {
-          onClose();
-        }
-      }}
-    >
-      <div
-        className="faq-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby={
-          `faq-detail-title-${sel.id}`
-        }
-        onMouseDown={(event) => {
-          event.stopPropagation();
-        }}
-      >
-        <div className="faq-modal-header">
-          <div className="faq-modal-title">
-            <span
-              className="faq-qa q"
-              aria-hidden="true"
-            >
-              Q
-            </span>
-
-            <h3
-              id={
-                `faq-detail-title-${sel.id}`
-              }
-            >
-              {sel.title}
-            </h3>
-          </div>
-
-          <button
-            type="button"
-            className="faq-modal-close"
-            onClick={onClose}
-            aria-label="질문 상세 닫기"
-          >
-            ✕
-          </button>
-        </div>
-
-        <div className="faq-modal-body">
-          <div className="qa-line a">
-            <span
-              className="faq-qa a"
-              aria-hidden="true"
-            >
-              A
-            </span>
-
-            <p className="qa-text">
-              {sel.content}
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>,
-    document.body,
-  );
 }
 
 type Props = {

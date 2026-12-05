@@ -811,6 +811,25 @@ export async function GET(
       request.nextUrl
         .searchParams;
 
+    // The floating help panel downloads only searchable metadata, on first open.
+    if (searchParams.get('summary') === '1') {
+      const byViews = searchParams.get('sort') === 'views';
+      const items = await cached(byViews ? 'faq:summary:views:v1' : 'faq:summary:v1', {
+        ttlSec: byViews ? 60 : 300, tags: ['faq:list', 'home:faq'],
+      }, async () => {
+        const rows = await runDbRead('faq:summary', async () => byViews ? await sql`
+          SELECT f.id, f.title, f.tags
+          FROM faq_questions f
+          LEFT JOIN faq_stats_total s ON s.faq_id = f.id
+          ORDER BY COALESCE(s.views, 0) DESC, f.id ASC
+        ` : await sql`
+          SELECT id, title, tags FROM faq_questions ORDER BY id ASC
+        `, 0);
+        return rows.map(row => ({ id: Number(row.id), title: String(row.title ?? ''), tags: pgArrayToJs(row.tags) }));
+      });
+      return NextResponse.json({ items }, { headers: NO_STORE_HEADERS });
+    }
+
     const q =
       (
         searchParams.get('q') ??

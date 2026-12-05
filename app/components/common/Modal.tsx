@@ -8,9 +8,9 @@ import '@/wiki/css/image.css';
 const modalStack: string[] = [];
 let savedOverflow = '';
 
-type BaseProps = { open: boolean; onClose: () => void; children: React.ReactNode; ariaLabel?: string; surfaceClassName?: string };
+type BaseProps = { open: boolean; onClose: () => void; children: React.ReactNode; ariaLabel?: string; surfaceClassName?: string; overlayClassName?: string };
 
-function ModalSurface({ open, onClose, children, ariaLabel, surfaceClassName, title, actions, width, card = false }: BaseProps & {
+function ModalSurface({ open, onClose, children, ariaLabel, surfaceClassName, overlayClassName, title, actions, width, card = false }: BaseProps & {
   title?: string;
   actions?: React.ReactNode;
   width?: number;
@@ -67,7 +67,7 @@ function ModalSurface({ open, onClose, children, ariaLabel, surfaceClassName, ti
 
   if (!open || !mounted) return null;
   return createPortal(
-    <div className={styles.overlay} data-rdwiki-modal onMouseDown={event => {
+    <div className={[styles.overlay, overlayClassName].filter(Boolean).join(' ')} data-rdwiki-modal onMouseDown={event => {
       if (event.target === event.currentTarget && modalStack[modalStack.length - 1] === id) onCloseRef.current();
     }}>
       <div ref={panelRef} className={[card ? styles.card : styles.bare, surfaceClassName].filter(Boolean).join(' ')} role="dialog" aria-modal="true"

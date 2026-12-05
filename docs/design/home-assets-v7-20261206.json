@@ -1,0 +1,153 @@
+{
+  "revision": 7,
+  "dateKST": "2026-12-06",
+  "previousManifest": "docs/design/home-assets-v6-20261206.json",
+  "scope": "Preview branch only. No main merge or production promotion.",
+  "requests": [
+    "Replace only server, content, growth, trading and items category icons with the five supplied images in that exact order. Trim excess whitespace. Keep guide, quests, prices and collection artwork.",
+    "Guide subtitle: 길라잡이 · 뉴비 가이드",
+    "Server subtitle: 규칙 · 편의기능",
+    "Fade in category cards on home entry; reveal hero text with an upward fade."
+  ],
+  "assets": [
+    {
+      "key": "server",
+      "subject": "compass",
+      "sourceFile": "나침반.webp",
+      "library_file_id": "libfile_a9b8d3f617388191b7d6ace6f15c703e",
+      "sourceWidth": 150,
+      "sourceHeight": 150,
+      "crop": {
+        "left": 5,
+        "top": 15,
+        "width": 140,
+        "height": 120
+      },
+      "transparentPadding": 4,
+      "edgeConnectedWhitePixelsRemoved": 0,
+      "path": "public/images/home/icons/v7/server-a370891b72.webp",
+      "width": 148,
+      "height": 128,
+      "bytes": 202,
+      "sha256": "a370891b72c55fda1545905d762d1d12d6ed474e6fc8e3f5151640634d63d980",
+      "visiblePixelsPreserved": true
+    },
+    {
+      "key": "content",
+      "subject": "enchanting table",
+      "sourceFile": "컨텐츠.webp",
+      "library_file_id": "libfile_baf5404601f08191b37adbd31c6ba269",
+      "sourceWidth": 225,
+      "sourceHeight": 225,
+      "crop": {
+        "left": 9,
+        "top": 18,
+        "width": 207,
+        "height": 206
+      },
+      "transparentPadding": 5,
+      "edgeConnectedWhitePixelsRemoved": 19251,
+      "path": "public/images/home/icons/v7/content-aaa1358568.webp",
+      "width": 217,
+      "height": 216,
+      "bytes": 39494,
+      "sha256": "aaa1358568bdbbd110502a849868b2a88c83b3ad624b37159f69fdee32851ca7",
+      "visiblePixelsPreserved": true
+    },
+    {
+      "key": "growth",
+      "subject": "sword",
+      "sourceFile": "warrior_1(1).webp",
+      "library_file_id": "libfile_2b565335f19081918ac3450737c03bec",
+      "sourceWidth": 16,
+      "sourceHeight": 16,
+      "crop": {
+        "left": 1,
+        "top": 2,
+        "width": 13,
+        "height": 13
+      },
+      "transparentPadding": 1,
+      "edgeConnectedWhitePixelsRemoved": 0,
+      "path": "public/images/home/icons/v7/growth-932048a04c.webp",
+      "width": 15,
+      "height": 15,
+      "bytes": 192,
+      "sha256": "932048a04c91e7f9e63003c125f0a15a7f3f337e65a58c577e47aaf4e5a8f4d1",
+      "visiblePixelsPreserved": true
+    },
+    {
+      "key": "trading",
+      "subject": "emerald",
+      "sourceFile": "image(20261205-211033).webp",
+      "library_file_id": "libfile_49693acb2c0c81919fe7b3417d96ea67",
+      "sourceWidth": 160,
+      "sourceHeight": 160,
+      "crop": {
+        "left": 30,
+        "top": 20,
+        "width": 100,
+        "height": 120
+      },
+      "transparentPadding": 3,
+      "edgeConnectedWhitePixelsRemoved": 0,
+      "path": "public/images/home/icons/v7/trading-6b9e2a503b.webp",
+      "width": 106,
+      "height": 126,
+      "bytes": 6440,
+      "sha256": "6b9e2a503bff03de666e9cf5183db1170594d6b4066e66b44dd112cd149590cc",
+      "visiblePixelsPreserved": true
+    },
+    {
+      "key": "items",
+      "subject": "chest",
+      "sourceFile": "image(20261205-211110).webp",
+      "library_file_id": "libfile_7f3b75d4b99c81918633358634ca484f",
+      "sourceWidth": 300,
+      "sourceHeight": 300,
+      "crop": {
+        "left": 58,
+        "top": 92,
+        "width": 184,
+        "height": 205
+      },
+      "transparentPadding": 5,
+      "edgeConnectedWhitePixelsRemoved": 0,
+      "path": "public/images/home/icons/v7/items-ba690ee987.webp",
+      "width": 194,
+      "height": 215,
+      "bytes": 30874,
+      "sha256": "ba690ee987ed0a2907c37b7e0ca5370256472191bc473e738165f41217b41dda",
+      "visiblePixelsPreserved": true
+    }
+  ],
+  "processing": "Native source pixels preserved without resampling or redrawing. Lossless WebP. Alpha bounds cropped with 2.5% transparent padding. Only the enchanting-table image had an opaque white margin: edge-connected near-white background was made transparent; visible foreground pixels were verified unchanged.",
+  "motion": {
+    "cards": {
+      "effect": "opacity-only fade",
+      "durationMs": 520,
+      "initialDelayMs": 180,
+      "staggerMs": 55,
+      "fillMode": "backwards; final opacity uses underlying style, including disabled links"
+    },
+    "heroText": {
+      "effect": "opacity and translateY(14px → 0)",
+      "durationMs": 600,
+      "delaysMs": [
+        0,
+        70,
+        140
+      ],
+      "targets": [
+        "eyebrow",
+        "heroTitle",
+        "heroQuestion"
+      ]
+    },
+    "implementation": "CSS keyframes on component mount; no animation library or JavaScript timers; search control stays static",
+    "reducedMotion": "Animations disabled when prefers-reduced-motion: reduce",
+    "keyboard": "Focused category card appears immediately"
+  },
+  "navigationCache": "Metadata cache version v2 prevents cached previous subtitles from persisting after this deployment; query, tags and 600-second TTL are unchanged.",
+  "unchanged": "All nine scenic banners, four skipped category icons, typography/icon display sizes, badge color, order, representative document links, FAQ, footer and side scenery. Shared header artwork uses the same new icon sources with unchanged header display sizes."
+}

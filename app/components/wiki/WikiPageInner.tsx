@@ -18,7 +18,6 @@ import WikiReadRenderer from '@/wiki/lib/WikiReadRenderer';
 import { extractHeadings } from '@/wiki/lib/extractHeadings';
 
 import CategoryTree from './CategoryTree';
-import CategoryLandingBanner from './CategoryLandingBanner';
 import Breadcrumb from './Breadcrumb';
 import NpcGrid from './NpcGrid';
 import HeadGrid from './HeadGrid';
@@ -28,18 +27,15 @@ import HeadDetailModal from './HeadDetailModal';
 import FaqList, { FaqDetailModal, fetchFaqDetail, type FaqItem } from './FaqList';
 import FaqUpsertModal from '@/components/wiki/FaqUpsertModal';
 import { toProxyUrl } from '@lib/cdn';
-import DocQuickBadges from './DocQuickBadges';
 import { Descendant } from 'slate';
 import { useRouter, useSearchParams } from 'next/navigation';
 import MobileWikiNav from './MobileWikiNav';
 import {
   hasDocFavorite,
-  readDocBadgeMode,
   readDocFavorites,
   removeDocFavorite,
   upsertDocFavorite,
   writeDocFavorites,
-  type DocBadgeMode,
 } from '@/wiki/lib/docFavorites';
 import {
   consumeNextDocViewSource,
@@ -289,7 +285,6 @@ function parseSpecial(raw?: string | null): SpecialMeta {
 export default function WikiPageInner({ user: initialUser }: Props) {
   const auth = useAuth();
   const user = auth.user ?? initialUser;
-  const [quickBadgeMode, setQuickBadgeMode] = useState<DocBadgeMode>('quick');
   const [docFavorites, setDocFavorites] = useState(readDocFavorites);
 
   const [categories, setCategories] = useState<CategoryNode[]>([]);
@@ -1227,26 +1222,21 @@ export default function WikiPageInner({ user: initialUser }: Props) {
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
-    setQuickBadgeMode(readDocBadgeMode());
     setDocFavorites(readDocFavorites());
 
     const syncFavorites = () => setDocFavorites(readDocFavorites());
-    const syncMode = () => setQuickBadgeMode(readDocBadgeMode());
 
     const onStorage = (e: StorageEvent) => {
       if (!e.key) return;
       if (e.key === 'wiki:doc-favorites') syncFavorites();
-      if (e.key === 'wiki:doc-badge-mode') syncMode();
     };
 
     window.addEventListener('storage', onStorage);
     window.addEventListener('wiki-doc-favorites-change', syncFavorites as EventListener);
-    window.addEventListener('wiki-doc-badge-mode-change', syncMode as EventListener);
 
     return () => {
       window.removeEventListener('storage', onStorage);
       window.removeEventListener('wiki-doc-favorites-change', syncFavorites as EventListener);
-      window.removeEventListener('wiki-doc-badge-mode-change', syncMode as EventListener);
     };
   }, []);
 
@@ -2323,23 +2313,6 @@ export default function WikiPageInner({ user: initialUser }: Props) {
     return hasDocFavorite(docFavorites, selectedDocId);
   }, [docFavorites, selectedDocId]);
 
-  const favoriteQuickItems = useMemo(() => {
-    return docFavorites.map((item) => ({
-      id: item.id,
-      title: item.title,
-      href: item.href,
-      emoji: item.emoji || '⭐',
-      docIcon: item.icon ?? undefined,
-    }));
-  }, [docFavorites]);
-
-  const handleRemoveFavoriteQuickItem = (item: { id?: number }) => {
-    if (!item.id) return;
-    const nextFavorites = removeDocFavorite(docFavorites, item.id);
-    setDocFavorites(nextFavorites);
-    writeDocFavorites(nextFavorites);
-  };
-
   const handleToggleCurrentDocFavorite = () => {
     if (!selectedDocId || !selectedDocTitle) return;
 
@@ -2719,6 +2692,7 @@ export default function WikiPageInner({ user: initialUser }: Props) {
   return (
     <div className="wiki-container">
       <WikiHeader
+          currentDocumentId={selectedDocId}
         user={user}
         mobileCategoryOpen={mobileCategoryOpen}
         onToggleMobileCategory={() => setMobileCategoryOpen((v) => !v)}
@@ -2910,7 +2884,6 @@ export default function WikiPageInner({ user: initialUser }: Props) {
               }}
             >
               <div className={`doc-content-stage ${hold ? 'is-loading' : ''}`}>
-                <CategoryLandingBanner categories={categories} documentId={selectedDocId} />
                 {isFaq ? (
                   <FaqList
                     query={faqQuery}
@@ -3114,44 +3087,6 @@ export default function WikiPageInner({ user: initialUser }: Props) {
           }}
         />
       )}
-
-      <div className="wiki-quick-badges-wrap">
-        <DocQuickBadges
-          hidden={hold}
-          mode={quickBadgeMode}
-          favoriteItems={favoriteQuickItems}
-          onFavoriteRemove={handleRemoveFavoriteQuickItem}
-          items={[
-            {
-              icon: 'quest',
-              title: '퀘스트',
-              href: createWikiDocumentHref(271),
-            },
-            {
-              icon: 'head',
-              title: '머리찾기',
-              href: createWikiDocumentHref(322),
-            },
-            {
-              icon: 'price',
-              title: '시세표',
-              href: createWikiDocumentHref(274),
-            },
-            {
-              icon: 'collection',
-              title: '도감',
-              href: 'https://cafe.naver.com/rendogserver/98577',
-              external: true,
-            },
-            {
-              icon: 'calc',
-              title: '계산기',
-              href: 'https://shkim1217.mycafe24.com/rendog/home.php',
-              external: true,
-            },
-          ]}
-        />
-      </div>
 
       <style jsx global>{`
         .wiki-content.is-ready {

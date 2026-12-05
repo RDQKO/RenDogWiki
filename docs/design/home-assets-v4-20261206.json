@@ -1,0 +1,536 @@
+{
+  "revision": 4,
+  "dateKST": "2026-12-06",
+  "direction": {
+    "ui": "First user screenshot: heavy dark-green headings, charcoal descriptions, thin borders and restrained card shadows. Keep v1 geometry and guide full-width.",
+    "icons": "Second screenshot: clean small Minecraft inventory icons, no detailed gold/painterly illustration. Reuse supplied native quest, collection and price icons.",
+    "backgrounds": "Third screenshot: clear Minecraft voxel rendering with pixel textures and actual environments; preserve user characters and items."
+  },
+  "styleReferences": [
+    {
+      "file": "image(20261205-155348).webp",
+      "role": "Typography, color and card design",
+      "library_file_id": "libfile_0f4ab1f270d48191b132f910a60f0c44"
+    },
+    {
+      "file": "image(20261205-163218).webp",
+      "role": "Small icon style",
+      "library_file_id": "libfile_ab54fa62a1508191b1338979fa367e3e"
+    },
+    {
+      "file": "image(20261205-163257).webp",
+      "role": "Minecraft category background style",
+      "library_file_id": "libfile_d17793fa26508191bdf9633396416221"
+    }
+  ],
+  "categoryReferences": {
+    "guide": [
+      "퀘스트_아이콘.webp",
+      "뉴비 가이드.webp",
+      "뉴비_가이드_2.webp"
+    ],
+    "content": [
+      "image(20261205-164433).webp",
+      "image(20261205-164454).webp"
+    ],
+    "growth": [
+      "warrior_5.webp",
+      "mage_5.webp",
+      "image(20261205-164725).webp"
+    ],
+    "trading": [
+      "상점.webp",
+      "유저_거래.webp"
+    ],
+    "items": [
+      "완전체_정수.png",
+      "빨강_초월석.png",
+      "다크로즈.png",
+      "문라이트.png",
+      "비숍.webp",
+      "볼케이노.png",
+      "페르켈레의_갑옷.png",
+      "강화석_주머니.webp",
+      "성물_해골_2.webp",
+      "초월석_꾸러미.png",
+      "최초의_정수.png",
+      "슈페리얼_토큰.png",
+      "초록_초월석.png"
+    ],
+    "quests": [
+      "image(20261205-165407).webp",
+      "퀘스트_아이콘(1).webp"
+    ],
+    "collection": [
+      "도감_보상.webp",
+      "물고기_도감.webp",
+      "태초의_룬_악시우스_2.webp",
+      "마라톤_코인.png"
+    ],
+    "prices": [
+      "9강_강화석.png",
+      "8강_강화석.png",
+      "5강_강화석.png",
+      "4강_강화석.png"
+    ]
+  },
+  "assets": [
+    {
+      "kind": "background",
+      "key": "guide",
+      "source": "exec-6d395a3c-c95a-49ee-9860-6cae677abc0f.png",
+      "prompt": "Edit this Minecraft banner without changing its clean voxel rendering style. Make only this composition correction: reduce the duck and green book together to about 55 percent of their current size. Place the smaller duck-and-book group at x=84%, y=54%, with its entire head and book inside y=30% to y=74% of the canvas. Keep the whole yellow head, tuft, black eyes, pink cheeks and orange beak visible. The group must not fill the image height. Keep the sunny actual Minecraft village background across the whole wide banner, with blue sky, the timber cottage, path and a restrained amount of grass. Do not add characters, typography, borders, painterly texture or objects. This image will be used in a very low-height guide category card.",
+      "referenceFiles": [
+        "exec-7e9a39cb-136b-4df0-a12a-5b9390235de0.png"
+      ],
+      "method": "image_gen",
+      "path": "public/images/home/categories/v4/guide-16f3aca904.webp",
+      "width": 960,
+      "height": 320,
+      "bytes": 48304,
+      "alpha": false,
+      "initialPrompt": "Use case: stylized-concept. Asset: ONE wide 3:1 Minecraft wiki category banner, with a real full environmental background. Image 1 is the STYLE reference: match the small category illustrations in that wiki mockup: clean Minecraft 3D voxel geometry, square heads and cuboid bodies, legible pixel textures, gentle daylight and restrained soft shadows. Do not copy the UI or any words from the mockup. Remaining images are exact subject references; preserve their distinctive shapes, colors and character outfits. Composition: the important subject group is on the right half; the left half still contains a calm simple setting, with low detail for HTML text. A small amount of sky, architecture or floor provides a pleasant readable place. Moderate detail, clean silhouette, natural varied colors. Avoid the previous painted illustration look: no brush strokes, watercolor, rounded toy characters, glossy game-card rendering, ornate gold detailing, dense foliage, tiny clutter, dramatic effects or green color grading. No UI, typography, numbers, watermark, label or card border. This is a scenic Minecraft render, not a transparent object cutout.\n\nScene: the user's yellow duck mascot as a Minecraft player guide, with a square yellow head, simple black eyes, orange beak and pink cheeks, standing on a sunny village path with an open green guidebook. Preserve the duck identity from images 2 and 3; do not replace it with a human explorer. One modest timber cottage, blue sky and a few grass blocks form a clear calm background. For the very low-height full-width guide card, keep the entire duck head and book together in the central vertical band from 30% to 72% of canvas height, at the far right; do not make the character fill the image height. Show a pleasant actual Minecraft village setting with a quiet left half."
+    },
+    {
+      "kind": "background",
+      "key": "server",
+      "source": "exec-1ce98baa-f723-461b-98c2-bb6b0cde38eb.png",
+      "prompt": "Use case: stylized-concept. Asset: ONE wide 3:1 Minecraft wiki category banner, with a real full environmental background. Image 1 is the STYLE reference: match the small category illustrations in that wiki mockup: clean Minecraft 3D voxel geometry, square heads and cuboid bodies, legible pixel textures, gentle daylight and restrained soft shadows. Do not copy the UI or any words from the mockup. Remaining images are exact subject references; preserve their distinctive shapes, colors and character outfits. Composition: the important subject group is on the right half; the left half still contains a calm simple setting, with low detail for HTML text. A small amount of sky, architecture or floor provides a pleasant readable place. Moderate detail, clean silhouette, natural varied colors. Avoid the previous painted illustration look: no brush strokes, watercolor, rounded toy characters, glossy game-card rendering, ornate gold detailing, dense foliage, tiny clutter, dramatic effects or green color grading. No UI, typography, numbers, watermark, label or card border. This is a scenic Minecraft render, not a transparent object cutout.\n\nScene: a clear village information area in Minecraft. On the right, an open guidebook, a simple compass and one small lantern rest on an oak information desk beside a wooden notice board. A modest village hall wall, cobblestone courtyard and blue sky create the setting. Cream paper, warm wood and sky blue; no human character, no busy displays, no lettering on the notice board. A friendly server information scene matching the reference's actual blocky 3D Minecraft artwork.",
+      "referenceFiles": [
+        "image(20261205-163257).webp"
+      ],
+      "method": "image_gen",
+      "path": "public/images/home/categories/v4/server-cbbe2d1d93.webp",
+      "width": 960,
+      "height": 320,
+      "bytes": 42692,
+      "alpha": false
+    },
+    {
+      "kind": "background",
+      "key": "content",
+      "source": "exec-6ddb10fc-b07c-4f22-b800-d0265232a8a2.png",
+      "prompt": "Use case: stylized-concept. Asset: ONE wide 3:1 Minecraft wiki category banner, with a real full environmental background. Image 1 is the STYLE reference: match the small category illustrations in that wiki mockup: clean Minecraft 3D voxel geometry, square heads and cuboid bodies, legible pixel textures, gentle daylight and restrained soft shadows. Do not copy the UI or any words from the mockup. Remaining images are exact subject references; preserve their distinctive shapes, colors and character outfits. Composition: the important subject group is on the right half; the left half still contains a calm simple setting, with low detail for HTML text. A small amount of sky, architecture or floor provides a pleasant readable place. Moderate detail, clean silhouette, natural varied colors. Avoid the previous painted illustration look: no brush strokes, watercolor, rounded toy characters, glossy game-card rendering, ornate gold detailing, dense foliage, tiny clutter, dramatic effects or green color grading. No UI, typography, numbers, watermark, label or card border. This is a scenic Minecraft render, not a transparent object cutout.\n\nScene: recreate the recognizable gray block-stone dungeon gateway in image 2 with its BLUE portal pool and tiered broken-stone arch. A single dark red magma cube with yellow-orange eyes from image 3 sits near the portal in the right foreground. A simple stone courtyard and blue sky fill the quiet left. Keep the portal blue, not purple; keep the magma cube identity and do not add a dragon. Daylight, clear restrained Minecraft textures, gray stone, blue portal and a dark red accent.",
+      "referenceFiles": [
+        "image(20261205-163257).webp",
+        "image(20261205-164433).webp",
+        "image(20261205-164454).webp"
+      ],
+      "method": "image_gen",
+      "path": "public/images/home/categories/v4/content-c51e76ad2b.webp",
+      "width": 960,
+      "height": 320,
+      "bytes": 47856,
+      "alpha": false
+    },
+    {
+      "kind": "background",
+      "key": "growth",
+      "source": "exec-15e52b67-6d66-4a32-a130-647a0e75001d.png",
+      "prompt": "Use case: stylized-concept. Asset: ONE wide 3:1 Minecraft wiki category banner, with a real full environmental background. Image 1 is the STYLE reference: match the small category illustrations in that wiki mockup: clean Minecraft 3D voxel geometry, square heads and cuboid bodies, legible pixel textures, gentle daylight and restrained soft shadows. Do not copy the UI or any words from the mockup. Remaining images are exact subject references; preserve their distinctive shapes, colors and character outfits. Composition: the important subject group is on the right half; the left half still contains a calm simple setting, with low detail for HTML text. A small amount of sky, architecture or floor provides a pleasant readable place. Moderate detail, clean silhouette, natural varied colors. Avoid the previous painted illustration look: no brush strokes, watercolor, rounded toy characters, glossy game-card rendering, ornate gold detailing, dense foliage, tiny clutter, dramatic effects or green color grading. No UI, typography, numbers, watermark, label or card border. This is a scenic Minecraft render, not a transparent object cutout.\n\nScene: the exact job-advancement NPC from image 2, a normal cubic Minecraft player with white armor/hood, strong red vertical stripes and black clothing details, stands on the right at a simple stone-and-oak training station. Preserve this outfit and ordinary Minecraft player proportions. Beside the NPC, display just the two reference weapons: the orange-red flame sword from image 3 and the silver/cyan magical staff from image 4, leaning on a plain wooden weapon rack. A small gray anvil sits below. Simple training courtyard background, blue sky, pale stone and warm wood. The NPC and two weapons must read clearly; no extra characters or decorative piles, no rounded cartoon armor.",
+      "referenceFiles": [
+        "image(20261205-163257).webp",
+        "image(20261205-164725).webp",
+        "warrior_5.webp",
+        "mage_5.webp"
+      ],
+      "method": "image_gen",
+      "path": "public/images/home/categories/v4/growth-3c03c4d8b5.webp",
+      "width": 960,
+      "height": 320,
+      "bytes": 42212,
+      "alpha": false
+    },
+    {
+      "kind": "background",
+      "key": "trading",
+      "source": "exec-9518fea0-a870-457f-a086-b9aeda3f742f.png",
+      "prompt": "Use case: stylized-concept. Asset: ONE wide 3:1 Minecraft wiki category banner, with a real full environmental background. Image 1 is the STYLE reference: match the small category illustrations in that wiki mockup: clean Minecraft 3D voxel geometry, square heads and cuboid bodies, legible pixel textures, gentle daylight and restrained soft shadows. Do not copy the UI or any words from the mockup. Remaining images are exact subject references; preserve their distinctive shapes, colors and character outfits. Composition: the important subject group is on the right half; the left half still contains a calm simple setting, with low detail for HTML text. A small amount of sky, architecture or floor provides a pleasant readable place. Moderate detail, clean silhouette, natural varied colors. Avoid the previous painted illustration look: no brush strokes, watercolor, rounded toy characters, glossy game-card rendering, ornate gold detailing, dense foliage, tiny clutter, dramatic effects or green color grading. No UI, typography, numbers, watermark, label or card border. This is a scenic Minecraft render, not a transparent object cutout.\n\nScene: the TWO specific Minecraft villager merchants from images 2 and 3 are trading with one another at a simple wooden market counter on the right. Preserve their identities: one is a bald brown-robed green-eyed villager with a blue-and-gold eyepiece, the other wears the dark red hood with gold edging. Both have ordinary blocky villager faces and long rectangular noses. They face each other, one offering a small item bag and the other holding the orange enhancement crystal from image 4 as payment. Their exchange must be obvious. A single red-and-cream market awning, oak wall and cobblestone market street are enough background. No crowd, no piles of treasure, no extra characters.",
+      "referenceFiles": [
+        "image(20261205-163257).webp",
+        "상점.webp",
+        "유저_거래.webp",
+        "8강_강화석.png"
+      ],
+      "method": "image_gen",
+      "path": "public/images/home/categories/v4/trading-7553185123.webp",
+      "width": 960,
+      "height": 320,
+      "bytes": 33736,
+      "alpha": false
+    },
+    {
+      "kind": "background",
+      "key": "items",
+      "source": "exec-7df638aa-38db-44a8-9dfe-c83682925d47.png",
+      "prompt": "Use case: stylized-concept. Asset: ONE wide 3:1 Minecraft wiki category banner, with a real full environmental background. Image 1 is the STYLE reference: match the small category illustrations in that wiki mockup: clean Minecraft 3D voxel geometry, square heads and cuboid bodies, legible pixel textures, gentle daylight and restrained soft shadows. Do not copy the UI or any words from the mockup. Remaining images are exact subject references; preserve their distinctive shapes, colors and character outfits. Composition: the important subject group is on the right half; the left half still contains a calm simple setting, with low detail for HTML text. A small amount of sky, architecture or floor provides a pleasant readable place. Moderate detail, clean silhouette, natural varied colors. Avoid the previous painted illustration look: no brush strokes, watercolor, rounded toy characters, glossy game-card rendering, ornate gold detailing, dense foliage, tiny clutter, dramatic effects or green color grading. No UI, typography, numbers, watermark, label or card border. This is a scenic Minecraft render, not a transparent object cutout.\n\nScene: a LARGE OPEN Minecraft wooden storage chest on the right is filled with an assortment of the user's custom items. Use the purple rose-shaped scythe from image 2, white-and-blue crescent blade from image 3, gray chestplate from image 4 and cyan/pink cube relic from image 5 as recognizable references. Add only a few small red, blue and green item gems and one simple brown pouch partly peeking from inside. Some weapons hang on a short wooden rack beside the chest, while two or three items lie casually on the stone floor nearby, as requested. The large chest filled with items is the focal point. A simple block-stone storage-room wall with a small blue-sky window provides a quiet actual Minecraft setting. Keep pixel textures and readable custom silhouettes, avoid tiny clutter, realistic metal jewelry and shiny fantasy-card rendering.",
+      "referenceFiles": [
+        "image(20261205-163257).webp",
+        "다크로즈.png",
+        "문라이트.png",
+        "페르켈레의_갑옷.png",
+        "성물_해골_2.webp"
+      ],
+      "method": "image_gen",
+      "path": "public/images/home/categories/v4/items-8a9b55e8b7.webp",
+      "width": 960,
+      "height": 320,
+      "bytes": 39754,
+      "alpha": false
+    },
+    {
+      "kind": "background",
+      "key": "quests",
+      "source": "exec-a2efafdf-51c6-4900-bb7b-bd39fa3e6a99.png",
+      "prompt": "Use case: stylized-concept. Asset: ONE wide 3:1 Minecraft wiki category banner, with a real full environmental background. Image 1 is the STYLE reference: match the small category illustrations in that wiki mockup: clean Minecraft 3D voxel geometry, square heads and cuboid bodies, legible pixel textures, gentle daylight and restrained soft shadows. Do not copy the UI or any words from the mockup. Remaining images are exact subject references; preserve their distinctive shapes, colors and character outfits. Composition: the important subject group is on the right half; the left half still contains a calm simple setting, with low detail for HTML text. A small amount of sky, architecture or floor provides a pleasant readable place. Moderate detail, clean silhouette, natural varied colors. Avoid the previous painted illustration look: no brush strokes, watercolor, rounded toy characters, glossy game-card rendering, ornate gold detailing, dense foliage, tiny clutter, dramatic effects or green color grading. No UI, typography, numbers, watermark, label or card border. This is a scenic Minecraft render, not a transparent object cutout.\n\nScene: the exact pink-haired Minecraft NPC from image 2 stands in front of a wooden quest notice board on the right, offering the green quest book from image 3 toward the viewer as if giving a quest. Preserve the NPC's square pale face, light pink blocky hair, black jacket, pale pink-and-white top, dark short lower outfit, white leg details and dark boots, using ordinary cubic Minecraft player anatomy. Do not turn this NPC into a villager or a rounded anime figure. One wooden board with a couple of plain parchment sheets, a quiet village path, one cottage edge and blue sky are enough background. The NPC and quest-giving gesture must be clear. No readable lettering on the board.",
+      "referenceFiles": [
+        "image(20261205-163257).webp",
+        "image(20261205-165407).webp",
+        "퀘스트_아이콘(1).webp"
+      ],
+      "method": "image_gen",
+      "path": "public/images/home/categories/v4/quests-e3daed408e.webp",
+      "width": 960,
+      "height": 320,
+      "bytes": 43884,
+      "alpha": false
+    },
+    {
+      "kind": "background",
+      "key": "collection",
+      "source": "exec-9b6099c2-9c51-4150-a221-3588dec1e8e4.png",
+      "prompt": "Use case: stylized-concept. Asset: ONE wide 3:1 Minecraft wiki category banner, with a real full environmental background. Image 1 is the STYLE reference: match the small category illustrations in that wiki mockup: clean Minecraft 3D voxel geometry, square heads and cuboid bodies, legible pixel textures, gentle daylight and restrained soft shadows. Do not copy the UI or any words from the mockup. Remaining images are exact subject references; preserve their distinctive shapes, colors and character outfits. Composition: the important subject group is on the right half; the left half still contains a calm simple setting, with low detail for HTML text. A small amount of sky, architecture or floor provides a pleasant readable place. Moderate detail, clean silhouette, natural varied colors. Avoid the previous painted illustration look: no brush strokes, watercolor, rounded toy characters, glossy game-card rendering, ornate gold detailing, dense foliage, tiny clutter, dramatic effects or green color grading. No UI, typography, numbers, watermark, label or card border. This is a scenic Minecraft render, not a transparent object cutout.\n\nScene: a LARGE OPEN Minecraft encyclopedia book fills the right half of a simple oak reading desk. Both cream pages are clearly visible. Printed ON the LEFT PAGE is a recognizable flat pixel illustration of the brown cube rune head with cyan-white front from image 3. Printed ON the RIGHT PAGE is the orange-gold marathon coin icon from image 4. These are illustrations recorded on paper, not physical objects floating over the book. A few plain short line marks around the two item pictures suggest encyclopedia entries, with no readable words. Use the green/brown book binding colors from image 2. A quiet Minecraft stone study wall, one sparse shelf and a little blue-sky window provide a calm real background. No slime, eggs or additional monster pictures; keep the two specified item illustrations as the focus.",
+      "referenceFiles": [
+        "image(20261205-163257).webp",
+        "물고기_도감.webp",
+        "태초의_룬_악시우스_2.webp",
+        "마라톤_코인.png"
+      ],
+      "method": "image_gen",
+      "path": "public/images/home/categories/v4/collection-1ce8e1df50.webp",
+      "width": 960,
+      "height": 320,
+      "bytes": 27008,
+      "alpha": false
+    },
+    {
+      "kind": "background",
+      "key": "prices",
+      "source": "exec-732beb31-f9f6-4d3c-89d0-0f17b0e6f720.png",
+      "prompt": "Edit image 1, preserving its clean Minecraft voxel rendering, pleasant market setting and wide banner composition. Remove BOTH characters completely: remove the explorer with a hat and remove the villager shopkeeper. No people or creatures in the final image. The category scene should focus on a simple wooden market counter, open cream price ledger, four enhancement-stone currencies and a small price board. Keep the large orange and purple stones and the cyan and green stones, matching images 2-5. No gold coins, emeralds, actual numbers, typography or UI. Leave a quiet village street and blue sky on the left. Simplify small decorative details rather than adding more. Preserve the same natural Minecraft block textures and ordinary daylight; no painted style or glowing fantasy effects.",
+      "referenceFiles": [
+        "exec-64821161-bf4c-4988-949e-1d882edab86d.png",
+        "8강_강화석.png",
+        "9강_강화석.png",
+        "5강_강화석.png",
+        "4강_강화석.png"
+      ],
+      "method": "image_gen",
+      "path": "public/images/home/categories/v4/prices-8268ac9945.webp",
+      "width": 960,
+      "height": 320,
+      "bytes": 50118,
+      "alpha": false,
+      "initialPrompt": "Use case: stylized-concept. Asset: ONE wide 3:1 Minecraft wiki category banner, with a real full environmental background. Image 1 is the STYLE reference: match the small category illustrations in that wiki mockup: clean Minecraft 3D voxel geometry, square heads and cuboid bodies, legible pixel textures, gentle daylight and restrained soft shadows. Do not copy the UI or any words from the mockup. Remaining images are exact subject references; preserve their distinctive shapes, colors and character outfits. Composition: the important subject group is on the right half; the left half still contains a calm simple setting, with low detail for HTML text. A small amount of sky, architecture or floor provides a pleasant readable place. Moderate detail, clean silhouette, natural varied colors. Avoid the previous painted illustration look: no brush strokes, watercolor, rounded toy characters, glossy game-card rendering, ornate gold detailing, dense foliage, tiny clutter, dramatic effects or green color grading. No UI, typography, numbers, watermark, label or card border. This is a scenic Minecraft render, not a transparent object cutout.\n\nScene: a Minecraft market pricing desk on the right, with a simple cream trade ledger and the FOUR supplied enhancement stones used as currency. Preserve their individual pixel-icon silhouettes and colors: orange/gold angular stone, purple-blue angular stone, cyan oval stone and small green shard. Display the orange and purple stones prominently, with cyan and green nearby. A short simple wooden price board and pale stone market wall with a hint of red awning form the setting. Make the scene about enhancement-stone trading prices. No gold coin piles, emerald currency, dollar signs, actual prices, numbers or readable writing. A restrained real Minecraft market background with clear item colors, not a transparent cutout."
+    },
+    {
+      "kind": "icon",
+      "key": "guide",
+      "source": "exec-4c5dbf0b-514b-464a-8a91-b65504b2dcc8.png",
+      "prompt": "Keep this exact simple green Minecraft open-book icon, its blocky silhouette, cream pages and flat shading. Change only framing: enlarge the book to occupy 85-90 percent of the square canvas width and center it vertically, leaving small balanced transparent margins on all sides. Keep a real transparent background. Do not add any ornament, detail, glow, shadow, words or props.",
+      "referenceFiles": [
+        "exec-0e44938b-c5fa-45cf-a10d-962bb0e32338.png"
+      ],
+      "method": "image_gen",
+      "path": "public/images/home/icons/v4/guide-65c74dcded.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 3522,
+      "alpha": true,
+      "initialPrompt": "Use case: stylized-concept. Asset: ONE clean small Minecraft-style category UI icon on a genuinely transparent background. Image 1 is a style reference ONLY for the little icons beside category titles. Match that degree of simplicity: tidy 2D game-inventory artwork, blocky geometric silhouette, a thin dark outline, flat natural colors with only two or three shading tones. Recognizable at 24-32 pixels. Large simple shapes, centered with a little transparent padding, no realistic materials, painterly texture, complex facets, filigree, bright highlights, heavy depth, extra props, gold trim, glow, pedestal, badge or circular background. Not a detailed collectible item illustration. Do not reproduce the webpage, lettering, UI, shadows behind the icon or watermark.\n\nSubject: one small open Minecraft guidebook, cream pages and a plain grass-green cover edge with dark brown binding. Use the green book reference as color guidance, but show it open like the little guide icon in image 1. Simple clear page blocks with just two short dark lines. No gold hardware, ribbons, gemstones, ornate corners or realistic paper."
+    },
+    {
+      "kind": "icon",
+      "key": "server",
+      "source": "exec-e54b05b5-80ed-4566-ad89-4e5dd97dd95d.png",
+      "prompt": "Use case: stylized-concept. Asset: ONE clean small Minecraft-style category UI icon on a genuinely transparent background. Image 1 is a style reference ONLY for the little icons beside category titles. Match that degree of simplicity: tidy 2D game-inventory artwork, blocky geometric silhouette, a thin dark outline, flat natural colors with only two or three shading tones. Recognizable at 24-32 pixels. Large simple shapes, centered with a little transparent padding, no realistic materials, painterly texture, complex facets, filigree, bright highlights, heavy depth, extra props, gold trim, glow, pedestal, badge or circular background. Not a detailed collectible item illustration. Do not reproduce the webpage, lettering, UI, shadows behind the icon or watermark.\n\nSubject: a single plain closed blue Minecraft handbook, with cream page edges and a simple brown spine. A very small light-blue page tab is enough to identify a guide. Broad tidy blocky shapes, two blue tones, thin near-black outline, no emblem or gold trim. The book fills about 85 percent of the square canvas.",
+      "referenceFiles": [
+        "image(20261205-163218).webp"
+      ],
+      "method": "image_gen",
+      "path": "public/images/home/icons/v4/server-0fb87acfae.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 2252,
+      "alpha": true
+    },
+    {
+      "kind": "icon",
+      "key": "content",
+      "source": "exec-3ff45aac-486a-4390-b944-88ff1795e547.png",
+      "prompt": "Use case: stylized-concept. Asset: ONE clean small Minecraft-style category UI icon on a genuinely transparent background. Image 1 is a style reference ONLY for the little icons beside category titles. Match that degree of simplicity: tidy 2D game-inventory artwork, blocky geometric silhouette, a thin dark outline, flat natural colors with only two or three shading tones. Recognizable at 24-32 pixels. Large simple shapes, centered with a little transparent padding, no realistic materials, painterly texture, complex facets, filigree, bright highlights, heavy depth, extra props, gold trim, glow, pedestal, badge or circular background. Not a detailed collectible item illustration. Do not reproduce the webpage, lettering, UI, shadows behind the icon or watermark.\n\nSubject: one small simple gray Minecraft castle gate with a blue portal in the center, like the little gray castle icon in the reference. Two square short towers, flat gray faces and a thin dark outline; three large color blocks only. No tiny masonry detail or ornate trim. The gate fills 85 percent of the square canvas.",
+      "referenceFiles": [
+        "image(20261205-163218).webp"
+      ],
+      "method": "image_gen",
+      "path": "public/images/home/icons/v4/content-dd3f019c53.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 2598,
+      "alpha": true
+    },
+    {
+      "kind": "icon",
+      "key": "growth",
+      "source": "exec-c3663bb0-bf3f-4f48-ab8d-af8d3c68daa0.png",
+      "prompt": "Use case: stylized-concept. Asset: ONE clean small Minecraft-style category UI icon on a genuinely transparent background. Image 1 is a style reference ONLY for the little icons beside category titles. Match that degree of simplicity: tidy 2D game-inventory artwork, blocky geometric silhouette, a thin dark outline, flat natural colors with only two or three shading tones. Recognizable at 24-32 pixels. Large simple shapes, centered with a little transparent padding, no realistic materials, painterly texture, complex facets, filigree, bright highlights, heavy depth, extra props, gold trim, glow, pedestal, badge or circular background. Not a detailed collectible item illustration. Do not reproduce the webpage, lettering, UI, shadows behind the icon or watermark.\n\nSubject: a single small Minecraft anvil like the gray anvil icon in image 1. Simple flat steel-gray block faces, dark-gray base, thin near-black outline, clean recognizable silhouette. No hammer, shine, sparks, golden details or extra props. The anvil fills about 85 percent of the square canvas.",
+      "referenceFiles": [
+        "image(20261205-163218).webp"
+      ],
+      "method": "image_gen",
+      "path": "public/images/home/icons/v4/growth-1d84c7492f.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 1958,
+      "alpha": true
+    },
+    {
+      "kind": "icon",
+      "key": "trading",
+      "source": "exec-9412eb7c-5f1f-4af7-bac9-de08e41a6336.png",
+      "prompt": "Use case: stylized-concept. Asset: ONE clean small Minecraft-style category UI icon on a genuinely transparent background. Image 1 is a style reference ONLY for the little icons beside category titles. Match that degree of simplicity: tidy 2D game-inventory artwork, blocky geometric silhouette, a thin dark outline, flat natural colors with only two or three shading tones. Recognizable at 24-32 pixels. Large simple shapes, centered with a little transparent padding, no realistic materials, painterly texture, complex facets, filigree, bright highlights, heavy depth, extra props, gold trim, glow, pedestal, badge or circular background. Not a detailed collectible item illustration. Do not reproduce the webpage, lettering, UI, shadows behind the icon or watermark.\n\nSubject: ONE simple bright green Minecraft emerald, like the little emerald beside the trading category in image 1. A flat vertical blocky gem silhouette, thin dark outline, two greens and one pale green highlight face. Only a few large facets, no gold setting, shine effects, crystal texture or extra objects. Fill 85 percent of the square canvas.",
+      "referenceFiles": [
+        "image(20261205-163218).webp"
+      ],
+      "method": "image_gen",
+      "path": "public/images/home/icons/v4/trading-b5a039e52a.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 2478,
+      "alpha": true
+    },
+    {
+      "kind": "icon",
+      "key": "items",
+      "source": "exec-fd1fb27c-0ecc-4321-93f1-19caa62e0e66.png",
+      "prompt": "Use case: stylized-concept. Asset: ONE clean small Minecraft-style category UI icon on a genuinely transparent background. Image 1 is a style reference ONLY for the little icons beside category titles. Match that degree of simplicity: tidy 2D game-inventory artwork, blocky geometric silhouette, a thin dark outline, flat natural colors with only two or three shading tones. Recognizable at 24-32 pixels. Large simple shapes, centered with a little transparent padding, no realistic materials, painterly texture, complex facets, filigree, bright highlights, heavy depth, extra props, gold trim, glow, pedestal, badge or circular background. Not a detailed collectible item illustration. Do not reproduce the webpage, lettering, UI, shadows behind the icon or watermark.\n\nSubject: ONE classic small Minecraft wooden chest, in a restrained three-quarter view so the front and one side are visible. Plain warm brown panels, a darker brown rim and one simple silver square latch. Thin dark outline and only two wood tones, no planks full of realistic grain, gold ornaments, gemstones or props. Simple game-inventory icon, filling 85 percent of the square canvas.",
+      "referenceFiles": [
+        "image(20261205-163218).webp"
+      ],
+      "method": "image_gen",
+      "path": "public/images/home/icons/v4/items-5fea0daf01.webp",
+      "width": 128,
+      "height": 128,
+      "bytes": 3036,
+      "alpha": true
+    },
+    {
+      "kind": "icon",
+      "key": "quests",
+      "method": "provided-game-asset",
+      "source": "퀘스트_아이콘(1).webp",
+      "library_file_id": "libfile_a75c739de18c81919a322d1eb6f09dd2",
+      "path": "public/images/home/icons/v4/quests-a7e7a5120f.webp",
+      "width": 160,
+      "height": 160,
+      "bytes": 248,
+      "alpha": true
+    },
+    {
+      "kind": "icon",
+      "key": "collection",
+      "method": "provided-game-asset",
+      "source": "물고기_도감.webp",
+      "library_file_id": "libfile_410af5b9b7948191a0303f3507663754",
+      "path": "public/images/home/icons/v4/collection-249f142f54.webp",
+      "width": 85,
+      "height": 85,
+      "bytes": 778,
+      "alpha": true
+    },
+    {
+      "kind": "icon",
+      "key": "prices",
+      "method": "provided-game-asset",
+      "source": "8강_강화석.png",
+      "library_file_id": "libfile_2ee2beb0cdd88191ab0da2b50c48a21c",
+      "path": "public/images/home/icons/v4/prices-bc52c8791d.webp",
+      "width": 16,
+      "height": 16,
+      "bytes": 212,
+      "alpha": true
+    }
+  ],
+  "displayFont": {
+    "path": "public/fonts/home/rdwiki-display-home-v4.woff",
+    "source": "public/fonts/kor/NanumSquareNeoOTF-Hv.otf",
+    "bytes": 17872,
+    "purpose": "Subset for fixed home and header headings; genuine 900 weight."
+  },
+  "categoryReferenceFiles": {
+    "guide": [
+      {
+        "file": "퀘스트_아이콘.webp",
+        "library_file_id": "libfile_abe809b4ba848191942a3aeb1f53f1fb"
+      },
+      {
+        "file": "뉴비 가이드.webp",
+        "library_file_id": "libfile_3df3d671a7948191b3325eea218c3ee3"
+      },
+      {
+        "file": "뉴비_가이드_2.webp",
+        "library_file_id": "libfile_c805f07857a88191816c1b4f7f721573"
+      }
+    ],
+    "content": [
+      {
+        "file": "image(20261205-164433).webp",
+        "library_file_id": "libfile_f49ff00cf49c81918f9f2e487accc24e"
+      },
+      {
+        "file": "image(20261205-164454).webp",
+        "library_file_id": "libfile_f4eeffcf8e388191a069b2c6dfed2689"
+      }
+    ],
+    "growth": [
+      {
+        "file": "warrior_5.webp",
+        "library_file_id": "libfile_c59642d85f6481918aa4224127d1fc15"
+      },
+      {
+        "file": "mage_5.webp",
+        "library_file_id": "libfile_34fdba935378819187550c8cca44eaa8"
+      },
+      {
+        "file": "image(20261205-164725).webp",
+        "library_file_id": "libfile_5258d1b382188191b218584b40bde478"
+      }
+    ],
+    "trading": [
+      {
+        "file": "상점.webp",
+        "library_file_id": "libfile_6084a996bd108191aa8343c9ba801503"
+      },
+      {
+        "file": "유저_거래.webp",
+        "library_file_id": "libfile_b115c1bdeffc8191a55e97d43e0b277c"
+      }
+    ],
+    "items": [
+      {
+        "file": "완전체_정수.png",
+        "library_file_id": "libfile_8030a90a9abc8191b58862c8c52dd9ac"
+      },
+      {
+        "file": "빨강_초월석.png",
+        "library_file_id": "libfile_cb6db7b0dc88819194f104f52a432faf"
+      },
+      {
+        "file": "다크로즈.png",
+        "library_file_id": "libfile_cea92430915c81919353c5a36125df24"
+      },
+      {
+        "file": "문라이트.png",
+        "library_file_id": "libfile_869873ec6e888191a337f818d4f45dec"
+      },
+      {
+        "file": "비숍.webp",
+        "library_file_id": "libfile_60210f5b759481918566cb6e016028b8"
+      },
+      {
+        "file": "볼케이노.png",
+        "library_file_id": "libfile_56188cedb1fc8191b64aed8473f3c244"
+      },
+      {
+        "file": "페르켈레의_갑옷.png",
+        "library_file_id": "libfile_5fad33826ae88191bc74d73dd4569e35"
+      },
+      {
+        "file": "강화석_주머니.webp",
+        "library_file_id": "libfile_9d40833384c481918e9c477516c0faba"
+      },
+      {
+        "file": "성물_해골_2.webp",
+        "library_file_id": "libfile_51be106d12ec8191bf23d1d5515abfac"
+      },
+      {
+        "file": "초월석_꾸러미.png",
+        "library_file_id": "libfile_2952e64885c48191a9f59d6ee4ae5242"
+      },
+      {
+        "file": "최초의_정수.png",
+        "library_file_id": "libfile_c582ab004fac81918c057a8dcf49fa36"
+      },
+      {
+        "file": "슈페리얼_토큰.png",
+        "library_file_id": "libfile_565750744c008191b832d9be7d6bdb8a"
+      },
+      {
+        "file": "초록_초월석.png",
+        "library_file_id": "libfile_97f68ab7c20c819197b2aa8ab5ca65a0"
+      }
+    ],
+    "quests": [
+      {
+        "file": "image(20261205-165407).webp",
+        "library_file_id": "libfile_020ff657aad08191b2aa46f6b1961427"
+      },
+      {
+        "file": "퀘스트_아이콘(1).webp",
+        "library_file_id": "libfile_a75c739de18c81919a322d1eb6f09dd2"
+      }
+    ],
+    "collection": [
+      {
+        "file": "도감_보상.webp",
+        "library_file_id": "libfile_03396003a0948191b4bd54d1920103c1"
+      },
+      {
+        "file": "물고기_도감.webp",
+        "library_file_id": "libfile_410af5b9b7948191a0303f3507663754"
+      },
+      {
+        "file": "태초의_룬_악시우스_2.webp",
+        "library_file_id": "libfile_ca13dc28e79c8191801ff054beb0596b"
+      },
+      {
+        "file": "마라톤_코인.png",
+        "library_file_id": "libfile_b205b6245ddc81918aff90c28c30d236"
+      }
+    ],
+    "prices": [
+      {
+        "file": "9강_강화석.png",
+        "library_file_id": "libfile_58d4aaf36a48819183d26d1eedfa9e70"
+      },
+      {
+        "file": "8강_강화석.png",
+        "library_file_id": "libfile_2ee2beb0cdd88191ab0da2b50c48a21c"
+      },
+      {
+        "file": "5강_강화석.png",
+        "library_file_id": "libfile_73205c8f1a4c8191b6cfccc20dac58e8"
+      },
+      {
+        "file": "4강_강화석.png",
+        "library_file_id": "libfile_9727f018a6f08191a260919427d7c2ce"
+      }
+    ]
+  },
+  "userCompositions": {
+    "guide": "노란 뉴비 캐릭터와 책.",
+    "content": "사용자 포털 건축물과 마그마 큐브.",
+    "growth": "검·지팡이와 전직관. 사용자가 3번째 사진을 전직관으로 지정.",
+    "trading": "제공한 두 상인이 거래하는 모습.",
+    "items": "큰 상자에 아이템들이 담겨 있고 일부는 주변에 걸려 있거나 바닥에 흩어진 모습. 참고 자료 총 13장.",
+    "quests": "게시판 앞에서 해당 분홍 머리 NPC가 퀘스트를 주는 느낌.",
+    "collection": "펼친 큰 책. 왼쪽 페이지에 태초의 룬 악시우스 2, 오른쪽 페이지에 마라톤 코인. 사용자 제공 3·4번째 사진.",
+    "prices": "제공한 네 강화석은 거래에 사용하는 재화."
+  },
+  "scope": {
+    "branch": "preview/homepage-redesign",
+    "baseCommit": "c781e72f0afa11097c59c91a828cd944388f5401",
+    "mainMustRemain": "05e5c236b16eb6c21e78554f9eb78202d43ce817",
+    "publish": "preview only; do not merge main"
+  }
+}
