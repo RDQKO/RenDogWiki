@@ -18,6 +18,7 @@ import WikiReadRenderer from '@/wiki/lib/WikiReadRenderer';
 import { extractHeadings } from '@/wiki/lib/extractHeadings';
 
 import CategoryTree from './CategoryTree';
+import CategoryLandingBanner from './CategoryLandingBanner';
 import Breadcrumb from './Breadcrumb';
 import NpcGrid from './NpcGrid';
 import HeadGrid from './HeadGrid';
@@ -2909,6 +2910,7 @@ export default function WikiPageInner({ user: initialUser }: Props) {
               }}
             >
               <div className={`doc-content-stage ${hold ? 'is-loading' : ''}`}>
+                <CategoryLandingBanner categories={categories} documentId={selectedDocId} />
                 {isFaq ? (
                   <FaqList
                     query={faqQuery}
