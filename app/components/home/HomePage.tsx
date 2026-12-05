@@ -83,8 +83,10 @@ export default function HomePage() {
             </div>
             <div className={styles.cardText}>
               {category.key === 'guide' && <span className={styles.cardBadge}>처음이라면 여기부터</span>}
-              <div className={styles.cardHeadline}><CategoryIcon kind={category.key} size={34} /><h3>{category.title}</h3></div>
-              <p>{category.description}</p>
+              <div className={styles.cardHeadline}>
+                <CategoryIcon kind={category.key} size={51} />
+                <div className={styles.cardCopy}><h3>{category.title}</h3><p>{category.description}</p></div>
+              </div>
             </div>
           </Link>)}
         </div>

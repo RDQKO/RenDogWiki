@@ -4,7 +4,7 @@ import content from '../../../public/images/home/categories/v5/content-0c7afea95
 import growth from '../../../public/images/home/categories/v5/growth-ba6ebb2f0c.webp';
 import trading from '../../../public/images/home/categories/v4/trading-7553185123.webp';
 import items from '../../../public/images/home/categories/v4/items-8a9b55e8b7.webp';
-import quests from '../../../public/images/home/categories/v5/quests-057445ae90.webp';
+import quests from '../../../public/images/home/categories/v6/quests-35a81963b8.webp';
 import collection from '../../../public/images/home/categories/v4/collection-1ce8e1df50.webp';
 import prices from '../../../public/images/home/categories/v4/prices-8268ac9945.webp';
 import heroLight from '../../../public/images/home/scenery/heroLight-718fbdadfe.webp';
