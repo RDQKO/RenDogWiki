@@ -31,7 +31,7 @@ function SearchAccent({ mirrored = false }: { mirrored?: boolean }) {
 }
 
 function CardArrow() {
-  return <span className={styles.cardArrow} aria-hidden="true"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m8 5 5 5-5 5" /></svg></span>;
+  return <span className={styles.cardArrow} aria-hidden="true"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m7.5 5 5 5-5 5" /></svg></span>;
 }
 
 export default function HomePage() {

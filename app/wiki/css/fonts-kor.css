@@ -156,3 +156,12 @@
   font-style: normal; 
   font-display: swap;
 }
+
+/* Compact subset of the existing Nanum Square Neo Heavy for fixed home/navigation headings. */
+@font-face {
+  font-family: 'RDWikiDisplay';
+  src: url('/fonts/home/rdwiki-display-home-v4.woff') format('woff');
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}

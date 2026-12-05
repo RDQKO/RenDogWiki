@@ -11,5 +11,5 @@ export default function CategoryIcon({ kind, size = 32, className }: {
   return <Image src={categoryIconImages[kind]} alt="" aria-hidden="true"
     className={className} width={size} height={size} unoptimized
     data-category-icon={kind}
-    style={{ display: 'block', flex: '0 0 auto', objectFit: 'contain', imageRendering: 'auto' }} />;
+    style={{ display: 'block', flex: '0 0 auto', objectFit: 'contain', imageRendering: kind === 'quests' || kind === 'collection' || kind === 'prices' ? 'pixelated' : 'auto' }} />;
 }

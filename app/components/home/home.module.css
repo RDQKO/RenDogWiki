@@ -1,10 +1,11 @@
 .page {
-  --home-paper: #fff; --home-text: #1b3023; --home-muted: #61715f; --home-card: #fcfdf9; --home-border: #dbe4d7;
+  --home-paper: #fff; --home-text: #12371b; --home-muted: #3f4b40; --home-card: #fcfdfb; --home-border: #d2ded2;
   position: relative; isolation: isolate; box-sizing: border-box; height: 100dvh; overflow-x: hidden; overflow-y: auto;
   padding-top: calc(var(--wiki-header-height) + 24px); color: var(--home-text); background: var(--home-paper);
   font-family: 'NanumSquareRound', system-ui, sans-serif; scrollbar-gutter: stable;
 }
 .page :where(a, button, input) { font-family: inherit; }
+.heroTitle, .heroQuestion, .sectionHeading h2, .cardHeadline h3 { font-family: 'RDWikiDisplay', 'NanumSquareNeo', system-ui, sans-serif; font-weight: 900; font-synthesis: none; }
 .main { position: relative; z-index: 2; width: min(1000px, calc(100% - 48px)); min-height: calc(100dvh - var(--wiki-header-height) - 24px); margin: auto; padding-bottom: 20px; display: flex; flex-direction: column; }
 .main::before { content: ''; position: absolute; inset: -25px -44px -20px; z-index: -1; pointer-events: none; background: linear-gradient(90deg, transparent, var(--home-paper) 40px, var(--home-paper) calc(100% - 40px), transparent); }
 .rail { position: fixed; z-index: 0; top: var(--wiki-header-height); bottom: 0; width: min(34vw, 520px); pointer-events: none; background-repeat: no-repeat; background-size: cover; }
@@ -14,9 +15,9 @@
 .hero::before { content: ''; position: absolute; z-index: -2; inset: 0; border-radius: inherit; background-image: var(--home-heroLight); background-size: cover; background-position: center 48%; }
 .hero::after { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: linear-gradient(90deg, #ffffff0a, #ffffffcd 32%, #ffffffc9 67%, #ffffff08), linear-gradient(0deg, #ffffff59, transparent 50%); }
 .eyebrow { margin: 0 0 2px; font-size: 13px; font-weight: 800; color: #345d33; letter-spacing: -.15px; }
-.heroTitle { display: flex; align-items: center; justify-content: center; gap: 15px; margin: 0; color: #235e26; font-size: 57px; font-weight: 1000; letter-spacing: -2px; line-height: 1.14; }
+.heroTitle { display: flex; align-items: center; justify-content: center; gap: 15px; margin: 0; color: #205b1b; font-size: 57px; font-weight: 900; letter-spacing: -2px; line-height: 1.14; }
 .heroTitle svg { width: 34px; height: 34px; flex-shrink: 0; } .mirroredLeaf { transform: scaleX(-1); }
-.heroQuestion { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 8px 0 17px; color: #244d29; font-size: 24px; font-weight: 900; line-height: 1.25; letter-spacing: -.7px; }
+.heroQuestion { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 8px 0 17px; color: #143c1b; font-size: 24px; font-weight: 900; line-height: 1.25; letter-spacing: -.7px; }
 .heroQuestion > svg { width: 27px; height: 23px; flex-shrink: 0; color: #9dc15f; }
 .mirroredAccent { transform: scaleX(-1); }
 .heroSearch { position: relative; z-index: 30; width: min(740px, 100%); }
@@ -28,7 +29,7 @@
 .allDocuments { display: inline-flex; gap: 18px; align-items: center; padding: 7px 13px; border: 1px solid var(--home-border); border-radius: 999px; color: #457547; background: var(--home-paper); font-size: 12px; font-weight: 800; text-decoration: none; }
 .allDocuments:hover { border-color: #8fb187; background: #f1f7eb; }
 .categoryGrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 16px; }
-.categoryCard { position: relative; isolation: isolate; display: flex; align-items: center; min-width: 0; min-height: 104px; box-sizing: border-box; padding: 16px 21px; overflow: hidden; border: 1px solid var(--home-border); border-radius: 17px; color: inherit; background: linear-gradient(100deg, var(--home-card) 45%, var(--home-art-tint, #f4f8ee)); text-decoration: none; box-shadow: 0 2px 5px #324b2604; transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease; }
+.categoryCard { position: relative; isolation: isolate; display: flex; align-items: center; min-width: 0; min-height: 104px; box-sizing: border-box; padding: 16px 21px; overflow: hidden; border: 1px solid var(--home-border); border-radius: 17px; color: inherit; background: var(--home-card); text-decoration: none; box-shadow: 0 1px 3px #18371e05; transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease; }
 .categoryCard:hover { transform: translateY(-1px); border-color: #a6c18c; box-shadow: 0 6px 20px #365c2612; }
 .categoryCard:focus-visible, .allDocuments:focus-visible { outline: 3px solid #79ab65; outline-offset: 3px; }
 .categoryCard[aria-disabled='true'] { opacity: .55; cursor: default; }
@@ -40,15 +41,15 @@
 .cardText { position: relative; max-width: 77%; }
 .cardHeadline { display: flex; align-items: center; gap: 12px; }
 .cardHeadline > [data-category-icon] { flex: 0 0 auto; }
-.cardHeadline h3 { margin: 0; font-size: 23px; font-weight: 900; letter-spacing: -.8px; line-height: 1.3; white-space: nowrap; text-shadow: 0 1px 5px var(--home-card), 0 1px 8px var(--home-card); }
-.cardText p { margin: 4px 0 0 46px; color: var(--home-muted); font-size: 13px; font-weight: 600; line-height: 1.35; text-shadow: 0 1px 5px var(--home-card), 0 1px 7px var(--home-card); }
+.cardHeadline h3 { margin: 0; font-size: 23px; font-weight: 900; letter-spacing: -.8px; line-height: 1.3; white-space: nowrap; }
+.cardText p { margin: 4px 0 0 46px; color: var(--home-muted); font-size: 13px; font-weight: 700; line-height: 1.35; }
 .cardBadge { display: table; margin: -4px 0 3px 46px; padding: 1px 7px; border-radius: 5px; background: #e5f0d4; color: #46752f; font-size: 10px; font-weight: 800; line-height: 1.25; }
 .cardArrow { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 27px; width: 27px; height: 27px; margin-left: 1px; border: 1px solid #d1dfcc; border-radius: 50%; color: #487a3b; background: #fffefa; box-sizing: border-box; }
 .cardArrow svg { display: block; width: 16px; height: 16px; flex: 0 0 auto; }
 .guideCard { grid-column: 1 / -1; background: linear-gradient(100deg, #f1f8e9 0%, var(--home-card) 54%, #eef5e6); }
 .guideCard .cardArt { width: 58%; }
 .guideCard .cardArt img { object-position: right 78%; }
-.guideCard .cardHeadline h3 { color: #294d2a; }
+.guideCard .cardHeadline h3 { color: #123b1b; }
 .footer { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: auto; padding: 25px 4px 40px; border-top: 1px solid var(--home-border); }
 .footerBrand { display: flex; flex-direction: column; gap: 8px; }
 .footerBrand a { display: inline-flex; } .footerLogo { width: 155px; height: auto; }

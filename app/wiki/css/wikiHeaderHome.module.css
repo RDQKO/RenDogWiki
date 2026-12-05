@@ -16,7 +16,7 @@
 .navLink {
   display: inline-flex; align-items: center; justify-content: center; gap: 7px;
   padding: 9px 10px; white-space: nowrap; text-decoration: none; color: var(--foreground);
-  border-radius: 11px; font-size: 14px; font-weight: 800; line-height: 1.2;
+  border-radius: 11px; font-family: 'RDWikiDisplay', 'NanumSquareNeo', system-ui, sans-serif; font-size: 14px; font-weight: 900; line-height: 1.2;
   transition: background .16s ease, color .16s ease;
 }
 .navLink [data-category-icon] { flex-shrink: 0; }
