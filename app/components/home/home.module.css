@@ -43,13 +43,14 @@
 .cardHeadline > [data-category-icon] { flex: 0 0 auto; }
 .cardHeadline h3 { margin: 0; font-size: 23px; font-weight: 900; letter-spacing: -.8px; line-height: 1.3; white-space: nowrap; }
 .cardText p { margin: 4px 0 0 46px; color: var(--home-muted); font-size: 13px; font-weight: 700; line-height: 1.35; }
-.cardBadge { display: table; margin: -4px 0 3px 46px; padding: 1px 7px; border-radius: 5px; background: #e5f0d4; color: #46752f; font-size: 10px; font-weight: 800; line-height: 1.25; }
-.cardArrow { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 27px; width: 27px; height: 27px; margin-left: 1px; border: 1px solid #d1dfcc; border-radius: 50%; color: #487a3b; background: #fffefa; box-sizing: border-box; }
-.cardArrow svg { display: block; width: 16px; height: 16px; flex: 0 0 auto; }
-.guideCard { grid-column: 1 / -1; background: linear-gradient(100deg, #f1f8e9 0%, var(--home-card) 54%, #eef5e6); }
+.cardBadge { display: inline-flex; align-items: center; gap: 7px; margin: 0 0 6px 50px; padding: 3px 9px 3px 5px; border-radius: 4px; background: linear-gradient(90deg, #acd15d 0 18px, #42853a 18px, #3b7d35 100%); color: #fff; font-size: 12px; font-weight: 800; line-height: 1.25; }
+.cardBadge::before { content: ''; width: 7px; height: 10px; flex: 0 0 7px; border-inline: 2px solid #5a7a28; box-sizing: border-box; }
+.guideCard { grid-column: 1 / -1; min-height: 124px; padding: 18px 24px; background: linear-gradient(100deg, #f1f8e9 0%, var(--home-card) 54%, #eef5e6); }
 .guideCard .cardArt { width: 58%; }
 .guideCard .cardArt img { object-position: right 78%; }
-.guideCard .cardHeadline h3 { color: #123b1b; }
+.guideCard .cardHeadline h3 { color: #123b1b; font-size: 27px; }
+.guideCard .cardHeadline > [data-category-icon] { width: 38px; height: 38px; }
+.guideCard .cardText p { margin-left: 50px; font-size: 14px; }
 .footer { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-top: auto; padding: 25px 4px 40px; border-top: 1px solid var(--home-border); }
 .footerBrand { display: flex; flex-direction: column; gap: 8px; }
 .footerBrand a { display: inline-flex; } .footerLogo { width: 155px; height: auto; }
@@ -72,10 +73,9 @@
 :global(:root[data-theme='dark']) .eyebrow { color: #bdd6a6; }
 :global(:root[data-theme='dark']) .heroSearch :global(.search-bar) { background: #1b3127f5; border-color: #5b7b4d; }
 :global(:root[data-theme='dark']) .cardArt { filter: brightness(.9); }
-:global(:root[data-theme='dark']) .cardBadge { background: #355235; color: #d5e6ba; }
+:global(:root[data-theme='dark']) .cardBadge { background: linear-gradient(90deg, #b4d36c 0 18px, #447b39 18px, #365f30 100%); color: #fff; }
 :global(:root[data-theme='dark']) .guideCard { background: linear-gradient(100deg, #223b28, var(--home-card)); }
 :global(:root[data-theme='dark']) .guideCard .cardHeadline h3 { color: #e1edce; }
-:global(:root[data-theme='dark']) .cardArrow { background: #203a2d; border-color: #547247; color: #d4e7b1; }
 :global(:root[data-theme='dark']) .allDocuments { color: #c3dbad; }
 :global(:root[data-theme='dark']) .allDocuments:hover,
 :global(:root[data-theme='dark']) .communityLink:hover { background: #27412e; }
@@ -98,13 +98,17 @@
   .categoryCard { min-height: 100px; padding: 16px 19px; }
   .cardHeadline h3 { font-size: 21px; }
   .cardText p { font-size: 12px; }
-  .guideCard { grid-column: auto; }
+  .guideCard { grid-column: auto; min-height: 120px; padding: 16px 19px; }
   .guideCard .cardArt { width: 65%; }
-  .cardArt { width: 65%; } .cardHeadline { gap: 8px; } .cardArrow { width: 25px; height: 25px; flex-basis: 25px; }
-  .cardText p, .cardBadge { margin-left: 42px; }
+  .guideCard .cardHeadline h3 { font-size: 25px; }
+  .guideCard .cardHeadline > [data-category-icon] { width: 36px; height: 36px; }
+  .guideCard .cardText p { margin-left: 44px; font-size: 13px; }
+  .cardBadge { margin-left: 44px; font-size: 11px; }
+  .cardArt { width: 65%; } .cardHeadline { gap: 8px; }
+  .cardText p { margin-left: 42px; }
   .footer { padding: 22px 0 72px; gap: 15px; flex-wrap: wrap; }
   .footerLogo { width: 145px; } .communityLinks { gap: 7px; } .communityLink { width: 34px; height: 34px; }
 }
 @media (prefers-reduced-motion: reduce) { .categoryCard, .cardArt img, .communityLink { transition: none; } }
 
-@media (max-width: 380px) { .cardHeadline h3 { font-size: 19px; } .cardHeadline > [data-category-icon] { width: 29px; height: 29px; } .cardText p { margin-left: 37px; font-size: 11px; } .cardBadge { margin-left: 37px; font-size: 10px; } .heroTitle { font-size: 42px; gap: 7px; } .heroQuestion { gap: 4px; font-size: 19px; } .heroQuestion > svg { width: 21px; } }
+@media (max-width: 380px) { .cardHeadline h3 { font-size: 19px; } .cardHeadline > [data-category-icon] { width: 29px; height: 29px; } .cardText p { margin-left: 37px; font-size: 11px; } .guideCard .cardHeadline h3 { font-size: 23px; } .guideCard .cardHeadline > [data-category-icon] { width: 34px; height: 34px; } .guideCard .cardText p, .cardBadge { margin-left: 42px; } .heroTitle { font-size: 42px; gap: 7px; } .heroQuestion { gap: 4px; font-size: 19px; } .heroQuestion > svg { width: 21px; } }

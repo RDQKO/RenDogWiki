@@ -1,0 +1,83 @@
+{
+  "revision": 5,
+  "dateKST": "2026-12-06",
+  "previousManifest": "docs/design/home-assets-v4-20261206.json",
+  "scope": "Preview branch only. No main merge or production promotion.",
+  "requests": [
+    "Remove the arrow decorations from all nine category link cards; keep the whole card as the link.",
+    "Use the supplied reference for a saturated green first-visit badge. Make the guide card and its type modestly larger.",
+    "Growth: remove the advancement NPC, put a single larger anvil in its position, and make the sword and staff moderately more prominent with margins.",
+    "Content: remove the magma cube only.",
+    "Quests, final user correction: use the ORIGINAL Minecraft rendering and NPC identity. EMPTY hands, relaxed natural standing pose in front of the noticeboard. No held quest book or other prop. The book-offering variant was rejected and is not used."
+  ],
+  "interface": {
+    "guideMinHeight": {
+      "desktop": 124,
+      "mobile": 120,
+      "previously": {
+        "desktop": 104,
+        "mobile": 100
+      }
+    },
+    "guideTitleSize": {
+      "desktop": 27,
+      "mobile": 25,
+      "compact": 23
+    },
+    "guideDescriptionSize": {
+      "desktop": 14,
+      "mobile": 13
+    },
+    "categoryArrows": false,
+    "badgeText": "처음이라면 여기부터"
+  },
+  "references": [
+    {
+      "file": "image(20261205-201208).webp",
+      "library_file_id": "libfile_d238cd2c439481918ff84f90d14f4dd9",
+      "role": "Arrow removal target"
+    },
+    {
+      "file": "image(20261205-201243).webp",
+      "library_file_id": "libfile_1af6e5f9d060819193cb3329b63d4c04",
+      "role": "Guide badge color and emphasis"
+    }
+  ],
+  "generation": {
+    "mode": "Built-in image generation edit",
+    "output": "960×320 WebP, quality 80; versioned SHA-256 filename",
+    "selectedAssets": [
+      {
+        "key": "growth",
+        "path": "public/images/home/categories/v5/growth-ba6ebb2f0c.webp",
+        "replaces": "public/images/home/categories/v4/growth-3c03c4d8b5.webp",
+        "width": 960,
+        "height": 320,
+        "bytes": 45126,
+        "sha256": "ba6ebb2f0ca5beb1748196b771019e75ccd15d00e16ef4cb0402ecd26a1c71ca",
+        "prompt": "Use case: precise-object-edit. Edit this existing wide 3:1 Minecraft wiki banner. Keep the same clean Minecraft cuboid geometry, pixel textures, sunny smithy courtyard, cobblestone paving, oak wall, lantern, blue sky and quiet left half. Remove the white/red/black armored NPC completely. Move the single gray Minecraft anvil from the far right into the former NPC position, in front of the weapon rack, making the anvil clearly visible and moderately larger. There must be exactly one anvil and no people. Preserve the distinctive fiery orange-red sword and silver/cyan magic staff on the wooden rack. Make these main tools about 15 percent larger and more prominent than in the input, arranged with the anvil as a balanced group on the right half. Keep comfortable top, bottom and side breathing space; do not fill the banner edge to edge or cut off sword, staff or anvil. Preserve the environment and render style; change only the requested NPC/anvil placement and tool emphasis. No text, UI, icons, logos, watermark, extra objects or magical particle clutter."
+      },
+      {
+        "key": "content",
+        "path": "public/images/home/categories/v5/content-0c7afea954.webp",
+        "replaces": "public/images/home/categories/v4/content-c51e76ad2b.webp",
+        "width": 960,
+        "height": 320,
+        "bytes": 54768,
+        "sha256": "0c7afea95435db0193af6237ce4a2e03792eeb509c00150dcaf2b8e076e036e3",
+        "prompt": "Use case: precise-object-edit. Remove only the dark red magma cube with glowing yellow eyes in the bottom-right foreground of this existing wide 3:1 Minecraft wiki banner. Restore the cobblestone ground, paving pattern and natural lighting behind it seamlessly. Keep the blue portal, gray ruined stone arch, steps, torches, trees, blue sky, camera, composition, scale, clean Minecraft voxel geometry and pixel textures unchanged. Do not add a replacement creature, character, object, text, UI, logo or watermark. This is a targeted object removal; preserve the rest of the scenic banner."
+      },
+      {
+        "key": "quests",
+        "path": "public/images/home/categories/v5/quests-057445ae90.webp",
+        "replaces": "public/images/home/categories/v4/quests-e3daed408e.webp",
+        "width": 960,
+        "height": 320,
+        "bytes": 47578,
+        "sha256": "057445ae90952724a3b719b540509e65d697e849ea037d1eb47a34b23e4cdf4f",
+        "prompt": "Use case: precise-object-edit. Make a minimal local correction to this EXACT existing Minecraft banner. Remove the green book from the NPC's hand completely. Lower that extended arm so both EMPTY hands and both straight cuboid Minecraft arms rest naturally beside the body in a relaxed idle quest-giver stance. Keep the NPC standing just in front of the wooden quest noticeboard, slightly angled toward the viewer. Keep the very same Minecraft NPC model, square head, original flat pixel face/eyes, blocky pink hair and hair texture, black jacket, pale pink shirt, black shorts, pale legs, black boots and body proportions EXACTLY as in this input. Preserve the original rendering style: actual Minecraft 3D cuboids with flat pixel textures, not an anime illustration or doll. Preserve all surrounding village architecture, noticeboard with two pinned parchment sheets, perspective, framing, daylight, color palette and pixel texture treatment. No style transformation. No new props. Do NOT put a book, scroll, paper, sign, tool or any object in either hand. Do NOT make hands cup together or hold an imaginary book. No oversized anime eyes, rounded limbs, painted hair, smooth glossy toy materials, text, floating quest symbols, UI or watermark. The intended result is simply the ORIGINAL Minecraft NPC naturally waiting by the quest board with EMPTY relaxed hands, with every other element unchanged."
+      }
+    ]
+  },
+  "unchanged": "All six other scene banners, nine category icons, order and representative links, search, side scenery, footer and shared FAQ detail modal."
+}

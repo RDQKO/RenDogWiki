@@ -70,7 +70,7 @@ test('home contains nine illustrated cards, side scenery, search and the origina
   assert.deepEqual(cards.map(card => card.querySelector('img[data-category-icon]').dataset.categoryIcon), Array.from(links, item => item.key));
   assert.ok(cards[0].classList.contains('guideCard'));
   assert.ok(cards.slice(1).every(card => !card.classList.contains('guideCard')));
-  assert.ok(cards.every(card => card.querySelector('h3 + .cardArrow svg path')));
+  assert.equal(page.querySelector('.cardArrow'), null);
   assert.equal(page.querySelectorAll('[data-home-hero] h1 svg').length, 2);
   assert.equal(page.querySelectorAll('[data-home-hero] h2 svg').length, 2);
   assert.equal(page.querySelectorAll('[data-home-rail]').length, 2);

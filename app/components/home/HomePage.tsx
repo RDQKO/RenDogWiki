@@ -30,10 +30,6 @@ function SearchAccent({ mirrored = false }: { mirrored?: boolean }) {
   </svg>;
 }
 
-function CardArrow() {
-  return <span className={styles.cardArrow} aria-hidden="true"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="m7.5 5 5 5-5 5" /></svg></span>;
-}
-
 export default function HomePage() {
   const { user } = useAuth();
   const categories = useSiteNavigation();
@@ -87,7 +83,7 @@ export default function HomePage() {
             </div>
             <div className={styles.cardText}>
               {category.key === 'guide' && <span className={styles.cardBadge}>처음이라면 여기부터</span>}
-              <div className={styles.cardHeadline}><CategoryIcon kind={category.key} size={34} /><h3>{category.title}</h3><CardArrow /></div>
+              <div className={styles.cardHeadline}><CategoryIcon kind={category.key} size={34} /><h3>{category.title}</h3></div>
               <p>{category.description}</p>
             </div>
           </Link>)}
