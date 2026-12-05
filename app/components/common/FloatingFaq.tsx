@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ModalCard } from './Modal';
+import { FaqDetailModal } from '@/components/wiki/FaqDetailModal';
 import { recordFaqView } from '@/wiki/lib/faqView';
 import styles from './floatingFaq.module.css';
 
@@ -140,14 +140,11 @@ export default function FloatingFaq() {
       <button ref={toggleRef} type="button" className={styles.toggle} onClick={() => setOpen(value => !value)}
         aria-expanded={open} aria-controls="floating-faq-panel"><QuestionMark /><span>자주 묻는 질문</span><Chevron open={open} /></button>
     </div>
-    <ModalCard open={Boolean(selected)} onClose={closeAnswer} title={selected?.title ?? '자주 묻는 질문'} width={660}>
-      {selected && <div className={styles.detail} data-faq-detail={selected.id}>
-        <span className={styles.answerLabel}>답변</span>
-        {answerLoading === selected.id ? <p role="status">답변을 불러오는 중입니다.</p>
-          : answerError === selected.id ? <div role="alert"><p>답변을 불러오지 못했습니다.</p><button type="button" className="rd-btn" onClick={() => void openQuestion(selected)}>다시 시도</button></div>
-            : <p className={styles.answerText}>{answers[selected.id]}</p>}
-        {selected.tags.length > 0 && <div className={styles.tags}>{selected.tags.map(tag => <span key={tag}>#{tag}</span>)}</div>}
-      </div>}
-    </ModalCard>
+    {selected && <FaqDetailModal
+      sel={{ ...selected, content: answers[selected.id] ?? '', uploader: '' }}
+      onClose={closeAnswer} loading={answerLoading === selected.id}
+      error={answerError === selected.id ? '답변을 불러오지 못했습니다.' : ''}
+      onRetry={() => void openQuestion(selected)} />}
+
   </>;
 }

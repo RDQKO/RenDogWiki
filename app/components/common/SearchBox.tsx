@@ -30,7 +30,7 @@ import {
   type KeyboardEventHandler,
 } from 'react';
 import { useRouter } from 'next/navigation';
-import { createPortal } from 'react-dom';
+import { FaqDetailModal, type FaqItem } from '@/components/wiki/FaqDetailModal';
 
 import { toProxyUrl } from '@lib/cdn';
 import {
@@ -67,16 +67,6 @@ type DocResult = {
     | 'heading'
     | 'body'
     | null;
-};
-
-type FaqItem = {
-  id: number;
-  title: string;
-  content: string;
-  tags: string[];
-  uploader: string;
-  created_at?: string;
-  updated_at?: string;
 };
 
 type QuestNpcResult = {
@@ -530,11 +520,6 @@ export default function SearchBox({
     null,
   );
 
-  const [
-    portalReady,
-    setPortalReady,
-  ] = useState(false);
-
   const inputRef =
     useRef<HTMLInputElement | null>(
       null,
@@ -672,62 +657,6 @@ export default function SearchBox({
         syncSearchCommitSession,
       ],
     );
-
-  useEffect(() => {
-    setPortalReady(true);
-
-    return () => {
-      setPortalReady(false);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!faqView) {
-      return;
-    }
-
-    const previousOverflow =
-      document.body.style.overflow;
-    const previousPaddingRight =
-      document.body.style.paddingRight;
-
-    const scrollbarWidth =
-      window.innerWidth -
-      document.documentElement.clientWidth;
-
-    document.body.style.overflow =
-      'hidden';
-
-    if (scrollbarWidth > 0) {
-      document.body.style.paddingRight =
-        `${scrollbarWidth}px`;
-    }
-
-    const onKeyDown = (
-      event: KeyboardEvent,
-    ) => {
-      if (event.key === 'Escape') {
-        setFaqView(null);
-      }
-    };
-
-    window.addEventListener(
-      'keydown',
-      onKeyDown,
-    );
-
-    return () => {
-      document.body.style.overflow =
-        previousOverflow;
-      document.body.style.paddingRight =
-        previousPaddingRight;
-
-      window.removeEventListener(
-        'keydown',
-        onKeyDown,
-      );
-    };
-  }, [faqView]);
 
   useEffect(() => {
     const onSearchQueryRequest = (
@@ -1944,95 +1873,7 @@ export default function SearchBox({
         ) : null}
       </div>
 
-      {portalReady && faqView
-        ? createPortal(
-            <div
-              className="search-faq-modal-backdrop"
-              role="presentation"
-              onMouseDown={(event) => {
-                /*
-                 * 백드롭 클릭은 FAQ 모달만 닫는다.
-                 * 이벤트가 document의 검색창 외부 클릭 감지까지 전달되면
-                 * 유지 중인 검색 결과도 함께 닫히므로 여기서 전파를 막는다.
-                 */
-                event.stopPropagation();
-
-                if (
-                  event.target ===
-                  event.currentTarget
-                ) {
-                  setFaqView(null);
-                }
-              }}
-            >
-              <article
-                className="search-faq-modal"
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="search-faq-modal-title"
-                onMouseDown={(event) => {
-                  event.stopPropagation();
-                }}
-              >
-                <header className="search-faq-modal-header">
-                  <span
-                    className="search-faq-modal-icon"
-                    aria-hidden="true"
-                  >
-                    Q
-                  </span>
-
-                  <h3 id="search-faq-modal-title">
-                    {faqView.title}
-                  </h3>
-
-                  <button
-                    type="button"
-                    className="search-faq-modal-close"
-                    onClick={() => {
-                      setFaqView(null);
-                    }}
-                    aria-label="질문 닫기"
-                  >
-                    ×
-                  </button>
-                </header>
-
-                <div className="search-faq-modal-answer">
-                  <span
-                    className="search-faq-modal-icon is-answer"
-                    aria-hidden="true"
-                  >
-                    A
-                  </span>
-
-                  <p>
-                    {faqView.content}
-                  </p>
-                </div>
-
-                {faqView.tags?.length >
-                0 ? (
-                  <div className="search-faq-modal-tags">
-                    {faqView.tags.map(
-                      (
-                        tag,
-                        index,
-                      ) => (
-                        <span
-                          key={`${tag}-${index}`}
-                        >
-                          #{tag}
-                        </span>
-                      ),
-                    )}
-                  </div>
-                ) : null}
-              </article>
-            </div>,
-            document.body,
-          )
-        : null}
+      {faqView && <FaqDetailModal sel={faqView} onClose={() => setFaqView(null)} />}
     </>
   );
 }

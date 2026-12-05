@@ -1,0 +1,206 @@
+{
+  "revision": 3,
+  "dateKST": "2026-12-05",
+  "generator": "image_gen",
+  "artDirection": "Full scenic Minecraft backgrounds with moderate detail and varied natural colors; separate transparent illustrated icons.",
+  "assets": [
+    {
+      "type": "background",
+      "key": "guide",
+      "prompt": "Edit this banner for a very compact wide category card. Preserve the attractive Minecraft village illustration style, blue sky, warm cottage and friendly explorer with map. Recompose as an extra-wide panoramic 6:1 banner, with a beautiful environmental background across the entire image, not an isolated object. Make the explorer noticeably smaller and frame him from the chest up on the far right, with his complete hat, entire face and the map all contained within the middle 55 percent of the image height, leaving generous sky above and road below. Keep the environment simple and spacious, just one cottage and direction sign, no dense foliage. Quiet left half for HTML text. Natural sky blue, honey wood, cream stone and small green accents, no green color wash. No text, UI, labels, card borders or watermark. The key objective is to show the explorer clearly in a low-height horizontal card without enlarging the card.",
+      "path": "public/images/home/categories/v3/guide-400fcf3951.webp",
+      "bytes": 24594,
+      "width": 960,
+      "height": 320,
+      "alpha": false,
+      "original": "exec-6e2613a9-2458-416a-a4ef-fb5332538ca6.png"
+    },
+    {
+      "type": "background",
+      "key": "server",
+      "prompt": "Use case: stylized-concept. Create ONE finished full-background Minecraft RPG wiki category banner illustration, wide 3:1 landscape. Charming clear block-built Minecraft forms and tasteful lightly painted game illustration, matching a bright friendly wiki concept. A real attractive environmental scene fills the whole rectangle: ground, sky or architecture, moderate detail and spacious composition. Put the large easily recognizable subject group in the right half, with a quiet low-detail left half for HTML text. Distinct clean color blocks, soft ordinary daylight, warm wood and cream stone with blue sky; green is only one accent, not a green color wash. About one background building or wall and a few contextual details, no crowded panorama, dense foliage or piles of small props. No photorealistic texture, heavy bloom, cinematic god rays or excessive detail. Not an isolated product, not a transparent cutout. No text, watermark, UI or drawn card border.\n\nA well-made open handbook and a brass compass sit on an oak bench on the right. Behind them stands a simple timber-framed village hall and notice board beside an open pale cobblestone courtyard, blue sky and one red banner. Warm honey oak, cream paper, muted blue and brass colors. A beautiful simple Minecraft village setting, spacious, clear and welcoming.",
+      "path": "public/images/home/categories/v3/server-05156d3ede.webp",
+      "bytes": 40640,
+      "width": 960,
+      "height": 320,
+      "alpha": false,
+      "original": "exec-36db9099-a390-45a1-827c-c31c6624a690.png"
+    },
+    {
+      "type": "background",
+      "key": "content",
+      "prompt": "Use case: stylized-concept. Create ONE finished full-background Minecraft RPG wiki category banner illustration, wide 3:1 landscape. Charming clear block-built Minecraft forms and tasteful lightly painted game illustration, matching a bright friendly wiki concept. A real attractive environmental scene fills the whole rectangle: ground, sky or architecture, moderate detail and spacious composition. Put the large easily recognizable subject group in the right half, with a quiet low-detail left half for HTML text. Distinct clean color blocks, soft ordinary daylight, warm wood and cream stone with blue sky; green is only one accent, not a green color wash. About one background building or wall and a few contextual details, no crowded panorama, dense foliage or piles of small props. No photorealistic texture, heavy bloom, cinematic god rays or excessive detail. Not an isolated product, not a transparent cutout. No text, watermark, UI or drawn card border.\n\nA strong violet Nether portal set in a gray block-stone ruined arch on the right, a small dark dragon perched beside it, a couple of warm lanterns. A simple rocky courtyard opens across the left with blue dusk sky behind. Purple, slate gray, indigo and small amber lights. A restrained adventurous Minecraft dungeon scene; portal is the focal point and the background is legible, not crowded.",
+      "path": "public/images/home/categories/v3/content-7e9b0ab00c.webp",
+      "bytes": 32772,
+      "width": 960,
+      "height": 320,
+      "alpha": false,
+      "original": "exec-4752cef9-8470-4fb7-badd-4fb357f79d21.png"
+    },
+    {
+      "type": "background",
+      "key": "growth",
+      "prompt": "Use case: stylized-concept. Create ONE finished full-background Minecraft RPG wiki category banner illustration, wide 3:1 landscape. Charming clear block-built Minecraft forms and tasteful lightly painted game illustration, matching a bright friendly wiki concept. A real attractive environmental scene fills the whole rectangle: ground, sky or architecture, moderate detail and spacious composition. Put the large easily recognizable subject group in the right half, with a quiet low-detail left half for HTML text. Distinct clean color blocks, soft ordinary daylight, warm wood and cream stone with blue sky; green is only one accent, not a green color wash. About one background building or wall and a few contextual details, no crowded panorama, dense foliage or piles of small props. No photorealistic texture, heavy bloom, cinematic god rays or excessive detail. Not an isolated product, not a transparent cutout. No text, watermark, UI or drawn card border.\n\nA steel-gray anvil and a red-and-cyan enchanting table with a floating open cream book are the main objects on the right in a simple Minecraft craftsman's workshop. One warm oak wall, a wide blue-sky window and a small copper lantern form the background. Slate, warm amber wood, cream, red cloth and turquoise details, spacious and balanced, minimal other tools.",
+      "path": "public/images/home/categories/v3/growth-437735864b.webp",
+      "bytes": 24278,
+      "width": 960,
+      "height": 320,
+      "alpha": false,
+      "original": "exec-80eebcc2-093b-4c85-a5e6-92b5f0f9e761.png"
+    },
+    {
+      "type": "background",
+      "key": "trading",
+      "prompt": "Use case: stylized-concept. Create ONE finished full-background Minecraft RPG wiki category banner illustration, wide 3:1 landscape. Charming clear block-built Minecraft forms and tasteful lightly painted game illustration, matching a bright friendly wiki concept. A real attractive environmental scene fills the whole rectangle: ground, sky or architecture, moderate detail and spacious composition. Put the large easily recognizable subject group in the right half, with a quiet low-detail left half for HTML text. Distinct clean color blocks, soft ordinary daylight, warm wood and cream stone with blue sky; green is only one accent, not a green color wash. About one background building or wall and a few contextual details, no crowded panorama, dense foliage or piles of small props. No photorealistic texture, heavy bloom, cinematic god rays or excessive detail. Not an isolated product, not a transparent cutout. No text, watermark, UI or drawn card border.\n\nA small Minecraft market stall with one clear red-and-cream striped awning is on the right of a quiet village square. A wooden chest, one large bright emerald and a few gold coins on its counter. Behind: a simple sandstone house and a slice of clear blue sky. Cheerful coral red, warm honey wood, cream and emerald accents, not a busy bazaar.",
+      "path": "public/images/home/categories/v3/trading-afc9a3e53b.webp",
+      "bytes": 28846,
+      "width": 960,
+      "height": 320,
+      "alpha": false,
+      "original": "exec-5d30d3cf-a8c3-4453-a173-ff060617f0b0.png"
+    },
+    {
+      "type": "background",
+      "key": "items",
+      "prompt": "Use case: stylized-concept. Create ONE finished full-background Minecraft RPG wiki category banner illustration, wide 3:1 landscape. Charming clear block-built Minecraft forms and tasteful lightly painted game illustration, matching a bright friendly wiki concept. A real attractive environmental scene fills the whole rectangle: ground, sky or architecture, moderate detail and spacious composition. Put the large easily recognizable subject group in the right half, with a quiet low-detail left half for HTML text. Distinct clean color blocks, soft ordinary daylight, warm wood and cream stone with blue sky; green is only one accent, not a green color wash. About one background building or wall and a few contextual details, no crowded panorama, dense foliage or piles of small props. No photorealistic texture, heavy bloom, cinematic god rays or excessive detail. Not an isolated product, not a transparent cutout. No text, watermark, UI or drawn card border.\n\nA bright cyan diamond sword leans against a warm wooden storage chest, with one cyan chestplate hanging behind, all prominently grouped on the right. A simple pale gray stone armory wall with a broad blue-sky window and an oak floor forms the scene. Strong turquoise and warm brown against cream stone; well organized, light, restrained decoration. Clear Minecraft equipment imagery with an actual room background.",
+      "path": "public/images/home/categories/v3/items-c7364f6086.webp",
+      "bytes": 28442,
+      "width": 960,
+      "height": 320,
+      "alpha": false,
+      "original": "exec-1ab593bf-d1de-4b87-aece-fa1818675e4a.png"
+    },
+    {
+      "type": "background",
+      "key": "quests",
+      "prompt": "Use case: stylized-concept. Create ONE finished full-background Minecraft RPG wiki category banner illustration, wide 3:1 landscape. Charming clear block-built Minecraft forms and tasteful lightly painted game illustration, matching a bright friendly wiki concept. A real attractive environmental scene fills the whole rectangle: ground, sky or architecture, moderate detail and spacious composition. Put the large easily recognizable subject group in the right half, with a quiet low-detail left half for HTML text. Distinct clean color blocks, soft ordinary daylight, warm wood and cream stone with blue sky; green is only one accent, not a green color wash. About one background building or wall and a few contextual details, no crowded panorama, dense foliage or piles of small props. No photorealistic texture, heavy bloom, cinematic god rays or excessive detail. Not an isolated product, not a transparent cutout. No text, watermark, UI or drawn card border.\n\nA wooden adventurer's notice board with a large cream parchment and a red wax seal stands on the right beside a warmly lit oak cottage. An open cobblestone path and pale blue sky fill the simple village background, with a small travel bag at the board's foot. Honey wood, cream parchment, terracotta roof and a strong small red accent. A charming calm Minecraft village scene, no characters and no written text.",
+      "path": "public/images/home/categories/v3/quests-c350bf8081.webp",
+      "bytes": 34098,
+      "width": 960,
+      "height": 320,
+      "alpha": false,
+      "original": "exec-e9273067-60c4-47d1-820a-a3ad6a1f6753.png"
+    },
+    {
+      "type": "background",
+      "key": "collection",
+      "prompt": "Use case: stylized-concept. Create ONE finished full-background Minecraft RPG wiki category banner illustration, wide 3:1 landscape. Charming clear block-built Minecraft forms and tasteful lightly painted game illustration, matching a bright friendly wiki concept. A real attractive environmental scene fills the whole rectangle: ground, sky or architecture, moderate detail and spacious composition. Put the large easily recognizable subject group in the right half, with a quiet low-detail left half for HTML text. Distinct clean color blocks, soft ordinary daylight, warm wood and cream stone with blue sky; green is only one accent, not a green color wash. About one background building or wall and a few contextual details, no crowded panorama, dense foliage or piles of small props. No photorealistic texture, heavy bloom, cinematic god rays or excessive detail. Not an isolated product, not a transparent cutout. No text, watermark, UI or drawn card border.\n\nA thick blue bestiary book lies open on a warm wooden reading desk on the right, beside one pale spotted monster egg and one small translucent friendly green slime cube. A simple cream-stone study wall, one shelf with only three books and a wide blue-sky window form the backdrop. Royal blue, parchment cream, muted violet and a little bright green, cozy and spacious Minecraft library illustration.",
+      "path": "public/images/home/categories/v3/collection-5f1869d8a0.webp",
+      "bytes": 25918,
+      "width": 960,
+      "height": 320,
+      "alpha": false,
+      "original": "exec-5770fc86-6198-4396-a204-8e0210c632ca.png"
+    },
+    {
+      "type": "background",
+      "key": "prices",
+      "prompt": "Use case: stylized-concept. Create ONE finished full-background Minecraft RPG wiki category banner illustration, wide 3:1 landscape. Charming clear block-built Minecraft forms and tasteful lightly painted game illustration, matching a bright friendly wiki concept. A real attractive environmental scene fills the whole rectangle: ground, sky or architecture, moderate detail and spacious composition. Put the large easily recognizable subject group in the right half, with a quiet low-detail left half for HTML text. Distinct clean color blocks, soft ordinary daylight, warm wood and cream stone with blue sky; green is only one accent, not a green color wash. About one background building or wall and a few contextual details, no crowded panorama, dense foliage or piles of small props. No photorealistic texture, heavy bloom, cinematic god rays or excessive detail. Not an isolated product, not a transparent cutout. No text, watermark, UI or drawn card border.\n\nA cream trade ledger and a wooden clipboard with a single simple rising green chart line sit on a market counting desk on the right, next to two short stacks of gold coins. Behind: a simple warm timber wall and an open window with pale blue sky and a hint of a red market awning. Gold, cream, honey brown and blue, welcoming readable Minecraft economy scene, not crowded, no words, numbers or labels.",
+      "path": "public/images/home/categories/v3/prices-b6766ea702.webp",
+      "bytes": 20274,
+      "width": 960,
+      "height": 320,
+      "alpha": false,
+      "original": "exec-a0d081c1-7b0c-498b-90b7-3b4cc172a2a8.png"
+    },
+    {
+      "type": "icon",
+      "key": "guide",
+      "prompt": "Use case: stylized-concept. Create ONE premium illustrated inventory UI icon for a friendly Minecraft RPG encyclopedia. Square composition with real transparent background, no circle, badge, frame, platform, backdrop or cast glow. Beautiful clean hand-painted game icon, a restrained 2.5D perspective, precise softly dark outlines and carefully shaped highlights, slightly rounded blocky forms, vibrant natural colors, professional polished casual-game UI artwork. One large instantly readable object centered and occupying 80 percent of canvas. Balanced crisp silhouette that still reads at 28 pixels. Not a simple line SVG, not clip art, not a realistic photo. No writing, letters, watermark or tiny decorative clutter. Subject: An inviting open adventure guidebook, cream pages, rich honey-gold leather cover and dark brown binding, with a single red ribbon bookmark and a little teal page tab. Detailed enough to feel crafted, large simple page shapes, no written words. Colorful gold, ivory and red, not green.",
+      "path": "public/images/home/icons/v3/guide-d73b4e9064.webp",
+      "bytes": 6950,
+      "width": 128,
+      "height": 128,
+      "alpha": true,
+      "original": "exec-1cd70d11-e0cd-4ec1-b34f-552c148fba10.png"
+    },
+    {
+      "type": "icon",
+      "key": "server",
+      "prompt": "Use case: stylized-concept. Create ONE premium illustrated inventory UI icon for a friendly Minecraft RPG encyclopedia. Square composition with real transparent background, no circle, badge, frame, platform, backdrop or cast glow. Beautiful clean hand-painted game icon, a restrained 2.5D perspective, precise softly dark outlines and carefully shaped highlights, slightly rounded blocky forms, vibrant natural colors, professional polished casual-game UI artwork. One large instantly readable object centered and occupying 80 percent of canvas. Balanced crisp silhouette that still reads at 28 pixels. Not a simple line SVG, not clip art, not a realistic photo. No writing, letters, watermark or tiny decorative clutter.\n\nA crafted royal-blue leather server handbook with a cream parchment sheet slightly peeking from behind, one brass compass clasp and a gold corner binding. Strong blue, cream and warm gold colors, broad readable shapes, elegant welcoming craft.",
+      "path": "public/images/home/icons/v3/server-913c946fac.webp",
+      "bytes": 9622,
+      "width": 128,
+      "height": 128,
+      "alpha": true,
+      "original": "exec-8c23dd9e-ec00-441e-b24d-03d3213d178b.png"
+    },
+    {
+      "type": "icon",
+      "key": "content",
+      "prompt": "Use case: stylized-concept. Create ONE premium illustrated inventory UI icon for a friendly Minecraft RPG encyclopedia. Square composition with real transparent background, no circle, badge, frame, platform, backdrop or cast glow. Beautiful clean hand-painted game icon, a restrained 2.5D perspective, precise softly dark outlines and carefully shaped highlights, slightly rounded blocky forms, vibrant natural colors, professional polished casual-game UI artwork. One large instantly readable object centered and occupying 80 percent of canvas. Balanced crisp silhouette that still reads at 28 pixels. Not a simple line SVG, not clip art, not a realistic photo. No writing, letters, watermark or tiny decorative clutter.\n\nA miniature gray block-stone castle gateway, with a vivid violet magical portal in its central arch and one small copper pennant on a tower. Clear simple silhouette, slate silver stone and purple center, refined game inventory icon.",
+      "path": "public/images/home/icons/v3/content-f6c6a90592.webp",
+      "bytes": 7772,
+      "width": 128,
+      "height": 128,
+      "alpha": true,
+      "original": "exec-ff71a1ef-a969-43f3-a9ce-780c5e716412.png"
+    },
+    {
+      "type": "icon",
+      "key": "growth",
+      "prompt": "Use case: stylized-concept. Create ONE premium illustrated inventory UI icon for a friendly Minecraft RPG encyclopedia. Square composition with real transparent background, no circle, badge, frame, platform, backdrop or cast glow. Beautiful clean hand-painted game icon, a restrained 2.5D perspective, precise softly dark outlines and carefully shaped highlights, slightly rounded blocky forms, vibrant natural colors, professional polished casual-game UI artwork. One large instantly readable object centered and occupying 80 percent of canvas. Balanced crisp silhouette that still reads at 28 pixels. Not a simple line SVG, not clip art, not a realistic photo. No writing, letters, watermark or tiny decorative clutter.\n\nA chunky steel-gray blacksmith anvil with a warm gold and copper hammer resting diagonally against it. Broad polished metal faces, controlled highlights, no sparks or glow. Silver, charcoal and amber colors. Strong balanced inventory icon silhouette.",
+      "path": "public/images/home/icons/v3/growth-347a18fae8.webp",
+      "bytes": 6998,
+      "width": 128,
+      "height": 128,
+      "alpha": true,
+      "original": "exec-b260d3b1-7a9d-43f1-973d-18f4fb5c24e7.png"
+    },
+    {
+      "type": "icon",
+      "key": "trading",
+      "prompt": "Use case: stylized-concept. Create ONE premium illustrated inventory UI icon for a friendly Minecraft RPG encyclopedia. Square composition with real transparent background, no circle, badge, frame, platform, backdrop or cast glow. Beautiful clean hand-painted game icon, a restrained 2.5D perspective, precise softly dark outlines and carefully shaped highlights, slightly rounded blocky forms, vibrant natural colors, professional polished casual-game UI artwork. One large instantly readable object centered and occupying 80 percent of canvas. Balanced crisp silhouette that still reads at 28 pixels. Not a simple line SVG, not clip art, not a realistic photo. No writing, letters, watermark or tiny decorative clutter.\n\nOne beautifully cut vibrant emerald gem tilted in a slight isometric perspective, rich turquoise-green facets, bright mint edges, a small gold corner setting only at the bottom. Clear broad geometric jewel faces, polished and elegant without excess sparkle.",
+      "path": "public/images/home/icons/v3/trading-3fc97cb6b0.webp",
+      "bytes": 6078,
+      "width": 128,
+      "height": 128,
+      "alpha": true,
+      "original": "exec-a29b25fe-47f0-4701-abd6-b7fdcf60676f.png"
+    },
+    {
+      "type": "icon",
+      "key": "items",
+      "prompt": "Use case: stylized-concept. Create ONE premium illustrated inventory UI icon for a friendly Minecraft RPG encyclopedia. Square composition with real transparent background, no circle, badge, frame, platform, backdrop or cast glow. Beautiful clean hand-painted game icon, a restrained 2.5D perspective, precise softly dark outlines and carefully shaped highlights, slightly rounded blocky forms, vibrant natural colors, professional polished casual-game UI artwork. One large instantly readable object centered and occupying 80 percent of canvas. Balanced crisp silhouette that still reads at 28 pixels. Not a simple line SVG, not clip art, not a realistic photo. No writing, letters, watermark or tiny decorative clutter.\n\nOne beautifully crafted bright cyan diamond sword pointing diagonally upward to the right, broad blocky turquoise blade with a crisp silver-white edge and simple gold guard, brown leather grip. Rich cyan, blue, warm gold and walnut colors, strong clean silhouette, no particles.",
+      "path": "public/images/home/icons/v3/items-369096f9fb.webp",
+      "bytes": 6468,
+      "width": 128,
+      "height": 128,
+      "alpha": true,
+      "original": "exec-8f41fada-4ca7-4eec-9993-cce80f01b5fe.png"
+    },
+    {
+      "type": "icon",
+      "key": "quests",
+      "prompt": "Use case: stylized-concept. Create ONE premium illustrated inventory UI icon for a friendly Minecraft RPG encyclopedia. Square composition with real transparent background, no circle, badge, frame, platform, backdrop or cast glow. Beautiful clean hand-painted game icon, a restrained 2.5D perspective, precise softly dark outlines and carefully shaped highlights, slightly rounded blocky forms, vibrant natural colors, professional polished casual-game UI artwork. One large instantly readable object centered and occupying 80 percent of canvas. Balanced crisp silhouette that still reads at 28 pixels. Not a simple line SVG, not clip art, not a realistic photo. No writing, letters, watermark or tiny decorative clutter.\n\nA curled cream parchment quest scroll with warm honey-brown rolled ends and a prominent round red wax seal at its lower right, with one short red ribbon. Large clear paper planes, restrained shading and refined edge detail. No writing or letters.",
+      "path": "public/images/home/icons/v3/quests-05d7993744.webp",
+      "bytes": 7202,
+      "width": 128,
+      "height": 128,
+      "alpha": true,
+      "original": "exec-5ce1708f-c887-42fd-943f-7b99631550cf.png"
+    },
+    {
+      "type": "icon",
+      "key": "collection",
+      "prompt": "Use case: stylized-concept. Create ONE premium illustrated inventory UI icon for a friendly Minecraft RPG encyclopedia. Square composition with real transparent background, no circle, badge, frame, platform, backdrop or cast glow. Beautiful clean hand-painted game icon, a restrained 2.5D perspective, precise softly dark outlines and carefully shaped highlights, slightly rounded blocky forms, vibrant natural colors, professional polished casual-game UI artwork. One large instantly readable object centered and occupying 80 percent of canvas. Balanced crisp silhouette that still reads at 28 pixels. Not a simple line SVG, not clip art, not a realistic photo. No writing, letters, watermark or tiny decorative clutter.\n\nA beautiful royal-blue closed bestiary book with gold corners, a large simple amber-orange creature paw medallion centered on its cover and a short violet ribbon bookmark. Cream page edges and walnut binding, clean broad forms, refined crafted game inventory illustration. No skulls and no words.",
+      "path": "public/images/home/icons/v3/collection-a1187c589e.webp",
+      "bytes": 8076,
+      "width": 128,
+      "height": 128,
+      "alpha": true,
+      "original": "exec-1a90b00a-e4a8-4136-961c-c98e361e7c96.png"
+    },
+    {
+      "type": "icon",
+      "key": "prices",
+      "prompt": "Use case: stylized-concept. Create ONE premium illustrated inventory UI icon for a friendly Minecraft RPG encyclopedia. Square composition with real transparent background, no circle, badge, frame, platform, backdrop or cast glow. Beautiful clean hand-painted game icon, a restrained 2.5D perspective, precise softly dark outlines and carefully shaped highlights, slightly rounded blocky forms, vibrant natural colors, professional polished casual-game UI artwork. One large instantly readable object centered and occupying 80 percent of canvas. Balanced crisp silhouette that still reads at 28 pixels. Not a simple line SVG, not clip art, not a realistic photo. No writing, letters, watermark or tiny decorative clutter.\n\nTwo small stacks of rich golden coins, one stack slightly taller than the other, one tilted gold coin leaning in front. Broad shiny coin faces with a simple embossed diamond shape, beautiful amber shading and soft ivory highlights, no letters or numbers.",
+      "path": "public/images/home/icons/v3/prices-009728c8bc.webp",
+      "bytes": 7416,
+      "width": 128,
+      "height": 128,
+      "alpha": true,
+      "original": "exec-5eb21062-90b2-41d0-90ed-9d15fad4d8c2.png"
+    }
+  ]
+}

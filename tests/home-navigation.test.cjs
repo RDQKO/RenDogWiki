@@ -5,6 +5,7 @@ const { makeLoader } = require('./helpers/load-ts.cjs');
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'https://wiki.test/', pretendToBeVisual: true });
 for (const key of ['window', 'document', 'HTMLElement', 'Element', 'Node', 'Event', 'MouseEvent', 'KeyboardEvent']) global[key] = dom.window[key];
 global.IS_REACT_ACT_ENVIRONMENT = true;
+window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
 const React = require('react');
 const { act } = require('react-dom/test-utils');
 const { createRoot } = require('react-dom/client');
@@ -12,7 +13,7 @@ const { renderToStaticMarkup } = require('react-dom/server');
 const h = React.createElement;
 const mod = value => ({ __esModule: true, default: value });
 const noop = () => null;
-const base = { window, document, HTMLElement, Element, Node,
+const base = { window, document, HTMLElement, Element, Node, CustomEvent: window.CustomEvent, DOMException: window.DOMException,
   getComputedStyle: window.getComputedStyle.bind(window),
   requestAnimationFrame: fn => setTimeout(fn, 0), fetch: (...args) => fetchMock(...args) };
 let fetchMock = async () => { throw new Error('Unexpected network request'); };
@@ -65,7 +66,8 @@ test('home contains nine illustrated cards, side scenery, search and the origina
   const cards = [...page.querySelectorAll('[data-home-card="category"]')];
   assert.equal(cards.length, 9);
   assert.deepEqual(cards.map(card => card.querySelector('h3').textContent), Array.from(links, item => item.title));
-  assert.ok(cards.every(card => card.querySelector('img') && card.querySelector('svg')));
+  assert.ok(cards.every(card => card.querySelector('img[data-category-icon]') && card.querySelector('.cardArt img')));
+  assert.deepEqual(cards.map(card => card.querySelector('img[data-category-icon]').dataset.categoryIcon), Array.from(links, item => item.key));
   assert.ok(cards[0].classList.contains('guideCard'));
   assert.ok(cards.slice(1).every(card => !card.classList.contains('guideCard')));
   assert.ok(cards.every(card => card.querySelector('h3 + .cardArrow svg path')));
@@ -125,7 +127,9 @@ test('FAQ keeps searchable questions in its panel and opens answers in a separat
   questionButton.focus();
   await click(questionButton);
   const modal = document.querySelector('[aria-modal="true"]');
-  assert.ok(modal);
+  assert.ok(modal?.classList.contains('faq-modal'));
+  assert.equal(modal.querySelector('.faq-modal-title .faq-qa').textContent, 'Q');
+  assert.equal(modal.querySelector('.qa-line .faq-qa').textContent, 'A');
   assert.match(modal.textContent, /강화는 어디서 하나요/);
   assert.match(modal.querySelector('[data-faq-detail="2"]').textContent, /장비 강화 안내입니다/);
   assert.equal(document.querySelector('[id^="quick-faq-answer-"]'), null);
@@ -138,7 +142,7 @@ test('FAQ keeps searchable questions in its panel and opens answers in a separat
   assert.equal(document.activeElement?.getAttribute('data-faq-question'), '2');
   await click(questionButton);
   assert.equal(requests.length, 2, 'opening the same answer reuses its cache');
-  await click(document.querySelector('[aria-modal="true"] [aria-label="닫기"]'));
+  await click(document.querySelector('[aria-modal="true"] [aria-label="질문 상세 닫기"]'));
   assert.equal(document.querySelector('footer a').getAttribute('href'), '/wiki?id=71');
   await act(async () => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })));
   assert.equal(document.querySelector('[role="dialog"]'), null);
@@ -160,12 +164,62 @@ test('closing an FAQ answer cancels its request without closing the list; manage
   await click(document.querySelector('[aria-controls="floating-faq-panel"]'));
   await click(document.querySelector('li button'));
   assert.equal(signal.aborted, false);
-  await click(document.querySelector('[aria-modal="true"] [aria-label="닫기"]'));
+  await click(document.querySelector('[aria-modal="true"] [aria-label="질문 상세 닫기"]'));
   assert.equal(signal.aborted, true);
   assert.ok(document.getElementById('floating-faq-panel'));
   await click(document.querySelector('[aria-label="자주 묻는 질문 닫기"]'));
   pathname = '/manage'; await rerender(h(Faq));
   assert.equal(document.querySelector('button'), null);
+});
+
+test('FAQ page, search results and floating questions render the exact same Q/A template', async () => {
+  const item = { id: 2, title: '장비 강화는 어디서 하나요?', content: '마을의 강화 안내를 확인하세요.\n재료를 먼저 준비하세요.', tags: ['장비'], uploader: '관리자' };
+  const views = [];
+  fetchMock = async url => {
+    if (url.startsWith('/api/faq?')) return Response.json({ items: [item], total: 1 });
+    if (url === '/api/faq/2') return Response.json(item);
+    if (url.startsWith('/api/search')) return Response.json([]);
+    throw new Error('Unexpected URL: ' + url);
+  };
+  const sharedLoad = makeLoader({
+    'next/link': mod(link), 'next/navigation': { usePathname: () => '/', useRouter: () => ({ push() {} }) },
+    '@/components/auth/AuthProvider': { useAuth: () => ({ canWrite: false, isAdmin: false }) },
+    '@/components/wiki/FaqUpsertModal': mod(noop), '@/components/common/ManagedImage': mod(noop),
+    '@lib/cdn': { toProxyUrl: value => value },
+    '@/wiki/lib/faqView': { recordFaqView: async (...args) => views.push(args) },
+    '@/wiki/lib/searchPopularity': { createSearchSessionId: () => 'test-search', recordCommittedSearch: async () => {}, SEARCH_QUERY_REQUEST_EVENT: 'test-search-query' },
+  }, base);
+  const FaqList = sharedLoad('app/components/wiki/FaqList.tsx').default;
+  await render(h(FaqList, { user: null }));
+  const pageQuestion = document.querySelector('.faq-title');
+  pageQuestion.focus(); await click(pageQuestion);
+  const pageModal = document.querySelector('.faq-modal');
+  assert.ok(pageModal);
+  const expected = pageModal.innerHTML;
+  assert.equal(pageModal.getAttribute('aria-label'), item.title);
+  assert.equal(pageModal.querySelector('.qa-text').textContent, item.content);
+  await click(pageModal.querySelector('.faq-modal-close'));
+  assert.equal(document.activeElement?.className, 'faq-title');
+
+  const SearchBox = sharedLoad('app/components/common/SearchBox.tsx').default;
+  await render(h(SearchBox));
+  const searchInput = document.querySelector('input');
+  searchInput.focus(); await input(searchInput, '장비 강화');
+  await act(async () => new Promise(resolve => setTimeout(resolve, 430)));
+  await click(document.querySelector('.search-faq-item'));
+  assert.equal(document.querySelector('.faq-modal')?.innerHTML, expected);
+  assert.equal(document.querySelector('.search-faq-modal'), null);
+  await act(async () => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+  assert.equal(document.querySelector('.faq-modal'), null);
+  assert.ok(document.querySelector('.search-faq-item'), 'search results remain available after dismissing the answer');
+  assert.equal(document.querySelector('input').value, '장비 강화');
+
+  const FloatingFaq = sharedLoad('app/components/common/FloatingFaq.tsx').default;
+  await render(h(FloatingFaq));
+  await click(document.querySelector('[aria-controls="floating-faq-panel"]'));
+  await click(document.querySelector('[data-faq-question="2"]'));
+  assert.equal(document.querySelector('.faq-modal')?.innerHTML, expected);
+  assert.deepEqual(views, [[2, 'list'], [2, 'search'], [2, 'home']]);
 });
 
 test('FAQ summary API selects searchable metadata and shares FAQ invalidation tags', async () => {
