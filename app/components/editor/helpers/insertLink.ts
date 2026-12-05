@@ -8,6 +8,8 @@
 import { Editor, Transforms, Range, Path, Element as SlateElement, Node } from 'slate';
 import { ReactEditor } from 'slate-react';
 import type { LinkElement, LinkBlockElement, ParagraphElement } from '@/types/slate';
+import { normalizeToAppHref, parseInternalWikiHref } from '@/components/wiki-render/link/linkUtils';
+import { getWikiDocumentMetadata } from '@/wiki/lib/wikiDocumentLinks';
 
 // =============== 공통 유틸 ===============
 /**
@@ -73,23 +75,26 @@ function parseExternal(url: string): { sitename: string; favicon: string } {
   }
 }
 
-function buildLinkBlock(
+export function buildLinkBlock(
   url: string,
   size: 'large' | 'small',
   opts?: Partial<LinkBlockElement>
 ): LinkBlockElement {
   const trimmed = (url ?? '').trim();
+  const parsed = parseInternalWikiHref(trimmed);
+  const metadata = parsed?.idParam ? getWikiDocumentMetadata(Number(parsed.idParam)) : undefined;
 
-  if (opts?.isWiki) {
+  if (opts?.isWiki || parsed) {
+    const title = opts?.wikiTitle || metadata?.title || parsed?.titleParam || '';
     return {
       type: 'link-block',
-      url: trimmed,
+      url: normalizeToAppHref(trimmed),
       size,
-      sitename: opts.sitename || opts.wikiTitle || '',
+      sitename: opts?.sitename || title,
       favicon: undefined,
       isWiki: true,
-      wikiTitle: opts.wikiTitle,
-      wikiPath: opts.wikiPath,
+      wikiTitle: title || undefined,
+      wikiPath: opts?.wikiPath ?? metadata?.path ?? parsed?.pathParam ?? undefined,
       // 내부 문서 아이콘(있으면)
       docIcon: (opts as any)?.docIcon,
       children: [{ text: '' }],
@@ -99,7 +104,7 @@ function buildLinkBlock(
   const { sitename, favicon } = parseExternal(trimmed);
   return {
     type: 'link-block',
-    url: trimmed,
+    url: normalizeToAppHref(trimmed),
     size,
     sitename,
     favicon,
@@ -124,7 +129,7 @@ export const insertLink = (editor: Editor, url: string, text?: string) => {
   const isCollapsed = Range.isCollapsed(editor.selection);
   const linkEl: LinkElement = {
     type: 'link',
-    url: trimmed,
+    url: normalizeToAppHref(trimmed),
     children: isCollapsed ? [{ text: text ?? trimmed }] : [],
   };
 

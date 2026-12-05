@@ -110,6 +110,171 @@ function button(text) { return [...document.querySelectorAll('button')].find(el 
 function drop(target, files) { const event = new Event('drop', { bubbles: true, cancelable: true }); Object.defineProperty(event, 'dataTransfer', { value: { files } }); target.dispatchEvent(event); }
 after(async () => { await cleanup(); dom.window.close(); });
 
+test('legacy reader URLs become ID-only and body links, heading copies and favorites retain their targets', async () => {
+  await cleanup();
+  window.history.replaceState({}, '', '/wiki?path=34&title=미니보스&mode=마인팜');
+  window.localStorage.setItem('wiki:mode', '마인팜');
+  window.localStorage.removeItem('wiki:doc-favorites');
+  let params = new URLSearchParams(window.location.search), rerender;
+  let copied = '';
+  Object.defineProperty(window.navigator, 'clipboard', { configurable: true, value: { writeText: async value => { copied = value; } } });
+  const oldScroll = window.HTMLElement.prototype.scrollTo;
+  window.HTMLElement.prototype.scrollTo = function (value) { this.scrollTop = value.top; };
+  window.scrollTo = () => {};
+  const noop = () => null, mod = component => ({ __esModule: true, default: component });
+  const docs = [{ id: 342, title: '미니보스', path: '82' }, { id: 184, title: '명령어', path: '87' }];
+  const router = {
+    push(url) { window.history.pushState({}, '', url); params = new URLSearchParams(window.location.search); rerender?.(); },
+    replace(url) { window.history.replaceState({}, '', url); params = new URLSearchParams(window.location.search); rerender?.(); },
+  };
+  const readerLoad = makeLoader({
+    '@/components/auth/AuthProvider': { useAuth: () => ({ user: null, canWrite: false, isAdmin: false }) },
+    'next/navigation': { useRouter: () => router, useSearchParams: () => params },
+    '@/components/common/Header': mod(noop), './CategoryTree': mod(noop), './Breadcrumb': mod(noop),
+    './NpcGrid': mod(noop), './HeadGrid': mod(noop), './MobileWikiNav': mod(noop),
+    './NpcDetailModal': mod(noop), './HeadDetailModal': mod(noop), './DocQuickBadges': mod(noop),
+    './FaqList': { ...mod(noop), FaqDetailModal: noop },
+    '@/components/wiki/FaqUpsertModal': mod(noop), '@/components/wiki/DocumentMetaBar': mod(noop),
+    '@/wiki/lib/WikiReadRenderer': mod(({ onWikiNavigate }) => h('section', null,
+      h('button', { id: 'id-only-reader-link', onClick: () => onWikiNavigate('/wiki?id=184') }, '명령어'),
+      h('a', { id: 'id-only-heading-link', href: '/wiki?id=342#heading-target--0' }, '미니보스 단락'),
+      h('h2', { id: 'heading-target--0' }, 'Target'))),
+    '@fortawesome/react-fontawesome': { FontAwesomeIcon: noop },
+  }, { ...globals, performance, Blob, URL, URLSearchParams });
+  const requests = [];
+  fetchMock = async raw => {
+    const url = new URL(raw, 'https://wiki.test');
+    if (url.pathname === '/api/bootstrap') return Response.json({ categories: [
+      { id: 82, name: '보스', parent_id: null, mode_tags: [] },
+      { id: 87, name: '서버 안내', parent_id: null, mode_tags: ['RPG'] },
+    ], documents: docs });
+    if (url.pathname === '/api/documents') {
+      requests.push(url.search);
+      const doc = docs.find(doc => doc.id === Number(url.searchParams.get('id')));
+      assert.ok(doc, 'reader uses document ID');
+      return Response.json({ ...doc, content: [{ type: 'paragraph', children: [{ text: '본문' }] }] });
+    }
+    return Response.json([]);
+  };
+  const Wiki = readerLoad('app/components/wiki/WikiPageInner.tsx').default;
+  try {
+    const ui = await render(h(Wiki, { user: null }));
+    rerender = () => ui.rerender(h(Wiki, { user: null }));
+    assert.equal(window.location.search, '?id=342');
+    assert.deepEqual(requests, ['?id=342']);
+    await click(document.querySelector('[aria-label="문서 링크 복사"]'));
+    assert.equal(copied, 'https://wiki.test/wiki?id=342');
+    await click(document.getElementById('id-only-reader-link'));
+    assert.equal(window.location.search, '?id=184');
+    assert.match(document.querySelector('.wiki-title-color').textContent, /명령어/);
+    await click(document.getElementById('id-only-heading-link'));
+    assert.equal(window.location.search, '?id=342');
+    assert.equal(window.location.hash, '#heading-target--0');
+    await click(document.querySelector('[aria-label="문서 링크 복사"]'));
+    assert.equal(copied, 'https://wiki.test/wiki?id=342#heading-target--0');
+    await click(document.querySelector('[aria-label="즐겨찾기 추가"]'));
+    const favorite = JSON.parse(window.localStorage.getItem('wiki:doc-favorites'))[0];
+    assert.equal(favorite.id, 342); assert.equal(favorite.href, '/wiki?id=342');
+    assert.equal(favorite.title, '미니보스');
+    assert.equal(window.localStorage.getItem('wiki:mode'), '마인팜', 'reader leaves saved mode preferences alone');
+  } finally {
+    await cleanup();
+    window.HTMLElement.prototype.scrollTo = oldScroll;
+    window.localStorage.removeItem('wiki:doc-favorites');
+    window.history.replaceState({}, '', '/wiki?id=74');
+  }
+});
+
+test('an existing document can be edited with its ID alone while creation keeps the category path', async () => {
+  await cleanup();
+  let params = new URLSearchParams('id=342');
+  let initial;
+  const writeLoad = makeLoader({
+    'next/navigation': { useSearchParams: () => params },
+    '@/components/common/Header': { __esModule: true, default: () => null },
+    '@/components/editor/SlateEditor': { __esModule: true, default: props => { initial = props.initialDoc; return h('div', null, '문서 편집'); } },
+  }, globals);
+  const requests = [];
+  fetchMock = async raw => {
+    if (raw === '/api/auth/me') return Response.json({ user: null });
+    requests.push(raw);
+    return Response.json({ id: 342, title: '미니보스', path: '82', content: [{ type: 'paragraph', children: [{ text: '보존할 본문' }] }] });
+  };
+  const Write = writeLoad('app/wiki/write/page.tsx').default;
+  const ui = await render(h(Write));
+  assert.equal(initial.id, 342); assert.equal(initial.path, '82'); assert.equal(initial.title, '미니보스');
+  assert.deepEqual(requests, ['/api/documents?id=342&fresh=1']);
+  params = new URLSearchParams('path=82');
+  await ui.rerender(h(Write));
+  assert.equal(initial.id, undefined); assert.equal(initial.path, '82');
+  assert.equal(requests.length, 1, 'creating a document does not load another document');
+  await cleanup();
+});
+
+test('reading shows categories regardless of their mode assignments and leaves the assignments intact', async () => {
+  await cleanup();
+  const categories = [
+    { id: 1, name: 'RPG 분류', parent_id: null, mode_tags: ['RPG'] },
+    { id: 2, name: '다른 서버 분류', parent_id: null, mode_tags: ['마인팜'] },
+    { id: 3, name: '모드 미할당 분류', parent_id: null, mode_tags: [] },
+  ];
+  const before = JSON.stringify(categories);
+  const noop = () => {};
+  const Tree = load('app/components/wiki/CategoryTree.tsx').default;
+  await render(h(Tree, {
+    categories, categoryIdMap: Object.fromEntries(categories.map(x => [x.id, x])),
+    categoryIdToPathMap: { 1: [1], 2: [2], 3: [3] },
+    selectedDocId: null, selectedDocPath: null, selectedCategoryPath: null,
+    setSelectedDocPath: noop, setSelectedDocId: noop, setSelectedDocTitle: noop,
+    setSelectedCategoryPath: noop, setDocContent: noop, fetchDoc: noop,
+    allDocuments: [], openPaths: [], closingMap: {}, closeTreeWithChildren: async () => {},
+    togglePath: noop, handleArrowClick: noop, isPathOpen: () => false,
+    isClosing: () => false, finalizeClose: noop, interactionReady: true,
+  }));
+  for (const category of categories) assert.ok(document.body.textContent.includes(category.name));
+  assert.equal(JSON.stringify(categories), before);
+  await cleanup();
+});
+
+test('the header never restores the document mode parameter from browser preferences', async () => {
+  await cleanup();
+  window.history.replaceState({}, '', '/wiki?id=74');
+  window.localStorage.setItem('wiki:mode', '마인팜');
+  const noop = () => null, mod = component => ({ __esModule: true, default: component });
+  const headerLoad = makeLoader({
+    '@/components/common/HamburgerMenu': mod(noop), '@/components/common/SearchBox': mod(noop),
+    '@/components/common/ThemeToggle': mod(noop), '@/components/common/ImageStyleSelector': mod(noop),
+    '@/components/wiki/DocBadgeModeSwitcher': mod(noop),
+    'next/link': mod(({ children, href }) => h('a', { href }, children)),
+    'next/image': mod(() => null), '@fortawesome/react-fontawesome': { FontAwesomeIcon: noop },
+  }, globals);
+  await render(h(headerLoad('app/components/common/Header.tsx').default, { user: null }));
+  assert.equal(window.location.search, '?id=74');
+  assert.equal(window.localStorage.getItem('wiki:mode'), '마인팜');
+  await cleanup();
+});
+
+test('ID-only cards keep their document title and resolve legacy cards with one existing preview request', async () => {
+  await cleanup();
+  const requests = [], navigated = [];
+  const cardLoad = makeLoader({ 'next/navigation': { useRouter: () => ({ push: href => navigated.push(href) }) } }, globals);
+  const Card = cardLoad('app/wiki/lib/read/link/LinkCardReadAdapter.tsx').default;
+  fetchMock = async raw => {
+    requests.push(raw);
+    return Response.json({ id: 1000, path: '66', title: '보존할 문서 이름', content: [], tags: [] });
+  };
+  const ui = await render(h(Card, { url: '/wiki?path=66&title=보존할_문서_이름&mode=RPG', onWikiNavigate: href => navigated.push(href) }));
+  assert.equal(document.querySelector('a').getAttribute('href'), '/wiki?id=1000');
+  assert.match(document.body.textContent, /보존할 문서 이름/);
+  assert.equal(requests.length, 1, 'resolving title and ID reuses the icon/preview read');
+  await click(document.querySelector('a'));
+  assert.deepEqual(navigated, ['/wiki?id=1000']);
+  await ui.rerender(h(Card, { url: '/wiki?id=1000', labelText: '직접 작성한 표시 문구', onWikiNavigate: href => navigated.push(href) }));
+  assert.match(document.body.textContent, /직접 작성한 표시 문구/);
+  assert.equal(requests.length, 1);
+  await cleanup();
+});
+
 test('modal content and footer survive conflicting route CSS, scroll internally, and support server rendering', async () => {
   await cleanup();
   const css = document.createElement('style');

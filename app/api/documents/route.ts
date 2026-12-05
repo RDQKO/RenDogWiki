@@ -30,6 +30,7 @@ import {
   invalidate,
 } from '@wiki/lib/cache';
 import { requireRole } from '@/app/wiki/lib/requireRole';
+import { findLegacyWikiDocumentId } from '@/wiki/lib/legacyWikiDocumentLinks';
 
 export const runtime = 'nodejs';
 
@@ -129,7 +130,7 @@ async function findDocumentIdByPathAndTitle(path: string, title: string) {
     0,
   )) as unknown as DocumentIdRow[];
 
-  return rows[0]?.id ?? null;
+  return rows[0]?.id ?? findLegacyWikiDocumentId(path, title);
 }
 
 async function findDocumentIdByPath(path: string) {

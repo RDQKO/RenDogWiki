@@ -5,7 +5,7 @@ import React from 'react';
 import {
   getWikiDocDetailByHref,
 } from './wikiDocDetailService';
-import { normalizeToAppHref } from './linkUtils';
+import useWikiDocumentHref from './useWikiDocumentHref';
 
 type UseResolvedWikiDocIconOptions = {
   href?: string | null;
@@ -20,26 +20,25 @@ function normalizeHeadingId(value: unknown) {
   return text.startsWith('heading-') ? text : `heading-${text}`;
 }
 
-export default function useResolvedWikiDocIcon({
+export function useResolvedWikiDoc({
   href,
   isWikiLink,
   fallbackIcon,
 }: UseResolvedWikiDocIconOptions) {
-  const normalizedHref = React.useMemo(
-    () => normalizeToAppHref(href || '#'),
-    [href],
-  );
+  const normalizedHref = useWikiDocumentHref(href || '#');
 
   const normalizedFallbackIcon =
     String(fallbackIcon ?? '').trim() || null;
 
   const [resolvedDocIcon, setResolvedDocIcon] =
     React.useState<string | null>(normalizedFallbackIcon);
+  const [title, setTitle] = React.useState<string | null>(null);
 
   React.useEffect(() => {
     let cancelled = false;
 
     setResolvedDocIcon(normalizedFallbackIcon);
+    setTitle(null);
 
     if (!isWikiLink) {
       return () => {
@@ -60,6 +59,7 @@ export default function useResolvedWikiDocIcon({
         if (!loaded || cancelled) return;
 
         const { parsed, detail } = loaded;
+        setTitle(detail.title ?? null);
 
         let iconCandidate: string | null = null;
 
@@ -103,5 +103,9 @@ export default function useResolvedWikiDocIcon({
     normalizedHref,
   ]);
 
-  return resolvedDocIcon;
+  return { icon: resolvedDocIcon, title };
+}
+
+export default function useResolvedWikiDocIcon(options: UseResolvedWikiDocIconOptions) {
+  return useResolvedWikiDoc(options).icon;
 }

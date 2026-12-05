@@ -1,4 +1,5 @@
 import type { ParsedWikiHref } from './types';
+import { createWikiDocumentHref, resolveWikiDocumentId } from '@/wiki/lib/wikiDocumentLinks';
 
 export function decodeTitleForDisplay(
   raw: string | null | undefined,
@@ -68,10 +69,10 @@ export function isKnownRdwikiHost(
 }
 
 export function isRdwikiWikiUrl(urlObj: URL) {
-  if (!urlObj.pathname.startsWith('/wiki')) return false;
+  if (urlObj.pathname !== '/wiki' && urlObj.pathname !== '/wiki/') return false;
 
   if (typeof window === 'undefined') {
-    return true;
+    return urlObj.hostname === 'dummy.local' || isKnownRdwikiHost(urlObj.hostname);
   }
 
   const currentHost = normalizeHostForWikiLink(
@@ -106,11 +107,16 @@ export function resolveLinkCardTarget(
 }
 
 export function normalizeToAppHref(rawHref: string) {
+  if (rawHref.trim().startsWith('#')) return rawHref;
   const url = parseLinkUrl(rawHref);
 
   if (!url) return rawHref;
 
   if (isRdwikiWikiUrl(url)) {
+    const id = resolveWikiDocumentId(url);
+    if (id != null) return createWikiDocumentHref(id, url.hash);
+    // Unresolved legacy addresses remain readable by the old route.
+    url.searchParams.delete('mode');
     return `${url.pathname}${url.search}${url.hash}`;
   }
 
@@ -145,8 +151,8 @@ export function parseInternalWikiHref(
   const titleParam = titleParamRaw
     ? decodeTitleForDisplay(titleParamRaw)
     : null;
-  const idParam =
-    (url.searchParams.get('id') ?? '').trim() || null;
+  const documentId = resolveWikiDocumentId(url);
+  const idParam = documentId == null ? null : String(documentId);
 
   const rawHash = url.hash ? url.hash.slice(1) : '';
   const hash = rawHash
@@ -161,9 +167,12 @@ export function parseInternalWikiHref(
 
   const keyParts: string[] = [];
 
-  if (idParam) keyParts.push(`id:${idParam}`);
-  if (pathParam) keyParts.push(`p:${pathParam}`);
-  if (titleParam) keyParts.push(`t:${titleParam}`);
+  if (idParam) {
+    keyParts.push(`id:${idParam}`);
+  } else {
+    if (pathParam) keyParts.push(`p:${pathParam}`);
+    if (titleParam) keyParts.push(`t:${titleParam}`);
+  }
 
   return {
     normalizedHref: normalizeToAppHref(rawHref),

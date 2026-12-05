@@ -13,9 +13,7 @@ import { useRouter } from 'next/navigation';
 
 import SmartImage from '@/components/common/SmartImage';
 import InlineLinkRenderer from '@/components/wiki-render/link/InlineLinkRenderer';
-import {
-  normalizeToAppHref,
-} from '@/components/wiki-render/link/linkUtils';
+import useWikiDocumentHref from '@/components/wiki-render/link/useWikiDocumentHref';
 import {
   FOOTNOTE_HOVER_EVENT,
 } from '../readInteractionEvents';
@@ -654,14 +652,7 @@ export default function InlineWikiLinkRead({
       LIGHT_PALETTE,
     );
 
-  const normalizedHref =
-    useMemo(
-      () =>
-        normalizeToAppHref(
-          href,
-        ),
-      [href],
-    );
+  const normalizedHref = useWikiDocumentHref(href);
 
   const clearPreviewTimeout =
     useCallback(() => {

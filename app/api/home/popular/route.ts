@@ -32,18 +32,10 @@ type PopularRow = {
 
 function createDocumentHref(
   id: number,
-  path: number | string | null,
-  title: string
+  _path: number | string | null,
+  _title: string
 ) {
-  const searchParams =
-    new URLSearchParams({
-      id: String(id),
-      path: String(path ?? 0),
-      title,
-      mode: HOME_MODE,
-    });
-
-  return `/wiki?${searchParams.toString()}`;
+  return `/wiki?id=${id}`;
 }
 
 function noStoreHeaders() {

@@ -1,11 +1,7 @@
 'use client';
 
 import React from 'react';
-
-import {
-  decodeTitleForDisplay,
-  encodeTitleForShare,
-} from '../readRendererUtils';
+import { createWikiDocumentHref, resolveWikiDocumentId } from '@/wiki/lib/wikiDocumentLinks';
 
 type HeadingAnchorButtonProps = {
   anchorId: string;
@@ -30,16 +26,10 @@ export default function HeadingAnchorButton({
         ? (() => {
             const currentUrl = new URL(window.location.href);
 
-            const title = currentUrl.searchParams.get('title');
-
-            if (title) {
-              currentUrl.searchParams.set(
-                'title',
-                encodeTitleForShare(decodeTitleForDisplay(title)),
-              );
-            }
-
-            return `${currentUrl.origin}${currentUrl.pathname}?${currentUrl.searchParams.toString()}${hash}`;
+            const id = resolveWikiDocumentId(currentUrl);
+            return id == null
+              ? hash
+              : currentUrl.origin + createWikiDocumentHref(id, hash);
           })()
         : hash;
 

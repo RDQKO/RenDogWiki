@@ -1,4 +1,5 @@
 import { extractHeadings } from '@/wiki/lib/extractHeadings';
+import { getWikiDocumentMetadata, rememberWikiDocuments, validWikiDocumentId } from '@/wiki/lib/wikiDocumentLinks';
 
 import type {
   WikiDocDetail,
@@ -28,7 +29,7 @@ type WikiDocDetailResult = {
   detail: WikiDocDetail;
 };
 
-export async function getWikiDocDetailByHref(
+async function loadWikiDocDetailByHref(
   rawHref: string,
 ): Promise<WikiDocDetailResult | null> {
   const parsed = parseInternalWikiHref(rawHref);
@@ -84,6 +85,10 @@ export async function getWikiDocDetailByHref(
     }
 
     const data = JSON.parse(responseText);
+    const documentId = validWikiDocumentId(data.id);
+    if (documentId != null && typeof data.title === 'string' && !getWikiDocumentMetadata(documentId)) {
+      rememberWikiDocuments([{ id: documentId, title: data.title, path: data.path ?? '0' }]);
+    }
     const rawContent = (data as any).content;
 
     let slateContent: any[] = [];
@@ -117,6 +122,7 @@ export async function getWikiDocDetailByHref(
     }
 
     detail = {
+      id: documentId ?? undefined,
       icon:
         String((data as any).icon ?? '').trim() ||
         null,
@@ -146,10 +152,31 @@ export async function getWikiDocDetailByHref(
       parsed.baseDocKey,
       detail,
     );
+    if (documentId != null) wikiDocDetailCache.set(`id:${documentId}`, detail);
   }
 
   return {
     parsed,
     detail,
   };
+}
+
+const pendingDetails = new Map<string, Promise<WikiDocDetailResult | null>>();
+
+export async function getWikiDocDetailByHref(rawHref: string): Promise<WikiDocDetailResult | null> {
+  const parsed = parseInternalWikiHref(rawHref);
+  if (!parsed) return null;
+  const key = parsed.baseDocKey;
+  let pending = pendingDetails.get(key);
+  if (!pending) {
+    pending = loadWikiDocDetailByHref(rawHref);
+    pendingDetails.set(key, pending);
+  }
+  try {
+    const result = await pending;
+    // Concurrent callers may target different headings in the same document.
+    return result ? { ...result, parsed } : null;
+  } finally {
+    if (pendingDetails.get(key) === pending) pendingDetails.delete(key);
+  }
 }

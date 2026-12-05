@@ -14,6 +14,7 @@ import DropdownButton from './DropdownButton';
 import InfoBoxDropdown from './InfoBoxDropdown';
 import {
   insertLink,
+  buildLinkBlock,
   insertLinkBlock,
   selectionIntersectsInlineLink,
 } from './helpers/insertLink';
@@ -485,22 +486,8 @@ export const Toolbar: React.FC<ToolbarProps> = ({
               {
                 type: 'link-block-row',
                 children: [
-                  {
-                    type: 'link-block',
-                    url: items[0].url,
-                    size: 'small',
-                    sitename: items[0].url,
-                    favicon: null,
-                    children: [{ text: '' }],
-                  },
-                  {
-                    type: 'link-block',
-                    url: items[1].url,
-                    size: 'small',
-                    sitename: items[1].url,
-                    favicon: null,
-                    children: [{ text: '' }],
-                  },
+                  buildLinkBlock(items[0].url, 'small'),
+                  buildLinkBlock(items[1].url, 'small'),
                 ],
               } as any,
               { select: false },

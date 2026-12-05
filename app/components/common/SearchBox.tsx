@@ -20,6 +20,7 @@ import ManagedImage from '@/components/common/ManagedImage';
 
 
 import { setNextDocumentHeading } from '@/wiki/lib/documentScrollIntent';
+import { createWikiDocumentHref } from '@/wiki/lib/wikiDocumentLinks';
 import {
   useCallback,
   useEffect,
@@ -1326,21 +1327,7 @@ export default function SearchBox({
 
     resetSearchState();
 
-    const href =
-      `/wiki?id=${encodeURIComponent(
-        result.id,
-      )}` +
-      `&path=${encodeURIComponent(
-        result.path,
-      )}` +
-      `&title=${encodeURIComponent(
-        result.title,
-      )}` +
-      (nextHashDomId
-        ? `#${encodeURIComponent(
-            nextHashDomId,
-          )}`
-        : '');
+    const href = createWikiDocumentHref(result.id, nextHashDomId);
 
     markNextDocViewSource(
       'search',

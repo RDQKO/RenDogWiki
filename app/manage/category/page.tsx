@@ -631,9 +631,7 @@ export default function CategoryManager() {
 
   function openDocumentEditor(doc: Document) {
     rememberRecentDocument(doc);
-    location.href = `/wiki/write?path=${encodeURIComponent(doc.path)}&title=${encodeURIComponent(
-      doc.title
-    )}&id=${doc.id}`;
+    location.href = `/wiki/write?id=${doc.id}`;
   }
 
   async function createCategory() {

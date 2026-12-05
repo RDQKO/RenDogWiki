@@ -7,7 +7,7 @@ import {
   LinkCardRenderer,
 } from '@/components/wiki-render';
 import { resolveLinkCardTarget } from '@/components/wiki-render/link/linkUtils';
-import useResolvedWikiDocIcon from '@/components/wiki-render/link/useResolvedWikiDocIcon';
+import { useResolvedWikiDoc } from '@/components/wiki-render/link/useResolvedWikiDocIcon';
 import { markNextDocViewSource } from '@/wiki/lib/viewSource';
 
 type LinkCardInputSize =
@@ -52,7 +52,7 @@ export default function LinkCardReadAdapter({
 
   const { isWikiLink } = resolveLinkCardTarget(url, isWiki);
 
-  const resolvedDocIcon = useResolvedWikiDocIcon({
+  const resolvedDoc = useResolvedWikiDoc({
     href: url,
     isWikiLink,
     fallbackIcon: docIcon,
@@ -78,10 +78,10 @@ export default function LinkCardReadAdapter({
       url={url}
       isWiki={isWikiLink}
       wikiPath={wikiPath}
-      wikiTitle={wikiTitle}
+      wikiTitle={wikiTitle || resolvedDoc.title}
       sitename={sitename}
       size={size}
-      docIcon={resolvedDocIcon}
+      docIcon={resolvedDoc.icon}
       labelText={labelText}
       inRow={inRow}
       compactMobile={compactMobile}

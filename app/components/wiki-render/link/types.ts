@@ -13,6 +13,7 @@ export type WikiDocHeadingMeta = {
 };
 
 export type WikiDocDetail = {
+  id?: number;
   icon?: string | null;
   title?: string | null;
   tags?: string[];

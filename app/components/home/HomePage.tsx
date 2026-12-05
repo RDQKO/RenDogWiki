@@ -9,6 +9,7 @@
 // =============================================
 
 'use client';
+import { createWikiDocumentHref } from '@/wiki/lib/wikiDocumentLinks';
 
 import {
   useCallback,
@@ -84,7 +85,7 @@ const categoryCards: ReadonlyArray<{
     iconSrc: '/images/home/icons/quest.png',
     tone: 'blue',
     href:
-      '/wiki?mode=RPG&path=27&title=%ED%80%98%EC%8A%A4%ED%8A%B8&id=271',
+      '/wiki?id=271',
   },
   {
     key: 'policy',
@@ -103,13 +104,7 @@ const FAQ_DOCUMENT = {
   special: 'faq',
 } as const;
 
-const FAQ_DOCUMENT_HREF =
-  `/wiki?${new URLSearchParams({
-    id: String(FAQ_DOCUMENT.id),
-    path: FAQ_DOCUMENT.path,
-    title: FAQ_DOCUMENT.title,
-    mode: 'RPG',
-  }).toString()}`;
+const FAQ_DOCUMENT_HREF = createWikiDocumentHref(FAQ_DOCUMENT.id);
 
 const recommendations = [
   {
@@ -119,7 +114,7 @@ const recommendations = [
       '렌독 서버의 무기 종류와\n세부 정보를 확인해 보세요',
     iconSrc: '/images/home/icons/weapon.png',
     href:
-      '/wiki?mode=RPG&path=48&title=%EB%AC%B4%EA%B8%B0&id=289',
+      '/wiki?id=289',
   },
   {
     label: '레이드 패턴을 자세히 알고 싶다면',
@@ -128,7 +123,7 @@ const recommendations = [
       '레이드 종류와 공략에\n필요한 정보를 확인해 보세요',
     iconSrc: '/images/home/icons/raid.png',
     href:
-      '/wiki?mode=RPG&path=82&title=%EB%A0%88%EC%9D%B4%EB%93%9C&id=248',
+      '/wiki?id=248',
   },
   {
     label: '도감 정보를 확인하고 싶다면',
@@ -137,7 +132,7 @@ const recommendations = [
       '도감 목록과 보상을 살펴보세요',
     iconSrc: '/images/home/icons/collection-book.png',
     href:
-      '/wiki?mode=RPG&path=34&title=%EB%8F%84%EA%B0%90&id=207',
+      '/wiki?id=207',
   },
 ] as const;
 
@@ -1410,26 +1405,26 @@ export default function HomePage({
                     styles.newcomerTags
                   }
                 >
-                  <Link href="/wiki?mode=RPG&path=32&title=%EC%9C%84%ED%82%A4%EC%9D%98_%EC%9D%B4%EC%9A%A9_%EB%B0%A9%EB%B2%95%EC%9D%84_%EC%95%8C%EA%B3%A0%EC%8B%B6%EC%96%B4%EC%9A%94&id=349">
+                  <Link href="/wiki?id=349">
                     위키 사용법
                   </Link>
 
-                  <Link href="/wiki?mode=RPG&path=32&title=1%EC%B0%A8_%EC%A0%84%EC%A7%81_%EC%A4%91_%ED%95%84%EC%9A%94%ED%95%9C_%ED%8C%81&id=334">
+                  <Link href="/wiki?id=334">
                     1차 전직 가이드
                   </Link>
 
-                  <Link href="/wiki?mode=RPG&path=32&title=2%EC%B0%A8_%EC%A0%84%EC%A7%81_%EA%B0%80%EC%9D%B4%EB%93%9C&id=325">
+                  <Link href="/wiki?id=325">
                     2차 전직 가이드
                   </Link>
 
-                  <Link href="/wiki?mode=RPG&path=32&title=%EC%84%9C%EB%B2%84%EC%9D%98_%EC%9A%A9%EC%96%B4%EB%A5%BC_%EC%95%8C%EA%B3%A0%EC%8B%B6%EC%96%B4%EC%9A%94&id=324">
+                  <Link href="/wiki?id=324">
                     서버 용어
                   </Link>
                 </div>
               </div>
 
               <Link
-                href="/wiki?mode=RPG&path=32&title=%EC%84%9C%EB%B2%84%EC%97%90_%EC%B2%98%EC%9D%8C_%EB%93%A4%EC%96%B4%EC%99%94%EC%96%B4%EC%9A%94&id=323"
+                href="/wiki?id=323"
                 className={
                   styles.outlineButton
                 }
