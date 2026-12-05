@@ -1,4 +1,5 @@
 import { readLocalStorage, writeLocalStorage } from './browserStorage';
+import { createWikiDocumentHref } from './wikiDocumentLinks';
 
 export const DOC_FAVORITES_STORAGE_KEY = 'wiki:doc-favorites';
 export const DOC_BADGE_MODE_STORAGE_KEY = 'wiki:doc-badge-mode';
@@ -55,11 +56,13 @@ export function sanitizeDocFavorites(input: unknown): StoredDocFavorite[] {
 
     if (!Number.isFinite(id) || id <= 0) continue;
     if (!title || !href) continue;
+    let hash = '';
+    try { hash = new URL(href, 'https://rdwiki.local').hash; } catch {}
 
     dedup.set(id, {
       id,
       title,
-      href,
+      href: createWikiDocumentHref(id, hash),
       emoji,
       addedAt: Number.isFinite(addedAtRaw) ? addedAtRaw : Date.now(),
       icon,

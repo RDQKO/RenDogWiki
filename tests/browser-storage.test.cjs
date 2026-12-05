@@ -143,6 +143,7 @@ test('badge and favorite listeners see updated preferences when storage is full'
     exports: module.exports,
     window: windowValue,
     require(id) {
+      if (id === './wikiDocumentLinks') return require('./helpers/load-ts.cjs').makeLoader()('app/wiki/lib/wikiDocumentLinks.ts');
       assert.equal(id, './browserStorage');
       return api;
     },

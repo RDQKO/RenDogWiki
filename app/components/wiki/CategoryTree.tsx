@@ -69,8 +69,6 @@ type Props = {
 
   interactionReady: boolean;
 
-  // ✅ 추가: 현재 선택된 모드
-  mode: string;
 };
 
 function pathToStr(path: number[]) {
@@ -251,7 +249,6 @@ const CategoryTree: React.FC<Props> = ({
   isClosing,
   finalizeClose,
   interactionReady,
-  mode,
 }) => {
   const HIDE_ROOT_DOC_ID = 73;
 
@@ -260,11 +257,6 @@ const CategoryTree: React.FC<Props> = ({
 
   // ✅ 자동 스크롤이 너무 자주/연속으로 튀는 것 방지용
   const lastAutoScrollKeyRef = useRef<string>("");
-
-  // ✅ 현재 모드 정규화 (서버가 소문자 저장하면 여기서 맞춰도 됨)
-  // - 네가 “RPG”로 쓰기로 했으니 기본은 그대로 두고,
-  //   혹시 서버에 rpg로 저장된 데이터가 섞여도 매칭되게 lower 비교만 사용
-  const modeLower = String(mode || "").trim().toLowerCase();
 
   // ✅ 대표 문서로 "선택된 상태"인데 selectedCategoryPath가 비어있을 때,
   //    selectedDocId가 어떤 카테고리의 대표(document_id)인지 역추적해서 active 카테고리로 삼는다.
@@ -368,38 +360,8 @@ const CategoryTree: React.FC<Props> = ({
     requestAnimationFrame(() => requestAnimationFrame(run));
   }, [interactionReady, selectedDocId, derivedActiveCategoryPath]);
 
-  // ✅ 모드 필터: "상속 포함"
-  // - parentIncluded=true면 하위는 태그 없어도 포함
-  // - parentIncluded=false면 본인 mode_tags에 mode가 있으면 포함
-  // - 자식 중 포함되는 게 있으면 부모도 포함(부모만 보고 숨겨지면 네비가 끊김)
-  const filterTreeByMode = (nodes: CategoryNode[], parentIncluded: boolean): CategoryNode[] => {
-    const out: CategoryNode[] = [];
-    for (const n of nodes) {
-      const ownTags = Array.isArray(n.mode_tags) ? n.mode_tags : [];
-      const ownIncluded =
-        parentIncluded ||
-        ownTags.some((t) => String(t).trim().toLowerCase() === modeLower);
-
-      const nextChildren = n.children?.length
-        ? filterTreeByMode(n.children, ownIncluded)
-        : [];
-
-      // ✅ 포함 조건:
-      // - 본인 포함(ownIncluded) OR
-      // - 자식 중 하나라도 포함(= nextChildren.length>0)
-      if (ownIncluded || nextChildren.length > 0) {
-        out.push({ ...n, children: nextChildren });
-      }
-    }
-    return out;
-  };
-
-  // ✅ 필터된 루트 카테고리
-  const filteredCategories = useMemo(() => {
-    if (!modeLower) return categories; // (안전) mode가 비었으면 전체
-    return filterTreeByMode(categories, false);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [categories, modeLower]);
+  // Mode assignments remain available to management; reading shows every category.
+  const filteredCategories = categories;
 
   // ✅ 루트 카테고리 하나를 열 때, 다른 루트 카테고리는 전부 닫기
   const closeOtherRootCategories = async (keepRootId: number) => {

@@ -25,6 +25,7 @@ import { ReactEditor } from 'slate-react';
 
 import LinkInputModal from './LinkInputModal';
 import type { LinkElement } from '@/types/slate';
+import { normalizeToAppHref } from '@/components/wiki-render/link/linkUtils';
 
 type Props = {
   editor: Editor & ReactEditor;
@@ -454,7 +455,7 @@ export default function LinkContextMenu({ editor }: Props) {
 
             Transforms.setNodes(
               editor,
-              { url } as Partial<LinkElement>,
+              { url: normalizeToAppHref(url) } as Partial<LinkElement>,
               { at: editTarget.path },
             );
           } catch (error) {

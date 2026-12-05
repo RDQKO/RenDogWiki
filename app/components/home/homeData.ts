@@ -18,6 +18,7 @@ import 'server-only';
 import { cached } from '@/wiki/lib/cache';
 import { runDbRead, sql } from '@/wiki/lib/db';
 import { buildCategoryTree } from '@/wiki/lib/buildCategoryTree';
+import { createWikiDocumentHref as documentHref } from '@/wiki/lib/wikiDocumentLinks';
 
 export type HomeRecentDocument = {
   id: number;
@@ -205,34 +206,18 @@ function toFiniteNumber(
 
 function createWikiDocumentHref(
   documentId: number,
-  categoryId: number,
-  documentTitle: string
+  _categoryId: number,
+  _documentTitle: string
 ) {
-  const searchParams =
-    new URLSearchParams({
-      id: String(documentId),
-      path: String(categoryId),
-      title: documentTitle,
-      mode: HOME_MODE,
-    });
-
-  return `/wiki?${searchParams.toString()}`;
+  return documentHref(documentId);
 }
 
 function createRecentDocumentHref(
   documentId: number,
-  path: string | number | null,
-  documentTitle: string
+  _path: string | number | null,
+  _documentTitle: string
 ) {
-  const searchParams =
-    new URLSearchParams({
-      id: String(documentId),
-      path: String(path ?? 0),
-      title: documentTitle,
-      mode: HOME_MODE,
-    });
-
-  return `/wiki?${searchParams.toString()}`;
+  return documentHref(documentId);
 }
 
 function createEmptyCategoryLinks(): HomeCategoryLink[] {

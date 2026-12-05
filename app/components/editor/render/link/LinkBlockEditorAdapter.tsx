@@ -11,7 +11,7 @@ import {
   LinkCardRenderer,
 } from '@/components/wiki-render';
 import { resolveLinkCardTarget } from '@/components/wiki-render/link/linkUtils';
-import useResolvedWikiDocIcon from '@/components/wiki-render/link/useResolvedWikiDocIcon';
+import { useResolvedWikiDoc } from '@/components/wiki-render/link/useResolvedWikiDocIcon';
 import { deleteLinkBlockAt } from './linkBlockActions';
 
 type LinkBlockEditorAdapterProps = {
@@ -116,7 +116,7 @@ export default function LinkBlockEditorAdapter({
     el.isWiki,
   );
 
-  const resolvedDocIcon = useResolvedWikiDocIcon({
+  const resolvedDoc = useResolvedWikiDoc({
     href: el.url,
     isWikiLink,
     fallbackIcon: (el as any).docIcon,
@@ -172,6 +172,7 @@ export default function LinkBlockEditorAdapter({
     ? Node.string(el) ||
       (isWikiLink
         ? (el as any).wikiTitle ||
+          resolvedDoc.title ||
           el.sitename ||
           '문서'
         : displaySitename || el.url)
@@ -205,12 +206,13 @@ export default function LinkBlockEditorAdapter({
       wikiTitle={(el as any).wikiTitle}
       sitename={el.sitename}
       size={el.size}
-      docIcon={resolvedDocIcon}
+      docIcon={resolvedDoc.icon}
       labelText={
         isReadOnly
           ? Node.string(el) ||
             (isWikiLink
               ? (el as any).wikiTitle ||
+                resolvedDoc.title ||
                 el.sitename ||
                 '문서'
               : displaySitename ||

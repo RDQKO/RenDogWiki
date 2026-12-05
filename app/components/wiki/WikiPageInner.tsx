@@ -10,6 +10,7 @@ import ManagedImage from '@/components/common/ManagedImage';
 
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { consumeNextDocumentHeading } from '@/wiki/lib/documentScrollIntent';
+import { createWikiDocumentHref, rememberWikiDocuments, resolveWikiDocumentId } from '@/wiki/lib/wikiDocumentLinks';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { revealCollapsedAncestors } from '@/wiki/lib/collapsible';
 import WikiHeader from '@/components/common/Header';
@@ -97,11 +98,6 @@ type Props = {
   } | null;
 };
 
-const MODE_PARAM = 'mode';
-const MODE_STORAGE = 'wiki:mode';
-const MODE_EVENT = 'wiki-mode-change';
-const MODE_WHITELIST = new Set(['RPG', '렌독런', '마인팜', '부엉이타운']);
-
 // 기본 안내 문서도 일반 문서와 동일하게 제목·브레드크럼·모바일 탐색을 표시한다.
 function shouldHideDocChrome(
   _docId?: number | null,
@@ -115,10 +111,6 @@ function pathToStr(path: number[]) {
 
 function decodeTitleFromUrlParam(v: string | null | undefined) {
   return String(v ?? '').replace(/_/g, ' ');
-}
-
-function encodeTitleForUrlParam(v: string | null | undefined) {
-  return String(v ?? '').trim().replace(/\s+/g, '_');
 }
 
 
@@ -164,14 +156,6 @@ function normalizeDocumentContent(raw: unknown): Descendant[] {
   }
 
   return Array.isArray(value) ? (value as Descendant[]) : [];
-}
-
-function getInitialMode(): string | null {
-  if (typeof window === 'undefined') return null;
-  const fromUrl = new URLSearchParams(window.location.search).get(MODE_PARAM);
-  const fromLs = window.localStorage.getItem(MODE_STORAGE);
-  const v = fromUrl ?? fromLs ?? null;
-  return v && MODE_WHITELIST.has(v) ? v : null;
 }
 
 function ymdKey(d = new Date()) {
@@ -304,8 +288,6 @@ function parseSpecial(raw?: string | null): SpecialMeta {
 export default function WikiPageInner({ user: initialUser }: Props) {
   const auth = useAuth();
   const user = auth.user ?? initialUser;
-  const DEFAULT_MODE = 'RPG';
-  const [mode, setMode] = useState<string>(getInitialMode() ?? DEFAULT_MODE);
   const [quickBadgeMode, setQuickBadgeMode] = useState<DocBadgeMode>('quick');
   const [docFavorites, setDocFavorites] = useState(readDocFavorites);
 
@@ -1187,41 +1169,17 @@ export default function WikiPageInner({ user: initialUser }: Props) {
 
   const syncUrlWithDoc = (
     docId: number | null,
-    docTitle: string | null,
-    fullPath: number[] | null | undefined,
     options?: { history?: 'push' | 'replace' }
   ) => {
     if (typeof window === 'undefined') return;
-    if (!docTitle) return;
-
-    const search = new URLSearchParams(window.location.search);
-    const currentPath = search.get('path');
-    const currentTitle = search.get('title');
-
-    const lastId =
-      !fullPath || fullPath.length === 0
-        ? '0'
-        : String(fullPath[fullPath.length - 1]);
-
-    const encodedTitle = encodeTitleForUrlParam(docTitle);
-
-    search.set('path', lastId);
-    search.set('title', encodedTitle);
-
-    if (docId != null && Number.isFinite(docId)) {
-      search.set('id', String(docId));
-    } else {
-      search.delete('id');
-    }
-
-    search.delete('_t');
+    if (docId == null) return;
 
     const nextHash = pendingScrollDomIdRef.current
       ? `#${encodeURIComponent(pendingScrollDomIdRef.current)}`
       : '';
 
     const currentHash = window.location.hash || '';
-    const nextUrl = window.location.pathname + '?' + search.toString() + nextHash;
+    const nextUrl = createWikiDocumentHref(docId, nextHash);
     const currentUrl = window.location.pathname + window.location.search + currentHash;
 
     if (currentUrl === nextUrl) return;
@@ -1241,42 +1199,10 @@ export default function WikiPageInner({ user: initialUser }: Props) {
   //   클립보드에 복사할 때는 한글이 그대로 보이도록 쿼리를 재구성한다.
   const handleCopyDocLink = async () => {
     if (typeof window === 'undefined') return;
+    if (selectedDocId == null) return;
 
     try {
-      const u = new URL(window.location.href);
-
-      // path 보정
-      if (selectedDocId != null) {
-        u.searchParams.set('id', String(selectedDocId));
-      }
-      if (!u.searchParams.get('path')) {
-        if (Array.isArray(selectedDocPath) && selectedDocPath.length > 0) {
-          u.searchParams.set('path', String(selectedDocPath[selectedDocPath.length - 1]));
-        } else {
-          u.searchParams.set('path', '0');
-        }
-      }
-
-      // title 보정: 표시용 제목 -> 공유용(_ 치환)
-      let safeTitle = selectedDocTitle || u.searchParams.get('title') || '';
-      try {
-        safeTitle = decodeURIComponent(safeTitle);
-      } catch {}
-      safeTitle = decodeTitleFromUrlParam(safeTitle);
-      safeTitle = encodeTitleForUrlParam(safeTitle);
-
-      if (safeTitle) {
-        u.searchParams.set('title', safeTitle);
-      }
-
-      // mode 보정
-      const safeMode = u.searchParams.get(MODE_PARAM) || mode || '';
-      if (safeMode) {
-        u.searchParams.set(MODE_PARAM, safeMode);
-      }
-
-      const qs = u.searchParams.toString();
-      const url = `${u.origin}${u.pathname}${qs ? `?${qs}` : ''}${u.hash || ''}`;
+      const url = window.location.origin + createWikiDocumentHref(selectedDocId, window.location.hash);
 
       await navigator.clipboard?.writeText(url);
       setCopiedDocLink(true);
@@ -1295,18 +1221,6 @@ export default function WikiPageInner({ user: initialUser }: Props) {
 
     window.addEventListener('pagehide', onPageHide);
     return () => window.removeEventListener('pagehide', onPageHide);
-  }, []);
-
-  useEffect(() => {
-    const onMode = (e: Event) => {
-      const next = (e as CustomEvent).detail?.mode ?? null;
-      setMode(next && MODE_WHITELIST.has(next) ? next : null);
-    };
-    if (typeof window !== 'undefined') {
-      window.addEventListener(MODE_EVENT, onMode as EventListener);
-      return () =>
-        window.removeEventListener(MODE_EVENT, onMode as EventListener);
-    }
   }, []);
 
   useEffect(() => {
@@ -1373,9 +1287,7 @@ export default function WikiPageInner({ user: initialUser }: Props) {
     let cancelled = false;
     (async () => {
       try {
-        const url =
-          '/api/bootstrap' +
-          (mode ? `?m=${encodeURIComponent(mode)}` : '');
+        const url = '/api/bootstrap';
         const r = await fetch(withTs(url), NC);
         const { categories: catData, documents: docsRaw } = await r.json();
 
@@ -1416,6 +1328,7 @@ export default function WikiPageInner({ user: initialUser }: Props) {
           return { ...r, fullPath, special: r.special ?? null };
         });
         if (cancelled || !mountedRef.current) return;
+        rememberWikiDocuments(mapped, true);
         setAllDocuments(mapped);
 
         // bootstrap은 카테고리와 문서 메타만 준비한다.
@@ -1442,9 +1355,9 @@ export default function WikiPageInner({ user: initialUser }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [mode]);
+  }, []);
 
-  // 쿼리 진입: /wiki?path=...&title=...
+  // ID-only URLs are canonical; legacy addresses use the already-loaded metadata.
   const lastOpenedUrlRef = useRef<string | null>(null);
 
   // Open each document URL once; metadata refreshes must not replay its old anchor.
@@ -1459,13 +1372,12 @@ export default function WikiPageInner({ user: initialUser }: Props) {
     }
     if (!popNavigationRef.current && lastOpenedUrlRef.current === documentUrl) return;
 
-    const idParamRaw = searchParams.get('id');
-    const idParam = idParamRaw ? Number(idParamRaw) : NaN;
+    const idParam = resolveWikiDocumentId(new URL(window.location.href));
     const pathParam = searchParams.get('path');
     const titleParamRaw = searchParams.get('title');
     const titleParam = titleParamRaw ? titleParamRaw.replace(/_/g, ' ') : null;
 
-    if (Number.isFinite(idParam) && idParam > 0) {
+    if (idParam != null) {
       lastOpenedUrlRef.current = documentUrl;
       const requestedHash = consumeNextDocumentHeading(idParam);
       if (typeof window !== 'undefined') {
@@ -1485,7 +1397,7 @@ export default function WikiPageInner({ user: initialUser }: Props) {
             idParam,
           ),
         history: 'replace',
-        skipUrlSync: true,
+        skipUrlSync: false,
         clearCategoryPath: true,
         presetPath: isRoot ? [] : fullPath,
         requestedHash,
@@ -1507,7 +1419,7 @@ export default function WikiPageInner({ user: initialUser }: Props) {
           clearCategoryPath: true,
           forceRoot: isRoot,
           history: 'replace',
-          skipUrlSync: true,
+          skipUrlSync: false,
           deferVisibleState: true,
           presetPath: isRoot ? [] : (presetPath ?? []),
           requestedHash: '',
@@ -1534,7 +1446,7 @@ export default function WikiPageInner({ user: initialUser }: Props) {
         clearCategoryPath: true,
         forceRoot: true,
         history: 'replace',
-        skipUrlSync: true,
+        skipUrlSync: false,
         deferVisibleState: true,
         presetPath: [],
         requestedHash: '',
@@ -1547,7 +1459,7 @@ export default function WikiPageInner({ user: initialUser }: Props) {
         fetchDoc(fullPath, titleParam, undefined, {
           clearCategoryPath: true,
           history: 'replace',
-          skipUrlSync: true,
+          skipUrlSync: false,
           deferVisibleState: true,
           presetPath: fullPath,
           requestedHash: '',
@@ -1916,8 +1828,6 @@ export default function WikiPageInner({ user: initialUser }: Props) {
         if (!options?.skipUrlSync) {
           syncUrlWithDoc(
             Number(data?.id ?? null),
-            data.title ?? docTitle,
-            nextPath,
             {
               history: options?.history ?? 'push',
             }
@@ -2088,8 +1998,6 @@ export default function WikiPageInner({ user: initialUser }: Props) {
       if (!options?.skipUrlSync) {
         syncUrlWithDoc(
           Number(data?.id ?? docId),
-          data.title ?? null,
-          nextPath,
           { history: options?.history ?? 'push' }
         );
       }
@@ -2110,12 +2018,10 @@ export default function WikiPageInner({ user: initialUser }: Props) {
   };
 
   const isCurrentDocumentLink = (url: URL) => {
-    const linkedIdRaw = url.searchParams.get('id');
-    const linkedId = linkedIdRaw ? Number(linkedIdRaw) : NaN;
+    const linkedId = resolveWikiDocumentId(url);
 
     if (
-      Number.isFinite(linkedId) &&
-      linkedId > 0 &&
+      linkedId != null &&
       linkedId === selectedDocId
     ) {
       return true;
@@ -2173,6 +2079,16 @@ export default function WikiPageInner({ user: initialUser }: Props) {
     }
 
     markNextDocViewSource('link');
+
+    const documentId = resolveWikiDocumentId(url);
+    if (documentId != null) {
+      void fetchDocById(documentId, {
+        clearCategoryPath: true,
+        requestedHash,
+        isPopNavigation: false,
+      });
+      return;
+    }
 
     const path = url.searchParams.get('path');
     const titleRaw = url.searchParams.get('title');
@@ -2269,7 +2185,7 @@ export default function WikiPageInner({ user: initialUser }: Props) {
       const titleRaw = url.searchParams.get('title');
       const title = titleRaw ? decodeTitleFromUrlParam(titleRaw) : null;
 
-      if (!path || !title) return;
+      if (resolveWikiDocumentId(url) == null && (!path || !title)) return;
 
       e.preventDefault();
       e.stopPropagation();
@@ -2283,7 +2199,6 @@ export default function WikiPageInner({ user: initialUser }: Props) {
   }, [
     docContent,
     categoryIdToPathMap,
-    mode,
     selectedDocId,
     selectedDocTitle,
     selectedDocPath,
@@ -2427,17 +2342,7 @@ export default function WikiPageInner({ user: initialUser }: Props) {
   const handleToggleCurrentDocFavorite = () => {
     if (!selectedDocId || !selectedDocTitle) return;
 
-    const normalizedPath =
-      selectedDocPath && selectedDocPath.length > 0
-        ? String(selectedDocPath[selectedDocPath.length - 1])
-        : currentDoc?.path != null
-          ? String(currentDoc.path)
-          : '0';
-
-    const safeTitle = encodeTitleForUrlParam(selectedDocTitle);
-    const safeMode = mode || DEFAULT_MODE;
-
-    const href = `/wiki?path=${encodeURIComponent(normalizedPath)}&title=${encodeURIComponent(safeTitle)}&mode=${encodeURIComponent(safeMode)}`;
+    const href = createWikiDocumentHref(selectedDocId);
 
     const nextFavorites = currentDocFavorited
       ? removeDocFavorite(docFavorites, selectedDocId)
@@ -2476,7 +2381,7 @@ export default function WikiPageInner({ user: initialUser }: Props) {
     const candidates = [
       '/api/villages',
       '/api/villages?all=1',
-      '/api/villages?mode=all',
+      '/api/villages',
       '/api/villages/list',
     ];
 
@@ -2877,7 +2782,6 @@ export default function WikiPageInner({ user: initialUser }: Props) {
             isClosing={isClosing}
             finalizeClose={finalizeClose}
             interactionReady={interactionReady}
-            mode={mode ?? 'RPG'}
           />
         </div>
       </aside>
@@ -2914,7 +2818,6 @@ export default function WikiPageInner({ user: initialUser }: Props) {
                 isClosing={isClosing}
                 finalizeClose={finalizeClose}
                 interactionReady={interactionReady}
-                mode={mode ?? 'RPG'}
               />
             </div>
           </aside>
@@ -3220,17 +3123,17 @@ export default function WikiPageInner({ user: initialUser }: Props) {
             {
               icon: 'quest',
               title: '퀘스트',
-              href: 'wiki?path=27&title=%ED%80%98%EC%8A%A4%ED%8A%B8&mode=RPG',
+              href: createWikiDocumentHref(271),
             },
             {
               icon: 'head',
               title: '머리찾기',
-              href: 'wiki?path=53&title=%EB%A8%B8%EB%A6%AC%EC%B0%BE%EA%B8%B0&mode=RPG',
+              href: createWikiDocumentHref(322),
             },
             {
               icon: 'price',
               title: '시세표',
-              href: 'wiki?path=38&title=%EC%8B%9C%EC%84%B8%ED%91%9C&mode=RPG',
+              href: createWikiDocumentHref(274),
             },
             {
               icon: 'collection',

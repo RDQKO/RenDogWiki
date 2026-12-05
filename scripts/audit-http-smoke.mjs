@@ -20,7 +20,7 @@ try{
  await waitUntil(()=>db.logs().includes('fixture ready'));
  const app=start(['node_modules/next/dist/bin/next','start','-H','127.0.0.1','-p','3100']);
  await waitUntil(()=>app.logs().includes('Ready'));
- for(const path of ['/account/reset','/mypage','/','/wiki?id=74&path=1','/login','/register','/wiki/write?path=1&id=74&title=Test'])await call('GET',path);
+ for(const path of ['/account/reset','/mypage','/','/wiki?id=74','/wiki?id=74&path=1','/login','/register','/wiki/write?id=74','/wiki/write?path=1&id=74&title=Test'])await call('GET',path);
  for(const path of ['/api/bootstrap','/api/categories','/api/faq','/api/npcs?village_id=1','/api/head?village_id=1','/api/villages','/api/home/faqs','/api/home/popular','/api/home/search-keywords'])await call('GET',path);
  const aliasBefore=(await call('GET','/api/image/replacements')).data.aliases;
  assert.match(aliasBefore['images/1/http-old.png'],/http-new\.png$/);

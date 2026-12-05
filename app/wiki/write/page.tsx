@@ -43,7 +43,7 @@ function WritePageInner() {
     setLoading(true);
     setError('');
     setDoc(null);
-    if (!path) { setLoading(false); return () => controller.abort(); }
+    if (!id && !path) { setLoading(false); return () => controller.abort(); }
     if (id) {
       fetch(`/api/documents?id=${id}&fresh=1`, { cache: 'no-store', signal: controller.signal })
         .then(async (res) => {
@@ -66,11 +66,11 @@ function WritePageInner() {
 
   if (loading) return <div>불러오는 중...</div>;
   if (error) return <div role="alert">{error}</div>;
-  if (!path) return <div>잘못된 접근입니다.</div>;
+  if (!id && !path) return <div>잘못된 접근입니다.</div>;
 
   return (
     <main className="wiki-editor-page">
-      <SlateEditor key={`${id ?? 'new'}:${path}`} initialDoc={doc} isMain={main} />
+      <SlateEditor key={`${id ?? 'new'}:${doc?.path ?? path}`} initialDoc={doc} isMain={main} />
     </main>
   );
 }

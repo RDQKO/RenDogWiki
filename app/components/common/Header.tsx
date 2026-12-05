@@ -29,7 +29,6 @@ import SearchBox from '@/components/common/SearchBox';
 import ThemeToggle from '@/components/common/ThemeToggle';
 import ImageStyleSelector from '@/components/common/ImageStyleSelector';
 import DocBadgeModeSwitcher from '@/components/wiki/DocBadgeModeSwitcher';
-import { readLocalStorage, writeLocalStorage } from '@lib/browserStorage';
 
 import '@/wiki/css/header.css';
 import '@/wiki/css/categoryTree.css';
@@ -50,17 +49,6 @@ type WikiHeaderProps = {
   hideAdminMenu?: boolean;
 };
 
-const DEFAULT_MODE = 'RPG';
-const MODE_PARAM = 'mode';
-const MODE_STORAGE = 'wiki:mode';
-const MODE_EVENT = 'wiki-mode-change';
-const VALID_MODES = new Set([
-  'RPG',
-  '렌독런',
-  '마인팜',
-  '부엉이타운',
-]);
-
 export default function WikiHeader({
   user,
   mobileCategoryOpen = false,
@@ -73,56 +61,6 @@ export default function WikiHeader({
     setIsMenuOpen,
   ] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
-
-  /*
-   * 기존 문서 화면이 사용하던 mode 파라미터 초기화는 유지한다.
-   * 화면에 표시되던 모드 선택 UI와는 별개인 호환성 처리다.
-   */
-  useEffect(() => {
-    const url =
-      new URL(window.location.href);
-    const urlMode =
-      url.searchParams.get(MODE_PARAM);
-    const storedMode =
-      readLocalStorage(
-        MODE_STORAGE,
-      );
-
-    const nextMode =
-      urlMode &&
-      VALID_MODES.has(urlMode)
-        ? urlMode
-        : storedMode &&
-            VALID_MODES.has(storedMode)
-          ? storedMode
-          : DEFAULT_MODE;
-
-    if (urlMode !== nextMode) {
-      url.searchParams.set(
-        MODE_PARAM,
-        nextMode,
-      );
-
-      window.history.replaceState(
-        {},
-        '',
-        url,
-      );
-    }
-
-    writeLocalStorage(
-      MODE_STORAGE,
-      nextMode,
-    );
-
-    window.dispatchEvent(
-      new CustomEvent(MODE_EVENT, {
-        detail: {
-          mode: nextMode,
-        },
-      }),
-    );
-  }, []);
 
   useEffect(() => {
     if (!isMenuOpen) {

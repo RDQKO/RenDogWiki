@@ -25,7 +25,9 @@ import {
   decodeTitleFromUrlParam,
   isInternalWikiHref,
   parseLinkUrl,
+  normalizeToAppHref,
 } from '@/components/wiki-render/link/linkUtils';
+import { getWikiDocumentMetadata, resolveWikiDocumentId } from '@/wiki/lib/wikiDocumentLinks';
 
 import LinkInputModal from './LinkInputModal';
 import {
@@ -191,14 +193,16 @@ function buildLinkTargetPatch(
   const internalWiki = isInternalWikiHref(url);
 
   if (internalWiki) {
-    const wikiTitle = decodeTitleFromUrlParam(
+    const id = parsedUrl ? resolveWikiDocumentId(parsedUrl) : null;
+    const metadata = id == null ? undefined : getWikiDocumentMetadata(id);
+    const wikiTitle = metadata?.title || decodeTitleFromUrlParam(
       parsedUrl?.searchParams.get('title'),
     );
     const wikiPath =
       parsedUrl?.searchParams.get('path') ?? undefined;
 
     return {
-      url,
+      url: normalizeToAppHref(url),
       isWiki: true,
       sitename: wikiTitle || 'RenDog Wiki',
       wikiTitle: wikiTitle || undefined,

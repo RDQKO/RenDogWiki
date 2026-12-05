@@ -11,9 +11,9 @@ import { cdn, withVersion } from '@lib/cdn';
 
 import {
   decodeTitleForDisplay,
-  normalizeToAppHref,
   resolveLinkCardTarget,
 } from './linkUtils';
+import useWikiDocumentHref from './useWikiDocumentHref';
 
 type LinkCardInputSize =
   | 'small'
@@ -145,10 +145,7 @@ export default function LinkCardRenderer({
 }: LinkCardRendererProps) {
   const { parsedUrl, isWikiLink } = resolveLinkCardTarget(url, isWiki);
 
-  const normalizedHref = React.useMemo(
-    () => normalizeToAppHref(url || '#'),
-    [url],
-  );
+  const normalizedHref = useWikiDocumentHref(url || '#');
 
   const [faviconFailed, setFaviconFailed] = React.useState(false);
 
