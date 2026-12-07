@@ -31,12 +31,15 @@ export default function BannerCardSettingsModal({ open, initial, editing = false
   }, [open]);
   const patch = (index: number, value: Partial<BannerCardData>) => setCards(previous => previous.map((card, i) => i === index ? { ...card, ...value } : card));
   const card = cards[active];
+  const color = columns === 1 ? accentColor : card.accentColor ?? DEFAULT_BANNER_COLOR;
+  const setColor = (value: string) => columns === 1 ? setAccentColor(value) : patch(active, { accentColor: value });
   const save = () => {
     for (let i = 0; i < columns; i++) {
       const c = cards[i];
       const invalid = !c.title.trim() ? '제목을 입력하세요.' : !safeBannerUrl(c.url) ? '연결할 문서 주소 또는 http(s) 링크를 입력하세요.'
         : c.iconUrl.trim() && !safeBannerUrl(c.iconUrl, true) ? '아이콘 이미지 주소를 확인하세요.'
-        : c.bannerUrl.trim() && !safeBannerUrl(c.bannerUrl, true) ? '배너 이미지 주소를 확인하세요.' : '';
+        : c.bannerUrl.trim() && !safeBannerUrl(c.bannerUrl, true) ? '배너 이미지 주소를 확인하세요.'
+        : columns === 2 && c.accentColor !== undefined && !/^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(c.accentColor) ? '강조색은 #으로 시작하는 색상 코드로 입력하세요.' : '';
       if (invalid) { setActive(i); setError(`${i + 1}번 카드: ${invalid}`); return; }
     }
     if (!/^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(accentColor)) { setError('강조색은 #으로 시작하는 색상 코드로 입력하세요.'); return; }
@@ -66,13 +69,14 @@ export default function BannerCardSettingsModal({ open, initial, editing = false
                 {card[field] && <button type="button" className="rd-btn secondary" onClick={() => patch(active, { [field]: '' })} aria-label={field === 'iconUrl' ? '아이콘 지우기' : '배너 지우기'}>지우기</button>}</div>
             </div>
           </div>)}
-          {columns === 1 && <>
-            <label className={styles.field}>강조 문구 <span className={styles.help}>(선택)</span><input className="rd-input" value={card.badge} maxLength={100} placeholder="예: 처음이라면 여기부터!" onChange={e => patch(active, { badge: e.target.value })} /></label>
-            <div className={styles.field}><label htmlFor={`${id}-color`}>강조색</label><div className={styles.colorInput}>
-              <input aria-label="강조색 선택" type="color" value={/^#[\da-f]{6}$/i.test(accentColor) ? accentColor : DEFAULT_BANNER_COLOR} onChange={e => setAccentColor(e.target.value)} />
-              <input id={`${id}-color`} className="rd-input" value={accentColor} maxLength={7} onChange={e => setAccentColor(e.target.value)} />
-            </div><div className={styles.presets}>{PRESETS.map(color => <button type="button" key={color} style={{ backgroundColor: color }} aria-label={`강조색 ${color}`} aria-pressed={accentColor.toLowerCase() === color} onClick={() => setAccentColor(color)} />)}</div></div>
-          </>}
+          {columns === 1 && <label className={styles.field}>강조 문구 <span className={styles.help}>(선택)</span><input className="rd-input" value={card.badge} maxLength={100} placeholder="예: 처음이라면 여기부터!" onChange={e => patch(active, { badge: e.target.value })} /></label>}
+          <div className={styles.field}><span>강조색</span>
+            {columns === 2 && <label className={styles.accentToggle}><input type="checkbox" checked={card.accentColor !== undefined} onChange={e => patch(active, { accentColor: e.target.checked ? DEFAULT_BANNER_COLOR : undefined })} />이 카드에 강조색 사용</label>}
+            {(columns === 1 || card.accentColor !== undefined) && <><div className={styles.colorInput}>
+              <input aria-label="강조색 선택" type="color" value={/^#[\da-f]{6}$/i.test(color) ? color : DEFAULT_BANNER_COLOR} onChange={e => setColor(e.target.value)} />
+              <input id={`${id}-color`} aria-label="강조색 코드" className="rd-input" value={color} maxLength={7} onChange={e => setColor(e.target.value)} />
+            </div><div className={styles.presets}>{PRESETS.map(preset => <button type="button" key={preset} style={{ backgroundColor: preset }} aria-label={`강조색 ${preset}`} aria-pressed={color.toLowerCase() === preset} onClick={() => setColor(preset)} />)}</div></>}
+          </div>
         </div>
         {error && <p className={styles.error} role="alert">{error}</p>}
         <div className={styles.preview}><span className={styles.previewLabel}>문서에 표시될 모습</span><BannerCardRow value={{ columns, cards, accentColor }} clickable={false} /></div>

@@ -27,6 +27,7 @@ export function normalizeBannerRow(value: Partial<BannerCardRowElement> | null |
     return {
       title: string(card?.title, 120), subtitle: string(card?.subtitle, 240), badge: string(card?.badge, 100),
       url: safeBannerUrl(card?.url), iconUrl: safeBannerUrl(card?.iconUrl, true), bannerUrl: safeBannerUrl(card?.bannerUrl, true),
+      ...(/^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(String(card?.accentColor ?? '').trim()) ? { accentColor: normalizeBannerColor(card?.accentColor) } : {}),
     };
   });
   return { type: 'banner-card-row', columns, accentColor: normalizeBannerColor(value?.accentColor), cards, children: [{ text: '' }] };

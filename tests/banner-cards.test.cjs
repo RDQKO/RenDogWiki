@@ -251,3 +251,42 @@ test('banner and collapsible toolbar buttons show only an icon and retain access
   }
   assert.equal(page.querySelectorAll('button').length, 2);
 });
+
+
+test('paired cards independently preview, validate, persist and remove accent colors in the shared read renderer', async () => {
+  await cleanup(); let saved;
+  const original = row(2);
+  await mount(h(Settings, { open: true, initial: original, onClose() {}, onSave: value => { saved = value; } }));
+  const toggle = () => document.querySelector('input[type=checkbox]');
+  const enable = () => act(async () => Simulate.change(toggle(), { target: { checked: true } }));
+  const tab = number => [...document.querySelectorAll('button')].find(x => x.textContent === number + '번 카드');
+  const previewCards = () => [...document.querySelector('[data-banner-card-row]').querySelectorAll('.card')];
+  assert.equal(toggle().checked, false);
+  assert.ok(previewCards().every(x => !x.classList.contains('accented')));
+  await enable(); await click(document.querySelector('[aria-label="강조색 #b483c4"]'));
+  await click(tab(2)); assert.equal(toggle().checked, false);
+  await enable();
+  await change(document.querySelector('[aria-label="강조색 코드"]'), '#xyz');
+  await act(async () => Simulate.submit(document.querySelector('form')));
+  assert.match(document.querySelector('[role=alert]').textContent, /2번 카드.*강조색/); assert.equal(saved, undefined);
+  await click(document.querySelector('[aria-label="강조색 #56a2b8"]'));
+  await click(tab(1));
+  assert.equal(document.querySelector('[aria-label="강조색 코드"]').value, '#b483c4');
+  assert.notEqual(previewCards()[0].style.getPropertyValue('--banner-light-background'), previewCards()[1].style.getPropertyValue('--banner-light-background'));
+  await act(async () => Simulate.submit(document.querySelector('form')));
+  assert.equal(saved.cards[0].accentColor, '#b483c4'); assert.equal(saved.cards[1].accentColor, '#56a2b8');
+  assert.deepEqual(plain(parseDocumentContent(JSON.stringify([saved]))), plain([saved]));
+  const { renderReadNode } = load('app/wiki/lib/read/WikiReadNodeRenderer.tsx');
+  const page = new JSDOM(renderToStaticMarkup(renderReadNode(saved, 'colored-pair'))).window.document;
+  const cards = [...page.querySelectorAll('a.card')];
+  assert.equal(cards.length, 2);
+  assert.ok(cards.every(x => x.classList.contains('accented') && !x.classList.contains('featured')));
+  assert.notEqual(cards[0].style.getPropertyValue('--banner-dark-background'), cards[1].style.getPropertyValue('--banner-dark-background'));
+  await act(async () => Simulate.change(toggle(), { target: { checked: false } }));
+  await act(async () => Simulate.submit(document.querySelector('form')));
+  assert.equal(saved.cards[0].accentColor, undefined); assert.equal(saved.cards[1].accentColor, '#56a2b8');
+  assert.equal(previewCards()[0].classList.contains('accented'), false);
+  const malicious = normalizeBannerRow({ ...original, cards: [{ ...original.cards[0], accentColor: 'red;display:none' }, { ...original.cards[1], accentColor: '#abc' }] });
+  assert.equal(malicious.cards[0].accentColor, undefined); assert.equal(malicious.cards[1].accentColor, '#aabbcc');
+  await cleanup();
+});

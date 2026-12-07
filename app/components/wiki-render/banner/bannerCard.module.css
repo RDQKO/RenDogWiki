@@ -4,7 +4,8 @@
 .card { --banner-bg: #fcfdfb; --banner-text: #12371b; --banner-muted: #3f4b40; --banner-border: #d2ded2; position: relative; isolation: isolate; display: flex; align-items: center; min-width: 0; min-height: 104px; box-sizing: border-box; padding: 16px 20px; overflow: hidden; border: 1px solid var(--banner-border); border-radius: 17px; background: var(--banner-bg); background-clip: padding-box; color: var(--banner-text); text-decoration: none; box-shadow: 0 1px 3px #18371e08; transition: border-color .18s, box-shadow .18s; }
 a.card:hover { border-color: var(--banner-border); box-shadow: 0 4px 16px #00000018; text-decoration: none; }
 a.card:focus-visible { outline: 3px solid #79ab65; outline-offset: 3px; }
-.featured { --banner-bg: var(--banner-light-background); --banner-text: var(--banner-light-text); --banner-muted: var(--banner-light-muted); --banner-border: var(--banner-light-border); --banner-badge: var(--banner-light-badge); --banner-badge-text: var(--banner-light-badgeText); min-height: 132px; padding: 18px 24px; }
+.accented { --banner-bg: var(--banner-light-background); --banner-text: var(--banner-light-text); --banner-muted: var(--banner-light-muted); --banner-border: var(--banner-light-border); --banner-badge: var(--banner-light-badge); --banner-badge-text: var(--banner-light-badgeText); }
+.featured { min-height: 132px; padding: 18px 24px; }
 .art { position: absolute; inset: 0 0 0 auto; width: 65%; z-index: 0; overflow: hidden; border-radius: 0 16px 16px 0; pointer-events: none; mask-image: linear-gradient(90deg, transparent, #0003 17%, black 48%); }
 .featured .art { width: 60%; }
 .art img { display: block; width: 100%; height: 100%; object-fit: cover; image-rendering: auto; border-radius: inherit; }
@@ -18,7 +19,7 @@ a.card:focus-visible { outline: 3px solid #79ab65; outline-offset: 3px; }
 .featured .subtitle { font-size: 16px; }
 .badge { display: block; margin: 0 0 7px; padding: 4px 10px; border-radius: 4px; background: var(--banner-badge); color: var(--banner-badge-text); font-size: 13px; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
 :global(:root[data-theme='dark']) .card { --banner-bg: #182c21; --banner-text: #e3eedb; --banner-muted: #bacab0; --banner-border: #324b38; }
-:global(:root[data-theme='dark']) .featured { --banner-bg: var(--banner-dark-background); --banner-text: var(--banner-dark-text); --banner-muted: var(--banner-dark-muted); --banner-border: var(--banner-dark-border); --banner-badge: var(--banner-dark-badge); --banner-badge-text: var(--banner-dark-badgeText); }
+:global(:root[data-theme='dark']) .accented { --banner-bg: var(--banner-dark-background); --banner-text: var(--banner-dark-text); --banner-muted: var(--banner-dark-muted); --banner-border: var(--banner-dark-border); --banner-badge: var(--banner-dark-badge); --banner-badge-text: var(--banner-dark-badgeText); }
 @container (max-width: 620px) { .shell[data-columns='2'] .grid { grid-template-columns: minmax(0, 1fr); } .title { font-size: 25px; } .featured .title { font-size: 29px; } }
 @media (max-width: 640px) { .shell[data-columns='2'] .grid { grid-template-columns: minmax(0, 1fr); } .card { padding: 15px 17px; } .headline { gap: 10px; max-width: 95%; } .title { font-size: 24px; } .featured .title { font-size: 28px; } }
 @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
