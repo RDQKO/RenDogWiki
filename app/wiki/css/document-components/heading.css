@@ -395,18 +395,18 @@
 
 @media (max-width: 768px) {
   .wiki-document-heading--level-1 {
-    --heading-image-size: 43px;
-    --heading-text-icon-size: 38px;
+    --heading-image-size: 32px;
+    --heading-text-icon-size: 29px;
 
     margin-top: 34px;
     margin-bottom: 19px;
     padding-bottom: 10px;
-    font-size: 25px;
+    font-size: 22px;
   }
 
   .wiki-document-heading--level-2 {
-    --heading-image-size: 35px;
-    --heading-text-icon-size: 31px;
+    --heading-image-size: 28px;
+    --heading-text-icon-size: 25px;
 
     margin-top: 30px;
     margin-bottom: 16px;

@@ -1,21 +1,13 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import {
-  faAlignLeft,
-  faArrowUp,
-  faArrowDown,
-} from '@fortawesome/free-solid-svg-icons';
+import { faAlignLeft, faArrowUp, faArrowDown } from '@fortawesome/free-solid-svg-icons';
+import Modal from '@/components/common/Modal';
 import TableOfContents from './TableOfContents';
+import styles from './MobileWikiNav.module.css';
 
-type Heading = {
-  id: string;
-  text: string;
-  icon?: string;
-  level: 1 | 2 | 3;
-};
-
+type Heading = { id: string; text: string; icon?: string; level: 1 | 2 | 3 };
 type MobileWikiNavProps = {
   headings: Heading[];
   docTitle?: string | null;
@@ -24,229 +16,45 @@ type MobileWikiNavProps = {
   headerOffset?: number;
 };
 
-export default function MobileWikiNav({
-  headings,
-  docTitle,
-  docIcon,
-  scrollRootSelector,
-  headerOffset = 72,
-}: MobileWikiNavProps) {
+export default function MobileWikiNav({ headings, docTitle, docIcon, scrollRootSelector, headerOffset = 72 }: MobileWikiNavProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [viewportWidth, setViewportWidth] = useState(0);
+  const [compact, setCompact] = useState(false);
 
   useEffect(() => {
-    const syncViewport = () => setViewportWidth(window.innerWidth);
-    syncViewport();
-    window.addEventListener('resize', syncViewport);
-    return () => window.removeEventListener('resize', syncViewport);
+    const query = window.matchMedia('(max-width: 1199px)');
+    const sync = () => { setCompact(query.matches); if (!query.matches) setIsOpen(false); };
+    sync();
+    query.addEventListener('change', sync);
+    return () => query.removeEventListener('change', sync);
   }, []);
 
-  const isMobile = viewportWidth > 0 && viewportWidth <= 1199;
+  useEffect(() => { setIsOpen(false); }, [docTitle]);
 
-  useEffect(() => {
-    if (!isMobile) setIsOpen(false);
-  }, [isMobile]);
+  function scroll(toBottom: boolean) {
+    const root = document.querySelector<HTMLElement>(scrollRootSelector || '#wiki-scroll-root');
+    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+    if (root) root.scrollTo({ top: toBottom ? root.scrollHeight : 0, behavior });
+    else window.scrollTo({ top: toBottom ? document.documentElement.scrollHeight : 0, behavior });
+  }
 
-  useEffect(() => {
-    setIsOpen(false);
-  }, [docTitle]);
-
-  useEffect(() => {
-    if (!isOpen) return;
-
-    const body = document.body;
-    const prevOverflow = body.style.overflow;
-    const prevTouchAction = body.style.touchAction;
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsOpen(false);
-    };
-
-    body.style.overflow = 'hidden';
-    body.style.touchAction = 'none';
-    window.addEventListener('keydown', onKeyDown);
-
-    return () => {
-      body.style.overflow = prevOverflow;
-      body.style.touchAction = prevTouchAction;
-      window.removeEventListener('keydown', onKeyDown);
-    };
-  }, [isOpen]);
-
-  const panelWidth = useMemo(() => {
-    if (!viewportWidth) return 280;
-    return Math.max(250, Math.min(300, viewportWidth - 96));
-    }, [viewportWidth]);
-
-  const getScrollRoot = (): HTMLElement | null => {
-    if (typeof window === 'undefined') return null;
-
-    if (scrollRootSelector) {
-      const found = document.querySelector(scrollRootSelector);
-      if (found instanceof HTMLElement) return found;
-    }
-
-    const fallback = document.getElementById('wiki-scroll-root');
-    return fallback instanceof HTMLElement ? fallback : null;
-  };
-
-  const scrollToTop = () => {
-    const root = getScrollRoot();
-    if (root) {
-      root.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const scrollToBottom = () => {
-    const root = getScrollRoot();
-    if (root) {
-      root.scrollTo({ top: root.scrollHeight, behavior: 'smooth' });
-      return;
-    }
-
-    const doc = document.documentElement;
-    window.scrollTo({ top: doc.scrollHeight, behavior: 'smooth' });
-  };
-
-  if (!isMobile) return null;
-
-  return (
-    <>
-      {isOpen && (
-        <button
-          type="button"
-          className="mobile-wiki-nav-backdrop"
-          aria-label="목차 닫기"
-          onClick={() => setIsOpen(false)}
-        />
-      )}
-
-      <div className="mobile-wiki-nav">
-        <button
-          type="button"
-          className={`mobile-wiki-nav-btn ${isOpen ? 'is-active' : ''}`}
-          aria-label="목차 열기"
-          aria-expanded={isOpen}
-          onClick={() => setIsOpen((prev) => !prev)}
-        >
-          <FontAwesomeIcon icon={faAlignLeft} />
-        </button>
-
-        <div className="mobile-wiki-nav-stack" role="group" aria-label="문서 탐색">
-          <button
-            type="button"
-            className="mobile-wiki-nav-btn is-segment"
-            aria-label="상단으로 이동"
-            onClick={scrollToTop}
-          >
-            <FontAwesomeIcon icon={faArrowUp} />
-          </button>
-
-          <button
-            type="button"
-            className="mobile-wiki-nav-btn is-segment"
-            aria-label="하단으로 이동"
-            onClick={scrollToBottom}
-          >
-            <FontAwesomeIcon icon={faArrowDown} />
-          </button>
-        </div>
+  if (!compact) return null;
+  return <>
+    <div className={styles.rail}>
+      <button type="button" className={styles.button} aria-label={isOpen ? '목차 닫기' : '목차 열기'}
+        aria-expanded={isOpen} aria-controls="wiki-compact-toc" aria-haspopup="dialog" onClick={() => setIsOpen(value => !value)}>
+        <FontAwesomeIcon icon={faAlignLeft} />
+      </button>
+      <div className={styles.stack} role="group" aria-label="문서 탐색">
+        <button type="button" className={styles.button} aria-label="상단으로 이동" onClick={() => scroll(false)}><FontAwesomeIcon icon={faArrowUp} /></button>
+        <button type="button" className={styles.button} aria-label="하단으로 이동" onClick={() => scroll(true)}><FontAwesomeIcon icon={faArrowDown} /></button>
       </div>
-
-      {isOpen && (
-        <TableOfContents
-            headings={headings}
-            headerOffset={headerOffset}
-            right={78}
-            top={92}
-            width={panelWidth}
-            title="목차"
-            docTitle={docTitle ?? undefined}
-            docIcon={docIcon ?? undefined}
-            scrollRootSelector={scrollRootSelector}
-            onNavigate={() => setIsOpen(false)}
-        />
-        )}
-
-      <style jsx>{`
-        .mobile-wiki-nav-backdrop {
-          position: fixed;
-          inset: 0;
-          z-index: 49;
-          border: 0;
-          padding: 0;
-          margin: 0;
-          background: rgba(0, 0, 0, 0.14);
-        }
-
-        .mobile-wiki-nav {
-            position: fixed;
-            right: 12px;
-            bottom: calc(env(safe-area-inset-bottom, 0px) + 24px);
-            z-index: 52;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            }
-
-        .mobile-wiki-nav-btn {
-          width: 46px;
-          height: 46px;
-          border: 1px solid var(--border);
-          border-radius: 14px;
-          display: grid;
-          place-items: center;
-          cursor: pointer;
-          color: var(--foreground);
-          background: rgba(18, 22, 30, 0.68);
-          background: color-mix(
-            in srgb,
-            var(--surface-elevated) 78%,
-            transparent
-          );
-          box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
-          backdrop-filter: blur(10px);
-          -webkit-backdrop-filter: blur(10px);
-          transition:
-            transform 0.14s ease,
-            background 0.14s ease,
-            color 0.14s ease;
-        }
-
-        .mobile-wiki-nav-btn:active {
-          transform: scale(0.97);
-        }
-
-        .mobile-wiki-nav-btn.is-active {
-          color: var(--accent);
-        }
-
-        .mobile-wiki-nav-stack {
-          display: flex;
-          flex-direction: column;
-          overflow: hidden;
-          border-radius: 14px;
-          box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
-        }
-
-        .mobile-wiki-nav-stack .is-segment {
-          border-radius: 0;
-          box-shadow: none;
-        }
-
-        .mobile-wiki-nav-stack .is-segment + .is-segment {
-          border-top: 1px solid var(--border);
-        }
-
-        @media (min-width: 1200px) {
-          .mobile-wiki-nav,
-          .mobile-wiki-nav-backdrop {
-            display: none;
-          }
-        }
-      `}</style>
-    </>
-  );
+    </div>
+    <Modal open={isOpen} onClose={() => setIsOpen(false)} ariaLabel="목차" overlayClassName={styles.overlay} surfaceClassName={styles.panel}>
+      <div id="wiki-compact-toc">
+        <div className={styles.heading}><h2>문서 목차</h2><button type="button" onClick={() => setIsOpen(false)} aria-label="목차 닫기">×</button></div>
+        <TableOfContents embedded headings={headings} headerOffset={headerOffset} title="목차" docTitle={docTitle ?? undefined}
+          docIcon={docIcon ?? undefined} scrollRootSelector={scrollRootSelector} onNavigate={() => setIsOpen(false)} />
+      </div>
+    </Modal>
+  </>;
 }

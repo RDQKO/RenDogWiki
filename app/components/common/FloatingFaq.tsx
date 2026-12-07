@@ -138,7 +138,7 @@ export default function FloatingFaq() {
         </footer>
       </section>}
       <button ref={toggleRef} type="button" className={styles.toggle} onClick={() => setOpen(value => !value)}
-        aria-expanded={open} aria-controls="floating-faq-panel"><QuestionMark /><span>자주 묻는 질문</span><Chevron open={open} /></button>
+        aria-label="자주 묻는 질문" aria-expanded={open} aria-controls="floating-faq-panel"><QuestionMark /><span className={styles.toggleLabel}>자주 묻는 질문</span><span className={styles.toggleChevron}><Chevron open={open} /></span></button>
     </div>
     {selected && <FaqDetailModal
       sel={{ ...selected, content: answers[selected.id] ?? '', uploader: '' }}

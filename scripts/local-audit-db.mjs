@@ -109,6 +109,10 @@ if (process.env.AUDIT_COLLAPSIBLE_PREVIEW === '1') {
     JSON.stringify(preview),
   ]);
 }
+if (process.env.AUDIT_RESPONSIVE_PREVIEW === '1') {
+  const { seedResponsiveFixture } = await import('./responsive-fixture.mjs');
+  await seedResponsiveFixture(db);
+}
 await db.query(
   "SELECT setval(pg_get_serial_sequence('documents','id'),(SELECT MAX(id) FROM documents))",
 );

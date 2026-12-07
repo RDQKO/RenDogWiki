@@ -42,6 +42,7 @@ type Props = {
   docIcon?: string;
   scrollRootSelector?: string;
   onNavigate?: () => void;
+  embedded?: boolean;
 };
 
 type StableStep = {
@@ -61,6 +62,7 @@ export default function TableOfContents({
   docIcon,
   scrollRootSelector,
   onNavigate,
+  embedded = false,
 }: Props) {
   const [activeId, setActiveId] = useState<string>('');
   const [activeIndex, setActiveIndex] = useState<number>(-1);
@@ -771,17 +773,18 @@ export default function TableOfContents({
   }
 
   const boxStyle: React.CSSProperties = {
-    position: 'fixed',
-    right,
-    top,
-    width,
+    position: embedded ? 'relative' : 'fixed',
+    right: embedded ? undefined : right,
+    top: embedded ? undefined : top,
+    width: embedded ? '100%' : width,
+    boxSizing: 'border-box',
     background: 'var(--surface-elevated)',
-    border: '1px solid var(--border)',
+    border: embedded ? 0 : '1px solid var(--border)',
     borderRadius: 12,
-    boxShadow: 'var(--shadow-lg)',
+    boxShadow: embedded ? 'none' : 'var(--shadow-lg)',
     padding: '12px 10px',
     zIndex: 50,
-    maxHeight: isMobileViewport
+    maxHeight: embedded ? undefined : isMobileViewport
       ? `calc(100vh - ${top + 110}px)`
       : `calc(100vh - ${top + 20}px)`,
     overflowY: 'auto',
@@ -856,10 +859,10 @@ export default function TableOfContents({
           gap: 10,
         }}
       >
-        <p style={titleStyle}>
+        {!embedded && <p style={titleStyle}>
           <FontAwesomeIcon icon={faAlignLeft} />
           &nbsp;&nbsp;{title}
-        </p>
+        </p>}
 
         {hasDocTitle ? (
           <button
@@ -936,10 +939,10 @@ export default function TableOfContents({
       aria-label="Table of contents"
       style={boxStyle}
     >
-      <p style={titleStyle}>
+      {!embedded && <p style={titleStyle}>
         <FontAwesomeIcon icon={faAlignLeft} />
         &nbsp;&nbsp;{title}
-      </p>
+      </p>}
 
       <ul style={listStyle}>
         {hasDocTitle && (
