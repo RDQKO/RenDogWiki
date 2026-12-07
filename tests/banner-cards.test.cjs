@@ -5,7 +5,11 @@ const { withHistory } = require('slate-history');
 const { JSDOM } = require('jsdom');
 const { makeLoader } = require('./helpers/load-ts.cjs');
 const dom = new JSDOM('<!doctype html><html><body></body></html>', { url: 'https://wiki.test/wiki?id=1', pretendToBeVisual: true });
-for (const key of ['window', 'document', 'HTMLElement', 'Element', 'Node', 'Event', 'MouseEvent', 'CustomEvent', 'getComputedStyle']) global[key] = key === 'getComputedStyle' ? dom.window.getComputedStyle.bind(dom.window) : dom.window[key];
+for (const key of ['window', 'document', 'Document', 'ShadowRoot', 'HTMLElement', 'HTMLInputElement', 'HTMLTextAreaElement', 'Range', 'Text', 'Element', 'Node', 'Event', 'MouseEvent', 'KeyboardEvent', 'CustomEvent', 'MutationObserver', 'getComputedStyle']) global[key] = key === 'getComputedStyle' ? dom.window.getComputedStyle.bind(dom.window) : dom.window[key];
+Object.defineProperty(global, 'navigator', { configurable: true, value: window.navigator });
+global.requestAnimationFrame = window.requestAnimationFrame.bind(window);
+global.cancelAnimationFrame = window.cancelAnimationFrame.bind(window);
+global.getSelection = window.getSelection.bind(window);
 global.IS_REACT_ACT_ENVIRONMENT = true;
 const React = require('react');
 const { act, Simulate } = require('react-dom/test-utils');
@@ -167,4 +171,84 @@ test('settings keep independent card inputs, preview accent immediately, validat
   assert.equal(saved.columns, 2); assert.equal(saved.cards[0].bannerUrl, '/images/banner.webp'); assert.equal(saved.cards[1].title, '퀘스트');
   assert.equal(saved.cards[0].badge, '여기부터!'); assert.equal(saved.accentColor, '#b483c4');
   await cleanup();
+});
+
+
+test('managed S3 images use CDN URLs in preview and read output without any replacement or variant', async () => {
+  const value = row(2);
+  for (const c of value.cards) {
+    c.iconUrl = 'https://rdwiki.s3.ap-southeast-2.amazonaws.com/images/149/icon.png?v=42';
+    c.bannerUrl = 'https://rdwiki.s3.ap-southeast-2.amazonaws.com/images/211/banner.webp';
+  }
+  const { renderReadNode } = load('app/wiki/lib/read/WikiReadNodeRenderer.tsx');
+  for (const output of [h(BannerCardRow, { value, clickable: false }), renderReadNode(value, 'raw-assets')]) {
+    const page = new JSDOM(renderToStaticMarkup(output)).window.document;
+    assert.equal(page.images.length, 4);
+    for (const img of page.images) assert.equal(new URL(img.src).hostname, 'd1y7k8qotewoph.cloudfront.net');
+    assert.ok([...page.images].some(img => img.src.endsWith('/icon.png?v=42')));
+  }
+});
+
+test('editor actions appear only in the right-click menu; settings, moving rows, duplicate and delete keep the correct target', async () => {
+  await cleanup();
+  const { Slate, Editable, withReact } = require('slate-react');
+  const Adapter = load('app/components/editor/render/link/BannerCardEditorAdapter.tsx').default;
+  const editor = withHistory(withReact(createEditor()));
+  editor.isVoid = node => node.type === 'banner-card-row';
+  const value = row(2);
+  for (const c of value.cards) {
+    c.iconUrl = 'https://rdwiki.s3.ap-southeast-2.amazonaws.com/images/149/icon.png';
+    c.bannerUrl = 'https://rdwiki.s3.ap-southeast-2.amazonaws.com/images/211/banner.webp';
+  }
+  const renderElement = props => props.element.type === 'banner-card-row' ? h(Adapter, { ...props, editor }) : h('p', props.attributes, props.children);
+  await mount(h(Slate, { editor, value: [value, p('본문')], onChange() {} }, h(Editable, { renderElement })));
+  const block = () => document.querySelector('[data-banner-card-editor]');
+  const context = async () => act(async () => Simulate.contextMenu(block(), { clientX: 300, clientY: 150 }));
+  const item = text => [...document.querySelectorAll('[role=menuitem]')].find(x => x.textContent === text);
+  assert.equal(block().querySelectorAll('button').length, 0);
+  assert.equal(document.querySelector('[role=menu]'), null);
+  assert.equal(block().querySelectorAll('img').length, 4);
+  for (const img of block().querySelectorAll('img')) assert.equal(new URL(img.src).hostname, 'd1y7k8qotewoph.cloudfront.net');
+  await context();
+  assert.equal(document.querySelector('[role=dialog]'), null);
+  assert.equal(document.querySelectorAll('[role=menuitem]').length, 4);
+  assert.equal(document.activeElement, item('카드 설정'));
+  await act(async () => Transforms.insertNodes(editor, p('새 앞 문단'), { at: [0] }));
+  await click(item('카드 설정'));
+  assert.ok(document.querySelector('[role=dialog]')); assert.equal(document.querySelector('[role=menu]'), null);
+  await act(async () => Simulate.contextMenu(labeled('제목')));
+  assert.equal(document.querySelector('[role=menu]'), null);
+  await change(labeled('제목'), '변경된 카드');
+  await act(async () => Simulate.submit(document.querySelector('form')));
+  assert.equal(editor.children[1].cards[0].title, '변경된 카드');
+  await act(async () => Simulate.keyDown(block(), { key: 'F10', shiftKey: true }));
+  assert.ok(document.querySelector('[role=menu]'));
+  await act(async () => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+  assert.equal(document.querySelector('[role=menu]'), null); assert.equal(document.activeElement, block());
+  await context(); await click(item('복제'));
+  assert.equal(editor.children.filter(x => x.type === 'banner-card-row').length, 2);
+  await context(); await click(item('아래에 빈 문단 생성'));
+  assert.equal(editor.children[2].type, 'paragraph');
+  await context(); await click(item('삭제'));
+  assert.equal(editor.children.filter(x => x.type === 'banner-card-row').length, 1);
+  assert.equal(document.querySelector('[role=menu]'), null);
+  await context();
+  await act(async () => document.body.dispatchEvent(new Event('pointerdown', { bubbles: true })));
+  assert.equal(document.querySelector('[role=menu]'), null);
+  await cleanup();
+});
+
+test('banner and collapsible toolbar buttons show only an icon and retain accessible labels and tooltips', () => {
+  const BannerInsert = load('app/components/editor/BannerCardInsertControl.tsx').default;
+  const CollapseInsert = load('app/components/editor/CollapsibleInsertControl.tsx').default;
+  const page = new JSDOM(renderToStaticMarkup(h(React.Fragment, null,
+    h(BannerInsert, { editor: createEditor(), selectionRef: { current: null } }),
+    h(CollapseInsert, { editor: createEditor(), selectionRef: { current: null } }),
+  ))).window.document;
+  for (const button of page.querySelectorAll('button')) {
+    assert.equal(button.textContent.trim(), '');
+    assert.equal(button.querySelectorAll('svg').length, 1);
+    assert.ok(button.getAttribute('aria-label')); assert.ok(button.title);
+  }
+  assert.equal(page.querySelectorAll('button').length, 2);
 });

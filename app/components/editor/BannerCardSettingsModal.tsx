@@ -43,7 +43,7 @@ export default function BannerCardSettingsModal({ open, initial, editing = false
     onSave(normalizeBannerRow({ columns, cards, accentColor }));
   };
   return <>
-    <ModalCard open={open} title={editing ? '배너 링크 카드 설정' : '배너 링크 카드 추가'} width={900} onClose={onClose}
+    <ModalCard open={open} title={editing ? '배너 링크 카드 설정' : '배너 링크 카드 추가'} width={1080} onClose={onClose}
       actions={<><button type="button" className="rd-btn secondary" onClick={onClose}>취소</button><button type="submit" form={id} className="rd-btn primary">{editing ? '적용' : '삽입'}</button></>}>
       <form id={id} className={styles.form} onSubmit={event => { event.preventDefault(); save(); }}>
         <fieldset className={styles.layout}><legend>한 줄에 배치할 카드</legend>
@@ -62,8 +62,8 @@ export default function BannerCardSettingsModal({ open, initial, editing = false
           {(['iconUrl', 'bannerUrl'] as const).map(field => <div className={`${styles.field} ${styles.wide}`} key={field}>
             <label htmlFor={`${id}-${field}`}>{field === 'iconUrl' ? '아이콘 이미지' : '배너 이미지'}</label>
             <div className={styles.mediaInput}><input id={`${id}-${field}`} className="rd-input" value={card[field]} placeholder="이미지 주소를 입력하거나 선택하세요" onChange={e => patch(active, { [field]: e.target.value })} />
-              <button type="button" className="rd-btn secondary" onClick={() => setPicker({ index: active, field })}>이미지 선택</button>
-              {card[field] && <button type="button" className="rd-btn secondary" onClick={() => patch(active, { [field]: '' })} aria-label={field === 'iconUrl' ? '아이콘 지우기' : '배너 지우기'}>지우기</button>}
+              <div className={styles.mediaActions}><button type="button" className="rd-btn secondary" onClick={() => setPicker({ index: active, field })}>이미지 선택</button>
+                {card[field] && <button type="button" className="rd-btn secondary" onClick={() => patch(active, { [field]: '' })} aria-label={field === 'iconUrl' ? '아이콘 지우기' : '배너 지우기'}>지우기</button>}</div>
             </div>
           </div>)}
           {card.bannerUrl && <label className={`${styles.field} ${styles.wide}`}>배너 사진의 중심 위치

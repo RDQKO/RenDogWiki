@@ -135,3 +135,15 @@ test('released mode controls restore preferences and update managed banner asset
   assert.equal(window.localStorage.getItem('rdwiki-image-style'),'3d');
   window.localStorage.clear();
 });
+
+
+test('new banner images use the CDN even when the image registry has no aliases or style assignments', async () => {
+  const Banner = load('app/components/wiki-render/banner/BannerCardRow.tsx').default;
+  fetchMock = async () => json({ aliases: {}, variants: {} });
+  window.localStorage.clear();
+  const row = { columns: 1, cards: [{ title: '원본 이미지', url: '/wiki?id=355', iconUrl: old, bannerUrl: next }] };
+  await mount(h(Provider, null, h(Banner, { value: row })));
+  const images = [...document.querySelectorAll('img')];
+  assert.equal(images.length, 2);
+  assert.deepEqual(images.map(img => img.src).sort(), [nextCdn, 'https://d1y7k8qotewoph.cloudfront.net/images/1/old.png'].sort());
+});

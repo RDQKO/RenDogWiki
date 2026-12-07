@@ -2,6 +2,7 @@
 
 import React from 'react';
 import ManagedImage from '@/components/common/ManagedImage';
+import { cdn } from '@lib/cdn';
 import type { BannerCardData, BannerCardRowElement } from '@/types/slate';
 import useWikiDocumentHref from '../link/useWikiDocumentHref';
 import { isInternalWikiHref } from '../link/linkUtils';
@@ -13,10 +14,10 @@ function BannerCard({ card, featured, clickable, onWikiNavigate }: {
 }) {
   const href = useWikiDocumentHref(card.url);
   const content = <>
-    {card.bannerUrl && <div className={styles.art} aria-hidden="true"><ManagedImage src={card.bannerUrl} alt="" loading="lazy" decoding="async" draggable={false}
+    {card.bannerUrl && <div className={styles.art} aria-hidden="true"><ManagedImage src={cdn(card.bannerUrl)} alt="" loading="lazy" decoding="async" draggable={false}
       style={{ objectPosition: `${card.imagePosition}% center` }} /></div>}
     <div className={styles.headline}>
-      {card.iconUrl && <ManagedImage className={styles.icon} src={card.iconUrl} alt="" loading="lazy" decoding="async" draggable={false} />}
+      {card.iconUrl && <ManagedImage className={styles.icon} src={cdn(card.iconUrl)} alt="" loading="lazy" decoding="async" draggable={false} />}
       <div className={styles.copy}>
         {featured && card.badge && <span className={styles.badge}>{card.badge}</span>}
         <span className={styles.title}>{card.title || '카드 제목'}</span>
