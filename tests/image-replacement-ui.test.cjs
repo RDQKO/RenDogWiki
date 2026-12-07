@@ -49,7 +49,7 @@ test('forced refresh after a replacement waits for an older in-flight manifest t
   fetchMock=async()=>new Promise(resolve=>{finish=resolve;});
   function Harness(){const refresh=useRefreshImageReplacements();return h('button',{onClick:()=>void refresh(true)},'갱신');}
   await mount(h(Provider,null,h(Harness),h(ManagedImage,{src:old,alt:'race'})));
-  await click(button('갱신'));assert.equal(requests.length,1);
+  await click(button('갱신'));await click(button('갱신'));assert.equal(requests.length,1);
   fetchMock=async()=>json({aliases:{'images/1/old.png':next}});
   await act(async()=>finish(json({aliases:{}})));
   assert.equal(requests.length,2);assert.equal(document.querySelector('img').getAttribute('src'),nextCdn);
@@ -146,4 +146,14 @@ test('new banner images use the CDN even when the image registry has no aliases 
   const images = [...document.querySelectorAll('img')];
   assert.equal(images.length, 2);
   assert.deepEqual(images.map(img => img.src).sort(), [nextCdn, 'https://d1y7k8qotewoph.cloudfront.net/images/1/old.png'].sort());
+});
+
+
+test('failed registry refresh retains the last successful image mappings',async()=>{
+  fetchMock=async()=>json({aliases:{'images/1/old.png':next}});
+  function Harness(){const refresh=useRefreshImageReplacements();return h('button',{onClick:()=>void refresh(true)},'실패 갱신');}
+  await mount(h(Provider,null,h(Harness),h(ManagedImage,{src:old,alt:'retained'})));
+  fetchMock=async()=>new Response('{}',{status:503});
+  await click(button('실패 갱신'));
+  assert.equal(document.querySelector('img').src,nextCdn);
 });
