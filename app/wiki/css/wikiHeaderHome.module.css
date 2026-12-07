@@ -36,8 +36,6 @@
 .searchField { flex: 1; min-width: 0; }
 .searchField :global(.search-bar) { width: 100% !important; }
 .mobileMenuButton { display: none; }
-.mobileCategoryIcon { display: none; }
-@media (max-width: 1439px) { .mobileMenuButton { display: inline-flex; } }
 :global(:root[data-theme='dark']) .navLink:hover,
 :global(:root[data-theme='dark']) .navLink[aria-current="page"],
 :global(:root[data-theme='dark']) .searchButton { background: #244232; color: #d5ebd8; }
@@ -61,8 +59,7 @@
   .navLink { flex: 1; flex-direction: column; gap: 1px; padding: 3px 6px; font-size: 11px; min-width: 0; }
   .navLink [data-category-icon] { width: 20px; height: 20px; }
   .mobileMenuButton { display: inline-flex; }
-  .adminMenuButton, .categoryIcon { display: none; }
-  .mobileCategoryIcon { display: block; }
+  .adminMenuButton { display: none; }
   .iconButton { width: 36px; min-width: 36px; height: 36px; }
   .iconButton svg { width: 18px; height: 18px; }
   .search { max-width: none; } .search :global(.search-input) { font-size: 16px; }

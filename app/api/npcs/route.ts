@@ -72,10 +72,11 @@ export async function GET(req: NextRequest) {
 
     const fetchRows = async () => {
       const rows = (await sql/*sql*/`
-        SELECT * FROM npc
-        WHERE village_id = ${village_id}
-          AND npc_type = ${npcTypeParam}
-        ORDER BY "order", name
+        SELECT n.*, v.name AS village_name FROM npc n
+        LEFT JOIN village v ON v.id = n.village_id
+        WHERE n.village_id = ${village_id}
+          AND n.npc_type = ${npcTypeParam}
+        ORDER BY n."order", n.name
       `) as unknown as any[];
 
       return rows.map((row) => ({

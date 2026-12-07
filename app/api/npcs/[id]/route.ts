@@ -213,7 +213,7 @@ export async function GET(_req: NextRequest, { params: pendingParams }: { params
       return NextResponse.json({ error: 'Invalid id' }, { status: 400, headers: { 'Cache-Control': 'no-store' } });
     }
 
-    const rows = (await sql/*sql*/`SELECT * FROM npc WHERE id = ${id} LIMIT 1`) as unknown as any[];
+    const rows = (await sql/*sql*/`SELECT n.*, v.name AS village_name FROM npc n LEFT JOIN village v ON v.id = n.village_id WHERE n.id = ${id} LIMIT 1`) as unknown as any[];
     if (!rows.length) {
       return NextResponse.json({ error: 'Not found' }, { status: 404, headers: { 'Cache-Control': 'no-store' } });
     }

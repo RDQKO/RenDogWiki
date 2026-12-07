@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faBars, faFolderTree, faMagnifyingGlass, faXmark } from '@fortawesome/free-solid-svg-icons';
+import { faBars, faMagnifyingGlass, faXmark } from '@fortawesome/free-solid-svg-icons';
 import HamburgerMenu from './HamburgerMenu';
 import SearchBox from './SearchBox';
 import ThemeToggle from './ThemeToggle';
@@ -119,8 +119,7 @@ export default function WikiHeader({
           {onToggleMobileCategory && <button type="button" className={`${styles.iconButton} ${styles.mobileMenuButton}`}
             onClick={onToggleMobileCategory} aria-label={mobileCategoryOpen ? '카테고리 닫기' : '카테고리 열기'}
             aria-controls="wiki-category-drawer" aria-expanded={mobileCategoryOpen} aria-haspopup="dialog">
-            <FontAwesomeIcon icon={faFolderTree} className={styles.categoryIcon} />
-            <FontAwesomeIcon icon={faBars} className={styles.mobileCategoryIcon} />
+            <FontAwesomeIcon icon={faBars} />
           </button>}
           {!hideAdminMenu && <button type="button" className={`${styles.iconButton} ${styles.adminMenuButton}`} onClick={() => setIsMenuOpen(true)}
             aria-label="메뉴 열기" aria-haspopup="dialog" aria-expanded={isMenuOpen}>

@@ -31,11 +31,11 @@ async function ready(state, marker) {
   }
   throw new Error(state.text);
 }
-async function capture(page, name) { await page.screenshot({ path: path.join(output, name + '.png') }); }
+async function capture(page, name) { await page.waitForTimeout(200); await page.screenshot({ path: path.join(output, name + '.png') }); }
 async function measure(page) {
   return page.evaluate(() => {
     const rect = element => element?.getBoundingClientRect().toJSON();
-    const button = label => [...document.querySelectorAll('button')].find(el => el.getAttribute('aria-label') === label);
+    const button = label => [...document.querySelectorAll('button')].find(el => el.getAttribute('aria-label') === label && el.getBoundingClientRect().width);
     const shown = element => Boolean(element && element.getBoundingClientRect().width && getComputedStyle(element).visibility !== 'hidden');
     const faq = button('자주 묻는 질문');
     return {
@@ -74,8 +74,8 @@ try {
     const result = await measure(page); results.push(result);
     assert.equal(result.overflow, false, `${width}: page overflow`);
     assert.equal(result.buttonsOutside, false, `${width}: header button outside viewport`);
-    assert.equal(result.sidebar, width >= 1440, `${width}: category sidebar visibility`);
-    assert.equal(result.category, width < 1440, `${width}: category toggle visibility`);
+    assert.equal(result.sidebar, width >= 1680, `${width}: category sidebar visibility`);
+    assert.equal(result.category, width < 1680, `${width}: category toggle visibility`);
     assert.equal(result.admin, width > 768, `${width}: mobile admin button`);
     assert.ok(result.main.width >= Math.min(width - 22, 720), `${width}: reading column too narrow`);
     if (width <= 768) {
@@ -91,6 +91,15 @@ try {
     }
     if ([320,375,1366,1920].includes(width)) await capture(page, `wiki-light-${width}`);
   }
+  await page.setViewportSize({ width: 1366, height: 900 });
+  const edge = page.getByRole('button', { name: '카테고리 열기', exact: true });
+  const edgeBox = await edge.boundingBox(); assert.equal(edgeBox.x,0); assert.ok(Math.abs(edgeBox.y+edgeBox.height/2-450)<1);
+  assert.equal(await page.locator('header button[aria-controls="wiki-category-drawer"]').isVisible(),false);
+  await edge.click(); await page.getByRole('dialog',{name:'카테고리',exact:true}).waitFor();
+  await capture(page,'category-laptop');
+  await page.getByTitle('카테고리 접기',{exact:true}).click();
+  await page.getByRole('dialog',{name:'카테고리',exact:true}).waitFor({state:'detached'});
+  assert.equal(await edge.evaluate(el=>el===document.activeElement),true);
   await page.setViewportSize({ width: 375, height: 812 });
   const category = page.getByRole('button', { name: '카테고리 열기', exact: true });
   await category.click();
@@ -104,10 +113,13 @@ try {
   await capture(page, 'category-mobile');
   await page.keyboard.press('Escape'); await drawer.waitFor({ state: 'detached' });
   assert.equal(await category.evaluate(el => el === document.activeElement), true, 'category focus restored');
-  await category.click(); await page.setViewportSize({ width: 1440, height: 900 }); await drawer.waitFor({ state: 'detached' });
+  await category.click(); await page.setViewportSize({ width: 1680, height: 900 }); await drawer.waitFor({ state: 'detached' });
   await page.setViewportSize({ width: 375, height: 812 });
   await page.getByRole('button', { name: '목차 열기', exact: true }).click();
   const toc = page.getByRole('dialog', { name: '목차', exact: true }); await toc.waitFor();
+  const tocFont = await page.locator('.wiki-toc-panel .rd-toc-text').first().evaluate(el => ({family:getComputedStyle(el).fontFamily,weight:getComputedStyle(el).fontWeight}));
+  const desktopFont = await page.locator('.wiki-toc-sidebar .rd-toc-text').first().evaluate(el => ({family:getComputedStyle(el).fontFamily,weight:getComputedStyle(el).fontWeight}));
+  assert.deepEqual(tocFont,desktopFont,'compact TOC keeps the desktop typography');
   await capture(page, 'toc-mobile');
   await toc.locator('[data-toc-index]').filter({ hasText: '장비 비교표' }).click(); await toc.waitFor({ state: 'detached' });
   await page.waitForFunction(() => document.querySelector('#wiki-scroll-root').scrollTop > 100);
@@ -133,6 +145,61 @@ try {
   await page.getByRole('button', { name: '목차 열기', exact: true }).click();
   const landscape = await page.getByRole('dialog', { name: '목차', exact: true }).boundingBox(); assert.ok(landscape.y >= 0 && landscape.y + landscape.height <= 390);
   await capture(page, 'toc-landscape'); await page.keyboard.press('Escape');
+  // Nested selection markers stay inside the row, enlarged icons keep their real size.
+  await page.setViewportSize({width:1920,height:900});
+  await page.goto(base+'/wiki?id=79',{waitUntil:'networkidle'});
+  const nested = page.locator('.wiki-sidebar-desktop [data-kind="doc"][data-docid="79"]');
+  await nested.waitFor();
+  const marker=await nested.evaluate(el=>({left:parseFloat(getComputedStyle(el,'::before').left),width:parseFloat(getComputedStyle(el,'::before').width),active:el.classList.contains('active')}));
+  assert.equal(marker.active,true);
+  assert.ok(marker.left>=0 && marker.width>=4,'nested selected marker is inset');
+  await capture(page,'nested-selection-desktop');
+  const rootIcon=await page.locator('.wiki-sidebar-desktop .wiki-category-icon-img').first().evaluate(el=>el.getBoundingClientRect().width);
+  assert.equal(rootIcon,36);
+  const scrollRoot=page.locator('#wiki-scroll-root');
+  await scrollRoot.evaluate(el=>{el.scrollTop=el.scrollHeight;});
+  const bottomGap=await page.evaluate(()=>document.querySelector('#wiki-scroll-root').getBoundingClientRect().bottom-[...document.querySelectorAll('.wiki-read-mobile-scope p')].at(-1).getBoundingClientRect().bottom);
+  assert.ok(bottomGap>=80,`document needs a real bottom padding, got ${bottomGap}`);
+  await capture(page,'document-bottom-padding');
+  for(const [width,height] of [[1920,900],[1366,768],[375,812]]) {
+    await page.setViewportSize({width,height});await page.goto(base+'/wiki?id=80',{waitUntil:'networkidle'});
+    await page.locator('.faq-title').first().waitFor();
+    assert.equal(await page.locator('.faq-title').count(),9);
+    const pager=await page.locator('.faq-paging').boundingBox();
+    results.push({faqViewport:width,pagerBottom:pager.y+pager.height,height});
+    if(width>768)assert.ok(pager.y+pager.height<height,`FAQ pager outside initial viewport: ${width}`);
+    await capture(page,`faq-nine-${width}`);
+    await page.locator('.faq-page').filter({hasText:'2'}).click();
+    assert.equal(await page.locator('.faq-title').count(),6);
+  }
+  const themes=[];
+  for(const colorMode of ['light','dark']) {
+    for(const [id,name,theme] of [[81,'헬스토니아','hell'],[82,'데저트 빌리지','desert'],[83,'프로스트 타운','frost'],[84,'피날리스','finalis']]) {
+      await page.setViewportSize({width:1366,height:900});await page.goto(base+'/wiki?id='+id,{waitUntil:'networkidle'});
+      if(await page.locator('html').getAttribute('data-theme')!==colorMode)await page.locator('.wiki-theme-switch').click();
+      const detail=await (await page.request.get(base+'/api/npcs/'+(id-69))).json();assert.equal(detail.village_name,name);
+      await page.getByText(name+' 안내자',{exact:true}).click();
+      const modal=page.locator('.npc-detail-modal');await modal.waitFor();
+      assert.equal(await modal.getAttribute('data-village-theme'),theme);
+      const colors=await modal.evaluate(el=>({accent:getComputedStyle(el).getPropertyValue('--quest-modal-accent').trim(),label:getComputedStyle(el.querySelector('.mgr-pill-label')).color,media:getComputedStyle(el.querySelector('.npc-detail-modal__media')).backgroundImage}));
+      themes.push({colorMode,theme,...colors});
+      await capture(page,`npc-${theme}-${colorMode}`);
+      if(theme==='hell') { await page.setViewportSize({width:375,height:812}); await capture(page,`npc-hell-mobile-${colorMode}`); }
+      await page.keyboard.press('Escape');await modal.waitFor({state:'detached'});
+    }
+    assert.equal(new Set(themes.filter(t=>t.colorMode===colorMode).map(t=>t.label)).size,4,'village colors must reach the rendered labels');
+    assert.equal(new Set(themes.filter(t=>t.colorMode===colorMode).map(t=>t.media)).size,4,'village colors must reach the rendered backgrounds');
+  }
+  await page.setViewportSize({width:1366,height:900});
+  if(await page.locator('html').getAttribute('data-theme')!=='light')await page.locator('.wiki-theme-switch').click();
+  await page.goto(base+'/wiki?id=91',{waitUntil:'networkidle'});
+  await page.locator('.head-card').first().click();
+  const head=page.locator('.head-detail-modal');await head.waitFor();
+  assert.equal(await head.getAttribute('data-village-theme'),'hell');
+  const headAccent=await head.evaluate(el=>getComputedStyle(el).getPropertyValue('--head-modal-border').trim());
+  assert.equal(headAccent,themes.find(t=>t.theme==='hell').accent);
+  await capture(page,'head-hell-matching');await page.keyboard.press('Escape');
+  if(await page.locator('html').getAttribute('data-theme')!=='dark')await page.locator('.wiki-theme-switch').click();
   for (const width of [320,375,768,1366]) {
     await page.setViewportSize({ width, height: 900 }); await page.goto(base + '/', { waitUntil: 'networkidle' });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `home ${width}: overflow`);
@@ -140,7 +207,7 @@ try {
     await capture(page, `home-dark-${width}`);
   }
   assert.deepEqual(errors, [], 'browser runtime errors');
-  console.log(JSON.stringify({ passed: true, viewports: results.length, screenshots: output, errors }));
+  console.log(JSON.stringify({ passed: true, viewports: results.filter(result => 'width' in result).length, faqViewports: results.filter(result => 'faqViewport' in result).length, screenshots: output, errors }));
 } finally {
   await writeFile(path.join(output, 'results.json'), JSON.stringify({ results, errors }, null, 2));
   await writeFile(path.join(output, 'servers.log'), logs.map(log => log.text).join('\n'));

@@ -1,23 +1,11 @@
 .overlay { display: flex; align-items: stretch; justify-content: flex-start; padding: 0; }
-.overlay .panel { width: min(86vw, 330px); max-width: 100vw; height: 100dvh; max-height: 100dvh; overflow: hidden; background: var(--surface); color: var(--foreground); box-shadow: 10px 0 30px #0002; }
+.overlay .panel { width: var(--wiki-category-panel-width); max-width: 100vw; height: 100dvh; max-height: 100dvh; overflow: visible; background: var(--surface); color: var(--foreground); box-shadow: 10px 0 30px #0002; }
 .panel > div, .content { display: flex; flex-direction: column; height: 100%; min-height: 0; }
 .heading { display: flex; flex: 0 0 auto; align-items: center; gap: 10px; padding: max(12px, env(safe-area-inset-top)) 14px 12px; border-bottom: 1px solid var(--border); }
 .heading h2 { margin: 0; font-size: 18px; font-weight: 800; }
 .collapse { margin-left: auto; padding: 8px; border: 0; border-radius: 8px; background: var(--accent-soft); color: var(--accent); font: inherit; font-size: 12px; cursor: pointer; }
 .close { width: 36px; height: 36px; border: 0; border-radius: 9px; background: transparent; color: inherit; font-size: 27px; cursor: pointer; }
-.tree { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 10px 6px max(18px, env(safe-area-inset-bottom)); font-size: 14px; }
+.tree { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 10px 6px max(18px, env(safe-area-inset-bottom)); font-size: 14px; font-family: 'NanumSquareRound', system-ui, sans-serif; }
 .heading button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.tree :global(.wiki-nav-scroll) { padding: 0; min-width: 0; }
-.tree :global(.wiki-nav-list) { gap: 2px; }
-.tree :global(.wiki-nav-item) { min-height: 44px; margin: 0; padding: 6px 8px; font-size: 14px; line-height: 1.35; }
-.tree :global(.wiki-category-main) { display: flex; align-items: center; gap: 8px; min-width: 0; }
-.tree :global(.wiki-cat-icon-token) { display: grid; place-items: center; flex: 0 0 32px; width: 32px; height: 32px; border-radius: 9px; background: var(--accent-soft); }
-.tree :global(.wiki-category-icon-img) { width: 24px; height: 24px; object-fit: contain; }
-.tree :global(.wiki-category-icon-emoji) { font-size: 21px; line-height: 1; }
-.tree :global(.wiki-category-label-text), .tree :global(.doc-title) { min-width: 0; white-space: normal; overflow-wrap: anywhere; text-align: left; }
-.tree :global(.wiki-category-arrow) { flex: 0 0 26px; }
-.tree :global(.wiki-doc-item) { min-height: 38px; margin: 0; font-size: 13px; }
-.tree :global(.wiki-doc-icon-token) { flex: 0 0 26px; width: 26px; height: 26px; }
-.tree :global(.wiki-doc-icon-img) { width: 22px; height: 22px; object-fit: contain; }
-.tree :global(.wiki-doc-icon-emoji) { font-size: 19px; }
+.tree :global(.wiki-nav-scroll) { padding: 0; min-height: 0; border: 0; border-radius: 0; box-shadow: none; }

@@ -31,6 +31,7 @@ import { Descendant } from 'slate';
 import { useRouter, useSearchParams } from 'next/navigation';
 import MobileWikiNav from './MobileWikiNav';
 import WikiCategoryDrawer from './WikiCategoryDrawer';
+import WikiCategoryEdgeToggle from './WikiCategoryEdgeToggle';
 import {
   hasDocFavorite,
   readDocFavorites,
@@ -79,6 +80,7 @@ type NpcRow = {
   location_z: number;
   pictures?: string[];
   line?: string;
+  village_name?: string | null;
 };
 type HeadRow = {
   id: number;
@@ -2672,6 +2674,8 @@ export default function WikiPageInner({ user: initialUser }: Props) {
         onQuestNpcClick={(id) => handleWikiRefClick('quest', id)}
       />
 
+      <div hidden={mobileCategoryOpen}><WikiCategoryEdgeToggle open={false} onToggle={() => setMobileCategoryOpen(true)} /></div>
+
       <WikiCategoryDrawer open={mobileCategoryOpen}
         onClose={() => setMobileCategoryOpen(false)} onCollapse={collapseAllCategories}>
           <CategoryTree
@@ -2967,6 +2971,7 @@ export default function WikiPageInner({ user: initialUser }: Props) {
               {selectedNpc && !hold && (
                 <NpcDetailModal
                   npc={selectedNpc}
+                  villageName={specialMeta && 'village' in specialMeta ? specialMeta.village : undefined}
                   mode={selectedNpcMode ?? (specialMeta?.kind === 'quest' ? 'quest' : 'npc')}
                   onClose={() => {
                     setSelectedNpc(null);
@@ -2985,6 +2990,7 @@ export default function WikiPageInner({ user: initialUser }: Props) {
               {selectedHead && !hold && (
                 <HeadDetailModal
                   head={selectedHead}
+                  villageName={specialMeta && 'village' in specialMeta ? specialMeta.village : undefined}
                   docIcon={currentDoc?.icon}
                   onClose={() => setSelectedHead(null)}
                 />

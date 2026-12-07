@@ -800,8 +800,8 @@ export default function TableOfContents({
   };
 
   const iconBox: React.CSSProperties = {
-    width: 24,
-    height: 24,
+    width: 36,
+    height: 36,
     display: 'grid',
     placeItems: 'center',
     flex: '0 0 auto',
@@ -817,15 +817,15 @@ export default function TableOfContents({
 
   const textStyle: React.CSSProperties = {
     fontSize: 13.5,
-    fontWeight: 600,
+    fontWeight: 750,
     whiteSpace: 'nowrap',
     overflow: 'hidden',
     textOverflow: 'ellipsis',
   };
 
   const docTitleIconBox: React.CSSProperties = {
-    width: 22,
-    height: 22,
+    width: 33,
+    height: 33,
     display: 'grid',
     placeItems: 'center',
     flex: '0 0 auto',
@@ -837,12 +837,10 @@ export default function TableOfContents({
     fontWeight: 800,
     letterSpacing: '-0.3px',
     lineHeight: 1.3,
-    whiteSpace: 'normal',
+    whiteSpace: 'nowrap',
     overflow: 'hidden',
     textOverflow: 'ellipsis',
-    display: '-webkit-box',
-    WebkitLineClamp: 2,
-    WebkitBoxOrient: 'vertical',
+    display: 'block',
     color: 'var(--foreground)',
   };
 
@@ -896,8 +894,8 @@ export default function TableOfContents({
                 <ManagedImage
                   src={toProxyUrl(resolvedDocIcon)}
                   alt=""
-                  width={24}
-                  height={24}
+                  width={36}
+                  height={36}
                   loading="lazy"
                   decoding="async"
                   draggable={false}
@@ -981,14 +979,14 @@ export default function TableOfContents({
                   <ManagedImage
                     src={toProxyUrl(resolvedDocIcon)}
                     alt=""
-                    width={24}
-                    height={24}
+                    width={36}
+                    height={36}
                     loading="lazy"
                     decoding="async"
                     draggable={false}
                     style={{
-                      width: 24,
-                      height: 24,
+                      width: 36,
+                      height: 36,
                       objectFit: 'contain',
                       display: 'block',
                     }}
@@ -1085,14 +1083,14 @@ export default function TableOfContents({
                     <ManagedImage
                       src={toProxyUrl(h.icon)}
                       alt=""
-                      width={24}
-                      height={24}
+                      width={36}
+                      height={36}
                       loading="lazy"
                       decoding="async"
                       draggable={false}
                       style={{
-                        width: 24,
-                        height: 24,
+                        width: 36,
+                        height: 36,
                         objectFit: 'contain',
                         display: 'block',
                       }}

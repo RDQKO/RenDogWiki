@@ -22,6 +22,7 @@ try{
  await waitUntil(()=>app.logs().includes('Ready'));
  for(const path of ['/account/reset','/mypage','/','/wiki?id=74','/wiki?id=74&path=1','/login','/register','/wiki/write?id=74','/wiki/write?path=1&id=74&title=Test'])await call('GET',path);
  for(const path of ['/api/bootstrap','/api/categories','/api/faq','/api/npcs?village_id=1','/api/head?village_id=1','/api/villages','/api/home/faqs','/api/home/popular','/api/home/search-keywords'])await call('GET',path);
+ const npcVillage=(await call('GET','/api/npcs/1')).data;assert.equal(npcVillage.village_name,'테스트 마을');
  const aliasBefore=(await call('GET','/api/image/replacements')).data.aliases;
  assert.match(aliasBefore['images/1/http-old.png'],/http-new\.png$/);
  await call('GET','/api/image/replace?id=1',undefined,401,false);

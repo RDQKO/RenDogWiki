@@ -10,12 +10,12 @@
    ============================================= */
 
 .tree {
-  --tree-root-icon-box: 34px;
-  --tree-root-icon-size: 24px;
-  --tree-child-icon-box: 30px;
-  --tree-child-icon-size: 22px;
-  --tree-doc-icon-box: 26px;
-  --tree-doc-icon-size: 20px;
+  --tree-root-icon-box: 48px;
+  --tree-root-icon-size: 36px;
+  --tree-child-icon-box: 44px;
+  --tree-child-icon-size: 33px;
+  --tree-doc-icon-box: 40px;
+  --tree-doc-icon-size: 30px;
 }
 
 /*
@@ -23,10 +23,10 @@
  * 부모가 transform되면 내부 도트 이미지가 다시 래스터화되어
  * 주변 픽셀이 꿈틀거리는 것처럼 보일 수 있으므로 위치 이동만 제거한다.
  */
-:global(#wiki-scroll-root)
+:global(:is(#wiki-scroll-root, .wiki-category-panel))
 .tree
 :global(.wiki-nav-item:hover),
-:global(#wiki-scroll-root)
+:global(:is(#wiki-scroll-root, .wiki-category-panel))
 .tree
 :global(.wiki-doc-item:hover) {
   transform: none !important;
@@ -36,10 +36,10 @@
  * transform이 제거된 항목에 불필요한 transform 보간을 남기지 않는다.
  * 배경·테두리·글자색 전환은 기존대로 유지한다.
  */
-:global(#wiki-scroll-root)
+:global(:is(#wiki-scroll-root, .wiki-category-panel))
 .tree
 :global(.wiki-nav-item),
-:global(#wiki-scroll-root)
+:global(:is(#wiki-scroll-root, .wiki-category-panel))
 .tree
 :global(.wiki-doc-item) {
   will-change: auto !important;
@@ -47,7 +47,7 @@
 
 /* ===== 루트 카테고리 ===== */
 
-:global(#wiki-scroll-root)
+:global(:is(#wiki-scroll-root, .wiki-category-panel))
 .tree
 :global(.wiki-nav-list > li > .wiki-nav-item)
 :global(.wiki-cat-icon-token) {
@@ -61,7 +61,7 @@
   contain: layout paint;
 }
 
-:global(#wiki-scroll-root)
+:global(:is(#wiki-scroll-root, .wiki-category-panel))
 .tree
 :global(.wiki-nav-list > li > .wiki-nav-item)
 :global(.wiki-category-icon-img) {
@@ -74,7 +74,7 @@
   image-rendering: pixelated;
 }
 
-:global(#wiki-scroll-root)
+:global(:is(#wiki-scroll-root, .wiki-category-panel))
 .tree
 :global(.wiki-nav-list > li > .wiki-nav-item)
 :global(.wiki-category-icon-emoji) {
@@ -82,7 +82,7 @@
   height: var(--tree-root-icon-size) !important;
   min-width: var(--tree-root-icon-size) !important;
   min-height: var(--tree-root-icon-size) !important;
-  font-size: 20px !important;
+  font-size: 30px !important;
 }
 
 /* ===== 모든 깊이의 하위 카테고리 ===== */
@@ -91,7 +91,7 @@
  * 중첩 깊이에 관계없이 하위 카테고리 아이콘은 같은 크기를 사용한다.
  * .wiki-doc-list가 여러 번 중첩되어도 추가로 축소되지 않는다.
  */
-:global(#wiki-scroll-root)
+:global(:is(#wiki-scroll-root, .wiki-category-panel))
 .tree
 :global(.wiki-doc-list)
 :global(.wiki-nav-item)
@@ -107,7 +107,7 @@
   contain: layout paint;
 }
 
-:global(#wiki-scroll-root)
+:global(:is(#wiki-scroll-root, .wiki-category-panel))
 .tree
 :global(.wiki-doc-list)
 :global(.wiki-nav-item)
@@ -123,7 +123,7 @@
   image-rendering: pixelated;
 }
 
-:global(#wiki-scroll-root)
+:global(:is(#wiki-scroll-root, .wiki-category-panel))
 .tree
 :global(.wiki-doc-list)
 :global(.wiki-nav-item)
@@ -132,12 +132,12 @@
   height: var(--tree-child-icon-size) !important;
   min-width: var(--tree-child-icon-size) !important;
   min-height: var(--tree-child-icon-size) !important;
-  font-size: 18px !important;
+  font-size: 27px !important;
 }
 
 /* ===== 문서 아이콘 ===== */
 
-:global(#wiki-scroll-root)
+:global(:is(#wiki-scroll-root, .wiki-category-panel))
 .tree
 :global(.wiki-doc-icon-token) {
   display: grid;
@@ -154,7 +154,7 @@
   contain: layout paint;
 }
 
-:global(#wiki-scroll-root)
+:global(:is(#wiki-scroll-root, .wiki-category-panel))
 .tree
 :global(.wiki-doc-icon-img) {
   display: block;
@@ -168,7 +168,7 @@
   image-rendering: pixelated;
 }
 
-:global(#wiki-scroll-root)
+:global(:is(#wiki-scroll-root, .wiki-category-panel))
 .tree
 :global(.wiki-doc-icon-emoji) {
   display: grid;
@@ -177,7 +177,7 @@
   min-width: var(--tree-doc-icon-size);
   min-height: var(--tree-doc-icon-size);
   place-items: center;
-  font-size: 17px;
+  font-size: 26px;
   line-height: 1;
 }
 
@@ -185,32 +185,32 @@
  * 아이콘과 텍스트의 줄 높이를 고정해 선택·hover 재도색 시
  * 행 높이가 1px씩 달라지지 않게 한다.
  */
-:global(#wiki-scroll-root)
+:global(:is(#wiki-scroll-root, .wiki-category-panel))
 .tree
 :global(.wiki-category-main),
-:global(#wiki-scroll-root)
+:global(:is(#wiki-scroll-root, .wiki-category-panel))
 .tree
 :global(.wiki-doc-item) {
   min-width: 0;
   line-height: 1.25;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1036px) {
   .tree {
-    --tree-root-icon-box: 34px;
-    --tree-root-icon-size: 24px;
-    --tree-child-icon-box: 30px;
-    --tree-child-icon-size: 22px;
-    --tree-doc-icon-box: 26px;
-    --tree-doc-icon-size: 20px;
+    --tree-root-icon-box: 48px;
+    --tree-root-icon-size: 36px;
+    --tree-child-icon-box: 44px;
+    --tree-child-icon-size: 33px;
+    --tree-doc-icon-box: 40px;
+    --tree-doc-icon-size: 30px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :global(#wiki-scroll-root)
+  :global(:is(#wiki-scroll-root, .wiki-category-panel))
   .tree
   :global(.wiki-nav-item),
-  :global(#wiki-scroll-root)
+  :global(:is(#wiki-scroll-root, .wiki-category-panel))
   .tree
   :global(.wiki-doc-item) {
     transition: none !important;

@@ -5,11 +5,14 @@
 
 'use client';
 import ManagedImage from '@/components/common/ManagedImage';
+import { resolveVillageTheme, readVillageNameFromPage } from '@/wiki/lib/villageTheme';
+import '@/wiki/css/document-components/village-modal-theme.css';
 
 
 import React, {
   useEffect,
   useId,
+  useState,
 } from 'react';
 
 import {
@@ -39,11 +42,13 @@ export type Npc = {
   rewards?: Reward[];
   requirement?: string;
   tag?: string | null;
+  village_name?: string | null;
 };
 
 type Props = {
   npc: Npc;
   onClose: () => void;
+  villageName?: string | null;
 
   /**
    * 퀘스트 상세면 quest,
@@ -65,9 +70,15 @@ export default function NpcDetailModal({
   npc,
   onClose,
   mode = 'quest',
+  villageName,
 }: Props) {
   const titleId =
     useId();
+
+  const explicitVillage = npc.village_name || villageName;
+  const [detectedVillage, setDetectedVillage] = useState('');
+  useEffect(() => { setDetectedVillage(explicitVillage || readVillageNameFromPage()); }, [explicitVillage, npc.id]);
+  const resolvedVillage = explicitVillage || detectedVillage;
 
   const isQuest =
     mode === 'quest';
@@ -122,8 +133,11 @@ export default function NpcDetailModal({
         className={[
           'npc-modal-main',
           'npc-detail-modal',
+          'wiki-village-modal',
         ].join(' ')}
         data-npc-modal-mode={mode}
+        data-village-name={resolvedVillage}
+        data-village-theme={resolveVillageTheme(resolvedVillage)}
         onClick={(event) => {
           event.stopPropagation();
         }}

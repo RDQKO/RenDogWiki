@@ -7,7 +7,7 @@
 .stack .button { border-radius: 0; box-shadow: none; }
 .stack .button + .button { border-top: 0; }
 .overlay { display: flex; align-items: center; justify-content: flex-end; padding: 12px; }
-.overlay .panel { width: 330px; max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); border: 1px solid var(--border); border-radius: 16px; background: var(--surface-elevated); color: var(--foreground); box-shadow: var(--shadow-lg); overflow: auto; }
+.overlay .panel { width: 440px; max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); border: 1px solid var(--border); border-radius: 16px; background: var(--surface-elevated); color: var(--foreground); box-shadow: var(--shadow-lg); overflow: auto; }
 .heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 10px 2px 14px; }
 .heading h2 { margin: 0; font-size: 16px; font-weight: 800; }
 .heading button { width: 36px; height: 36px; border: 0; border-radius: 9px; background: transparent; color: inherit; font-size: 26px; cursor: pointer; }
