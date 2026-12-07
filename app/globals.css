@@ -3,8 +3,8 @@
 @tailwind components;
 @tailwind utilities;
 
-@media (max-width: 760px) {
-  :root:has(.wiki-site-header) { --wiki-header-height: 112px; }
+@media (max-width: 768px) {
+  :root:has(.wiki-site-header) { --wiki-header-height: 96px; }
 }
 
 :root {
@@ -72,6 +72,10 @@
   --wiki-header-height: 64px;
   --wiki-rail-width: 64px;
   --wiki-sidebar-inset: calc(var(--wiki-rail-width) + 14px);
+  --wiki-float-size: 38px;
+  --wiki-float-gap: 8px;
+  --wiki-float-right: max(10px, env(safe-area-inset-right));
+  --wiki-float-bottom: max(12px, env(safe-area-inset-bottom));
 
   --input-bg: #ffffff;
   --input-fg: #171717;

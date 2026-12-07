@@ -68,6 +68,13 @@ export default function WikiHeader({
     return () => window.removeEventListener('keydown', escape);
   }, [isMenuOpen]);
 
+  useEffect(() => {
+    const mobile = window.matchMedia('(max-width: 768px)');
+    const closeMobileAdminMenu = () => { if (mobile.matches) setIsMenuOpen(false); };
+    mobile.addEventListener('change', closeMobileAdminMenu);
+    return () => mobile.removeEventListener('change', closeMobileAdminMenu);
+  }, []);
+
   async function handleLogout() {
     try {
       const response = await fetch('/api/auth/logout', { method: 'POST' });
@@ -108,12 +115,14 @@ export default function WikiHeader({
           </>}
         </div>
         <div className={styles.actions}>
-          {onToggleMobileCategory && <button type="button" className={`${styles.iconButton} ${styles.mobileMenuButton}`}
-            onClick={onToggleMobileCategory} aria-label={mobileCategoryOpen ? '카테고리 닫기' : '카테고리 열기'} aria-expanded={mobileCategoryOpen}>
-            <FontAwesomeIcon icon={faFolderTree} />
-          </button>}
           <ImageStyleSelector /><ThemeToggle />
-          {!hideAdminMenu && <button type="button" className={styles.iconButton} onClick={() => setIsMenuOpen(true)}
+          {onToggleMobileCategory && <button type="button" className={`${styles.iconButton} ${styles.mobileMenuButton}`}
+            onClick={onToggleMobileCategory} aria-label={mobileCategoryOpen ? '카테고리 닫기' : '카테고리 열기'}
+            aria-controls="wiki-category-drawer" aria-expanded={mobileCategoryOpen} aria-haspopup="dialog">
+            <FontAwesomeIcon icon={faFolderTree} className={styles.categoryIcon} />
+            <FontAwesomeIcon icon={faBars} className={styles.mobileCategoryIcon} />
+          </button>}
+          {!hideAdminMenu && <button type="button" className={`${styles.iconButton} ${styles.adminMenuButton}`} onClick={() => setIsMenuOpen(true)}
             aria-label="메뉴 열기" aria-haspopup="dialog" aria-expanded={isMenuOpen}>
             <FontAwesomeIcon icon={faBars} />
           </button>}

@@ -1969,18 +1969,18 @@
   }
 
   .weapon-card__type-bar {
-    min-height: 44px;
-    padding: 10px 12px;
-    font-size: 17px;
+    min-height: 36px;
+    padding: 8px 12px;
+    font-size: 15px;
   }
 
   .weapon-card__image {
-    height: 140px;
+    height: 116px;
   }
 
   .weapon-card__image > img {
-    max-width: 82% !important;
-    max-height: 82% !important;
+    max-width: 74% !important;
+    max-height: 74% !important;
   }
 
   .weapon-level-selector__menu {

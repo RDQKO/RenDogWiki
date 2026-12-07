@@ -41,5 +41,17 @@
 :global(:root[data-theme='dark']) .question:focus-visible { background: #243b2b; }
 :global(:root[data-theme='dark']) .footer a { color: #b8d99f; }
 @keyframes arrive { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
-@media (max-width: 520px) { .root { right: 12px; bottom: max(12px, env(safe-area-inset-bottom)); } .panel { width: min(350px, calc(100vw - 24px)); box-sizing: border-box; } .toggle { padding: 11px 14px; font-size: 12px; } }
+@media (max-width: 1199px) {
+  .root { right: var(--wiki-float-right); bottom: var(--wiki-float-bottom); }
+  .toggle { justify-content: center; width: var(--wiki-float-size); height: var(--wiki-float-size); padding: 0; border-radius: 50%; }
+  .toggleLabel, .toggleChevron { display: none; }
+  .toggle > svg:first-child { width: 25px; height: 25px; --faq-mark-color: white; }
+  .toggle > svg:first-child circle { fill: none; }
+  .panel { display: flex; flex-direction: column; width: min(350px, calc(100vw - 24px)); max-height: calc(100dvh - var(--wiki-float-bottom) - var(--wiki-float-size) - 28px); box-sizing: border-box; padding: 14px 12px 10px; }
+  .heading, .search, .footer { flex: 0 0 auto; }
+  .heading { margin-bottom: 10px; }
+  .heading h2 { font-size: 16px; }
+  .list { flex: 1 1 auto; min-height: 0; }
+  .search input { font-size: 16px; }
+}
 @media (prefers-reduced-motion: reduce) { .panel { animation: none; } }

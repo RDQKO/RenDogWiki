@@ -30,6 +30,7 @@ import { toProxyUrl } from '@lib/cdn';
 import { Descendant } from 'slate';
 import { useRouter, useSearchParams } from 'next/navigation';
 import MobileWikiNav from './MobileWikiNav';
+import WikiCategoryDrawer from './WikiCategoryDrawer';
 import {
   hasDocFavorite,
   readDocFavorites,
@@ -42,6 +43,7 @@ import {
   markNextDocViewSource,
 } from '@/wiki/lib/viewSource';
 import '@/wiki/css/wiki-final-polish.css';
+import '@/wiki/css/wiki-responsive.css';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCheck, faLink, faStar } from '@fortawesome/free-solid-svg-icons';
 import {
@@ -345,37 +347,7 @@ export default function WikiPageInner({ user: initialUser }: Props) {
     if (selectedDocId == null) return;
 
     setMobileCategoryOpen(false);
-
-    document.body.style.overflow = '';
-    document.body.style.touchAction = '';
   }, [selectedDocId]);
-
-  // ESC로 닫기
-  useEffect(() => {
-    const body = document.body;
-
-    if (!mobileCategoryOpen) {
-      body.style.overflow = '';
-      body.style.touchAction = '';
-      return;
-    }
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMobileCategoryOpen(false);
-    };
-
-    window.addEventListener('keydown', onKeyDown);
-
-    // ✅ 드로어 열렸을 때만 배경 스크롤 잠금
-    body.style.overflow = 'hidden';
-    body.style.touchAction = 'none';
-
-    return () => {
-      window.removeEventListener('keydown', onKeyDown);
-      body.style.overflow = '';
-      body.style.touchAction = '';
-    };
-  }, [mobileCategoryOpen]);
 
   async function openNpcById(kind: 'quest' | 'npc', id: number) {
     const cache = npcByIdCacheRef.current;
@@ -2700,40 +2672,8 @@ export default function WikiPageInner({ user: initialUser }: Props) {
         onQuestNpcClick={(id) => handleWikiRefClick('quest', id)}
       />
 
-      {/* ✅ 모바일 카테고리 오버레이 */}
-      {mobileCategoryOpen && (
-        <button
-          type="button"
-          className="wiki-mobile-overlay"
-          aria-label="카테고리 닫기"
-          onClick={() => setMobileCategoryOpen(false)}
-        />
-      )}
-
-      {/* ✅ 모바일 카테고리 드로어 */}
-      <aside
-        className={`wiki-mobile-drawer ${mobileCategoryOpen ? 'open' : ''}`}
-        aria-hidden={!mobileCategoryOpen}
-      >
-        <div className="wiki-mobile-drawer-header">
-          <button
-            type="button"
-            className="mobile-category-title"
-            onClick={collapseAllCategories}
-          >
-            카테고리
-          </button>
-          <button
-            type="button"
-            className="wiki-mobile-drawer-close"
-            onClick={() => setMobileCategoryOpen(false)}
-            aria-label="카테고리 닫기"
-          >
-            ✕
-          </button>
-        </div>
-
-        <div className="wiki-mobile-drawer-body">
+      <WikiCategoryDrawer open={mobileCategoryOpen}
+        onClose={() => setMobileCategoryOpen(false)} onCollapse={collapseAllCategories}>
           <CategoryTree
             categories={categories}
             categoryIdMap={categoryIdMap}
@@ -2758,8 +2698,7 @@ export default function WikiPageInner({ user: initialUser }: Props) {
             finalizeClose={finalizeClose}
             interactionReady={interactionReady}
           />
-        </div>
-      </aside>
+      </WikiCategoryDrawer>
 
       <div className="wiki-layout">
         <div

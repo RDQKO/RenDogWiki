@@ -36,6 +36,8 @@
 .searchField { flex: 1; min-width: 0; }
 .searchField :global(.search-bar) { width: 100% !important; }
 .mobileMenuButton { display: none; }
+.mobileCategoryIcon { display: none; }
+@media (max-width: 1439px) { .mobileMenuButton { display: inline-flex; } }
 :global(:root[data-theme='dark']) .navLink:hover,
 :global(:root[data-theme='dark']) .navLink[aria-current="page"],
 :global(:root[data-theme='dark']) .searchButton { background: #244232; color: #d5ebd8; }
@@ -45,23 +47,25 @@
   .navigation { gap: 1px; } .navLink { padding-inline: 6px; gap: 5px; font-size: 13px; }
   .navLink [data-category-icon] { width: 22px; height: 22px; } .discovery { gap: 7px; } .actions { gap: 5px; }
 }
-@media (min-width: 761px) and (max-width: 960px) {
+@media (min-width: 769px) and (max-width: 960px) {
   .inner { grid-template-columns: 142px minmax(0, 1fr) auto; padding-inline: 16px; gap: 10px; }
   .navLink { font-size: 11px; padding-inline: 4px; gap: 3px; }
   .navLink [data-category-icon] { width: 18px; height: 18px; } .actions { gap: 2px; }
 }
-@media (max-width: 760px) {
-  .inner { grid-template-columns: minmax(80px, 1fr) auto; grid-template-rows: 62px 50px; padding-inline: 12px; gap: 0 10px; }
+@media (max-width: 768px) {
+  .inner { grid-template-columns: minmax(80px, 1fr) auto; grid-template-rows: 52px 44px; padding-inline: 12px; gap: 0 10px; }
   .brand { grid-column: 1; grid-row: 1; } .brandLogo { max-width: 155px; max-height: 46px; }
   .actions { grid-column: 2; grid-row: 1; gap: 4px; }
   .discovery { grid-column: 1 / -1; grid-row: 2; gap: 10px; align-self: stretch; border-top: 1px solid color-mix(in srgb, var(--border) 65%, transparent); }
   .navigation { flex: 1; justify-content: space-between; gap: 0; }
   .navLink { flex: 1; flex-direction: column; gap: 1px; padding: 3px 6px; font-size: 11px; min-width: 0; }
-  .navLink [data-category-icon] { width: 22px; height: 22px; }
+  .navLink [data-category-icon] { width: 20px; height: 20px; }
   .mobileMenuButton { display: inline-flex; }
-  .iconButton { width: 32px; min-width: 32px; height: 34px; }
+  .adminMenuButton, .categoryIcon { display: none; }
+  .mobileCategoryIcon { display: block; }
+  .iconButton { width: 36px; min-width: 36px; height: 36px; }
   .iconButton svg { width: 18px; height: 18px; }
-  .search { max-width: none; } .search :global(.search-input) { font-size: 14px; }
+  .search { max-width: none; } .search :global(.search-input) { font-size: 16px; }
 }
 @media (max-width: 380px) {
   .inner { padding-inline: 9px; gap: 0 6px; } .brandLogo { max-width: 104px; } .actions { gap: 2px; }

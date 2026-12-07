@@ -576,86 +576,28 @@
 /* ===== 반응형 ===== */
 
 @media (max-width: 768px) {
-  .price-table-renderer__shell {
-    margin: 9px 0;
-    padding: 9px 0;
-  }
-
+  .price-table-renderer__shell { margin: 8px 0; padding: 6px 0; }
   .price-table-renderer__grid {
-    grid-template-columns:
-      repeat(
-        auto-fit,
-        138px
-      );
-    gap: 13px;
-    padding:
-      0
-      2px;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 8px;
+    padding: 0 2px;
   }
-
   .price-table-card {
-    width: 138px;
-    min-width: 138px;
-    max-width: 138px;
-    min-height: 174px;
-    padding:
-      11px
-      8px
-      9px;
-    border-radius: 13px;
+    width: 100%; min-width: 0; max-width: none;
+    min-height: 154px; padding: 8px 6px; border-radius: 12px;
   }
-
-  .price-table-card__image {
-    flex-basis: 74px;
-    width: 74px;
-    height: 74px;
-    margin-bottom: 7px;
-    border-radius: 11px;
+  .price-table-card .price-table-card__image {
+    flex-basis: 46px; width: 46px; height: 46px;
+    margin-top: 24px; margin-bottom: 6px; border-radius: 9px;
   }
-
-  .price-table-card__image > img {
-    width: 62px !important;
-    height: 62px !important;
-  }
-
-  .price-table-card__stage-wrap,
-  .price-table-card__stage {
-    width: 66px;
-  }
-
-  .price-table-card__stage {
-    min-height: 24px;
-    font-size: 12px;
-  }
-
-  .price-table-card__name {
-    min-height: 36px;
-  }
-
-  .price-table-card__price {
-    min-height: 30px;
-    margin-top: 5px;
-  }
-}
-
-@media (max-width: 420px) {
-  .price-table-renderer__grid {
-    grid-template-columns:
-      repeat(
-        2,
-        minmax(
-          0,
-          1fr
-        )
-      );
-    gap: 10px;
-  }
-
-  .price-table-card {
-    width: 100%;
-    min-width: 0;
-    max-width: none;
-  }
+  .price-table-card__image > img { width: 40px !important; height: 40px !important; }
+  .price-table-card__stage-wrap, .price-table-card__stage { width: 58px; }
+  .price-table-card__stage-wrap { top: 6px; }
+  .price-table-card__stage { min-height: 22px; font-size: 11px; }
+  .price-table-card__stage-button { width: 24px; height: 24px; }
+  .price-table-card__stage-button svg { width: 14px; height: 14px; }
+  .price-table-card__name { min-height: 30px; font-size: 13px !important; line-height: 1.35; }
+  .price-table-card__price { min-height: 26px; margin-top: 4px; font-size: 15px !important; }
 }
 
 @media (prefers-reduced-motion: reduce) {
