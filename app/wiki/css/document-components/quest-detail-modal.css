@@ -691,24 +691,7 @@
   font-weight: 900;
   line-height: 1.2;
   letter-spacing: -0.01em;
-  background:
-    linear-gradient(
-      145deg,
-      color-mix(
-        in srgb,
-        var(
-          --quest-modal-active
-        ) 88%,
-        white
-      ),
-      color-mix(
-        in srgb,
-        var(
-          --quest-modal-hover
-        ) 82%,
-        white
-      )
-    );
+  background: var(--quest-modal-active);
   border: 0;
   border-right:
     1px solid
@@ -1322,12 +1305,7 @@
 .mgr-pill-label {
   color:
     var(--quest-modal-accent-strong);
-  background:
-    linear-gradient(
-      145deg,
-      color-mix(in srgb, var(--quest-modal-accent) 18%, transparent),
-      color-mix(in srgb, var(--quest-modal-accent) 10%, transparent)
-    );
+  background: var(--quest-modal-active);
   border-color:
     color-mix(in srgb, var(--quest-modal-accent) 18%, transparent);
 }

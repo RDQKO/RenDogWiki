@@ -259,11 +259,11 @@ svg {
   place-items: center !important;
   flex:
     0 0
-    34px !important;
+    44px !important;
   width:
-    34px !important;
+    44px !important;
   height:
-    34px !important;
+    44px !important;
   margin-right:
     1px !important;
   border:
@@ -288,9 +288,9 @@ img,
 > span:first-child
 img {
   width:
-    24px !important;
+    31px !important;
   height:
-    24px !important;
+    31px !important;
 }
 
 /* 문서 제목 텍스트 */
@@ -673,42 +673,42 @@ aside[role='navigation'] button[data-toc-index] > .rd-toc-text {
 
 /* 목차 제목 아이콘을 키워 한눈에 구분되게 한다. */
 :is(.wiki-toc-sidebar, .wiki-toc-panel) > aside[role='navigation'] > ul:last-of-type > li > button[data-toc-index] > span.rd-toc-icon:not([data-empty='true']) {
-  flex: 0 0 32px !important;
-  width: 32px !important;
-  height: 32px !important;
+  flex: 0 0 42px !important;
+  width: 42px !important;
+  height: 42px !important;
   margin-right: 9px !important;
   border-radius: 9px !important;
 }
 
 :is(.wiki-toc-sidebar, .wiki-toc-panel) > aside[role='navigation'] > ul:last-of-type > li > button[data-toc-index] > span.rd-toc-icon img {
-  width: 26px !important;
-  height: 26px !important;
+  width: 34px !important;
+  height: 34px !important;
 }
 
 :is(.wiki-toc-sidebar, .wiki-toc-panel) > aside[role='navigation'] > ul:last-of-type > li > button[data-toc-index] > span.rd-toc-icon > span {
-  font-size: 20px !important;
+  font-size: 26px !important;
 }
 
 /* 모바일·태블릿 목차 패널(인라인 스타일 기준 24px)도 함께 키운다. */
 aside[role='navigation'] button[data-toc-index] > .rd-toc-icon:not([data-empty='true']) {
-  width: 30px !important;
-  height: 30px !important;
+  width: 39px !important;
+  height: 39px !important;
 }
 
 aside[role='navigation'] button[data-toc-index] > .rd-toc-icon > span {
-  font-size: 19px !important;
+  font-size: 25px !important;
 }
 
 :is(.wiki-toc-sidebar, .wiki-toc-panel) :is(.rd-toc-icon, .rd-toc-doc-icon):not([data-empty='true']) {
-  flex: 0 0 44px !important; width: 44px !important; height: 44px !important;
+  flex: 0 0 57px !important; width: 57px !important; height: 57px !important;
 }
 :is(.wiki-toc-sidebar, .wiki-toc-panel) :is(.rd-toc-icon, .rd-toc-doc-icon) img {
-  width: 36px !important; height: 36px !important; object-fit: contain;
+  width: 47px !important; height: 47px !important; object-fit: contain;
 }
 :is(.wiki-toc-sidebar, .wiki-toc-panel) button[data-toc-index] { font-weight: 750 !important; }
 :is(.wiki-toc-sidebar, .wiki-toc-panel) button[data-toc-index] > span:last-child {
   font-size: 14px !important; font-weight: 750 !important; white-space: nowrap !important;
 }
 
-:is(.wiki-toc-sidebar, .wiki-toc-panel) .rd-toc-icon > span { font-size: 21px !important; }
-:is(.wiki-toc-sidebar, .wiki-toc-panel) .rd-toc-doc-icon > span { font-size: 30px !important; }
+:is(.wiki-toc-sidebar, .wiki-toc-panel) .rd-toc-icon > span { font-size: 27px !important; }
+:is(.wiki-toc-sidebar, .wiki-toc-panel) .rd-toc-doc-icon > span { font-size: 39px !important; }

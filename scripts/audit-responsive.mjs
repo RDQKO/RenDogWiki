@@ -95,9 +95,15 @@ try {
   const edge = page.getByRole('button', { name: '카테고리 열기', exact: true });
   const edgeBox = await edge.boundingBox(); assert.equal(edgeBox.x,0); assert.ok(Math.abs(edgeBox.y+edgeBox.height/2-450)<1);
   assert.equal(await page.locator('header button[aria-controls="wiki-category-drawer"]').isVisible(),false);
-  await edge.click(); await page.getByRole('dialog',{name:'카테고리',exact:true}).waitFor();
+  await edge.click();
+  const laptopDrawer = page.getByRole('dialog',{name:'카테고리',exact:true}); await laptopDrawer.waitFor();
+  assert.notEqual(await laptopDrawer.evaluate(el=>getComputedStyle(el).animationName),'none','category opening animation');
+  await laptopDrawer.evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished.catch(()=>{}))));
+  assert.equal((await laptopDrawer.boundingBox()).width,352);
   await capture(page,'category-laptop');
   await page.getByTitle('카테고리 접기',{exact:true}).click();
+  await page.locator('#wiki-category-drawer[data-state=closing]').waitFor();
+  assert.match(await laptopDrawer.evaluate(el=>getComputedStyle(el).animationName),/slide-out/,'category closing animation');
   await page.getByRole('dialog',{name:'카테고리',exact:true}).waitFor({state:'detached'});
   assert.equal(await edge.evaluate(el=>el===document.activeElement),true);
   await page.setViewportSize({ width: 375, height: 812 });
@@ -105,7 +111,9 @@ try {
   await category.click();
   const drawer = page.getByRole('dialog', { name: '카테고리', exact: true });
   await drawer.waitFor();
+  await drawer.evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished.catch(()=>{}))));
   const drawerRect = await drawer.boundingBox(); assert.ok(drawerRect.x >= 0 && drawerRect.y >= 0 && drawerRect.height <= 812);
+  assert.ok(Math.abs(drawerRect.width-280.8)<1,'mobile category panel scales to 0.8');
   const tree = page.locator('#wiki-category-drawer > div').last();
   const treeBox = await tree.boundingBox(); await page.mouse.move(treeBox.x + 50, treeBox.y + 70); await page.mouse.wheel(0, 600);
   await page.waitForTimeout(100); assert.ok(await tree.evaluate(el => el.scrollTop > 0), 'category list scrolls inside the panel');
@@ -113,6 +121,11 @@ try {
   await capture(page, 'category-mobile');
   await page.keyboard.press('Escape'); await drawer.waitFor({ state: 'detached' });
   assert.equal(await category.evaluate(el => el === document.activeElement), true, 'category focus restored');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await category.click(); await drawer.waitFor();
+  assert.equal(await drawer.evaluate(el=>getComputedStyle(el).animationName),'none');
+  await page.keyboard.press('Escape'); await drawer.waitFor({state:'detached'});
+  await page.emulateMedia({reducedMotion:'no-preference'});
   await category.click(); await page.setViewportSize({ width: 1680, height: 900 }); await drawer.waitFor({ state: 'detached' });
   await page.setViewportSize({ width: 375, height: 812 });
   await page.getByRole('button', { name: '목차 열기', exact: true }).click();
@@ -120,6 +133,8 @@ try {
   const tocFont = await page.locator('.wiki-toc-panel .rd-toc-text').first().evaluate(el => ({family:getComputedStyle(el).fontFamily,weight:getComputedStyle(el).fontWeight}));
   const desktopFont = await page.locator('.wiki-toc-sidebar .rd-toc-text').first().evaluate(el => ({family:getComputedStyle(el).fontFamily,weight:getComputedStyle(el).fontWeight}));
   assert.deepEqual(tocFont,desktopFont,'compact TOC keeps the desktop typography');
+  assert.equal(await toc.locator('.rd-toc-icon img').first().evaluate(el=>el.getBoundingClientRect().width),34,'TOC section image scales by 1.3');
+  assert.equal(await toc.locator('.rd-toc-doc-icon > span').first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize)),39,'TOC document emoji scales by 1.3');
   await capture(page, 'toc-mobile');
   await toc.locator('[data-toc-index]').filter({ hasText: '장비 비교표' }).click(); await toc.waitFor({ state: 'detached' });
   await page.waitForFunction(() => document.querySelector('#wiki-scroll-root').scrollTop > 100);
@@ -145,17 +160,19 @@ try {
   await page.getByRole('button', { name: '목차 열기', exact: true }).click();
   const landscape = await page.getByRole('dialog', { name: '목차', exact: true }).boundingBox(); assert.ok(landscape.y >= 0 && landscape.y + landscape.height <= 390);
   await capture(page, 'toc-landscape'); await page.keyboard.press('Escape');
-  // Nested selection markers stay inside the row, enlarged icons keep their real size.
+  // Selected rows keep their background without the old green stripe; resized icons keep their real size.
   await page.setViewportSize({width:1920,height:900});
   await page.goto(base+'/wiki?id=79',{waitUntil:'networkidle'});
   const nested = page.locator('.wiki-sidebar-desktop [data-kind="doc"][data-docid="79"]');
   await nested.waitFor();
-  const marker=await nested.evaluate(el=>({left:parseFloat(getComputedStyle(el,'::before').left),width:parseFloat(getComputedStyle(el,'::before').width),active:el.classList.contains('active')}));
-  assert.equal(marker.active,true);
-  assert.ok(marker.left>=0 && marker.width>=4,'nested selected marker is inset');
+  assert.equal(await nested.evaluate(el=>el.classList.contains('active')),true);
+  assert.equal(await nested.evaluate(el=>getComputedStyle(el).boxShadow),'none','selected document has no inset accent stripe');
+  const markers=await page.locator('.wiki-sidebar-desktop :is(.wiki-nav-item,.wiki-doc-item)').evaluateAll(items=>items.map(el=>({content:getComputedStyle(el,'::before').content,display:getComputedStyle(el,'::before').display})));
+  assert.ok(markers.length>=2); assert.ok(markers.every(m=>m.content==='none' && m.display==='none'),'category and document accent stripes are removed');
+  assert.equal(await page.locator('.wiki-toc-sidebar .rd-toc-doc-icon img').first().evaluate(el=>el.getBoundingClientRect().width),31,'TOC document image scales by 1.3');
   await capture(page,'nested-selection-desktop');
   const rootIcon=await page.locator('.wiki-sidebar-desktop .wiki-category-icon-img').first().evaluate(el=>el.getBoundingClientRect().width);
-  assert.equal(rootIcon,36);
+  assert.equal(rootIcon,29);
   const scrollRoot=page.locator('#wiki-scroll-root');
   await scrollRoot.evaluate(el=>{el.scrollTop=el.scrollHeight;});
   const bottomGap=await page.evaluate(()=>document.querySelector('#wiki-scroll-root').getBoundingClientRect().bottom-[...document.querySelectorAll('.wiki-read-mobile-scope p')].at(-1).getBoundingClientRect().bottom);
@@ -183,6 +200,8 @@ try {
       assert.equal(await modal.getAttribute('data-village-theme'),theme);
       const colors=await modal.evaluate(el=>({accent:getComputedStyle(el).getPropertyValue('--quest-modal-accent').trim(),label:getComputedStyle(el.querySelector('.mgr-pill-label')).color,media:getComputedStyle(el.querySelector('.npc-detail-modal__media')).backgroundImage}));
       themes.push({colorMode,theme,...colors});
+      const labelBackgrounds=await modal.locator('.mgr-pill-label').evaluateAll(items=>items.map(el=>getComputedStyle(el).backgroundImage));
+      assert.equal(labelBackgrounds.length,4); assert.ok(labelBackgrounds.every(bg=>bg==='none'),'all quest capsule fronts use solid colors');
       await capture(page,`npc-${theme}-${colorMode}`);
       if(theme==='hell') { await page.setViewportSize({width:375,height:812}); await capture(page,`npc-hell-mobile-${colorMode}`); }
       await page.keyboard.press('Escape');await modal.waitFor({state:'detached'});

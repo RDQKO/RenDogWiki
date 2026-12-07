@@ -227,39 +227,6 @@
     ) !important;
 }
 
-/*
- * 기존 wiki.css의 보라색 active 표시를
- * 처음부터 초록색으로 덮어쓴다.
- */
-:is(.wiki-sidebar, .wiki-category-panel)
-.wiki-nav-item::before,
-:is(.wiki-sidebar, .wiki-category-panel)
-.wiki-doc-item::before {
-  background:
-    var(
-      --category-home-accent
-    ) !important;
-  background-color:
-    var(
-      --category-home-accent
-    ) !important;
-}
-
-:is(.wiki-sidebar, .wiki-category-panel)
-.wiki-nav-item.active::before,
-:is(.wiki-sidebar, .wiki-category-panel)
-.wiki-doc-item.active::before {
-  background:
-    var(
-      --category-home-accent
-    ) !important;
-  background-color:
-    var(
-      --category-home-accent
-    ) !important;
-  opacity: 1;
-}
-
 :is(.wiki-sidebar, .wiki-category-panel)
 .wiki-nav-item.active
 .wiki-category-label-text,
@@ -536,11 +503,7 @@
     rgba(77, 151, 87, 0.23) !important;
   background:
     rgba(231, 245, 227, 0.98) !important;
-  box-shadow:
-    inset 3px 0 0
-    var(
-      --category-home-accent
-    );
+  box-shadow: none;
   color:
     var(
       --category-home-accent-strong
@@ -855,7 +818,15 @@
   display: block !important; white-space: nowrap !important; overflow: hidden; text-overflow: ellipsis;
   -webkit-line-clamp: unset; font-family: 'NanumSquareRound', system-ui, sans-serif; font-weight: 750;
 }
-:is(.wiki-sidebar, .wiki-category-panel) .wiki-doc-list :is(.wiki-nav-item, .wiki-doc-item).active::before {
-  left: 1px; top: 6px; bottom: 6px; width: 4px; z-index: 3;
+/* Selection uses the row background; no protruding or inset accent stripe. */
+:is(.wiki-sidebar, .wiki-category-panel) :is(.wiki-nav-item, .wiki-doc-item)::before {
+  content: none !important; display: none !important;
 }
-:is(.wiki-sidebar, .wiki-category-panel) .wiki-doc-list :is(.wiki-nav-item, .wiki-doc-item) { padding-left: 10px; }
+:is(.wiki-sidebar, .wiki-category-panel) .wiki-nav-list > li > .wiki-nav-item {
+  min-height: 46px; padding: 4px 6px; font-size: 13px;
+}
+:is(.wiki-sidebar, .wiki-category-panel) .wiki-doc-list :is(.wiki-nav-item, .wiki-doc-item) {
+  min-height: 34px; padding: 3px 6px; font-size: 12.5px;
+}
+:is(.wiki-sidebar, .wiki-category-panel) .wiki-doc-list,
+:is(.wiki-sidebar, .wiki-category-panel) .wiki-sub-nav-list { margin-left: 18px; padding-left: 8px; }
