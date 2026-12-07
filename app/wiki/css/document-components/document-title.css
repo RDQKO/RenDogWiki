@@ -312,7 +312,7 @@
 }
 @media (max-width: 768px) {
   :is(#rdwiki-page, #wiki-scroll-root) .wiki-content-title.wiki-content-title-row {
-    width: 100% !important;
+    width: fit-content !important;
     min-height: 54px !important;
     gap: 7px !important;
     margin: 0 !important;

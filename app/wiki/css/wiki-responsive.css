@@ -16,8 +16,7 @@
   #wiki-scroll-root .wiki-content { padding-top: 16px; padding-bottom: 104px !important; }
   #wiki-scroll-root .wiki-doc-header { flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
   #wiki-scroll-root .wiki-doc-header > .wiki-doc-title-wrap { flex-basis: 100%; }
-  #wiki-scroll-root .wiki-doc-header-actions { margin-left: auto; gap: 6px; }
-  #wiki-scroll-root .wiki-doc-header-actions button { font-size: 12px; min-height: 32px; }
+  #wiki-scroll-root .wiki-doc-header-actions { display: none; }
   #wiki-scroll-root .wiki-content-body { font-size: 15px; line-height: 1.7; }
   #wiki-scroll-root .wiki-document-heading { scroll-margin-top: 12px; }
   #wiki-scroll-root .wiki-content-body :is(img, video, iframe) { max-width: 100%; }
