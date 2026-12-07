@@ -10,8 +10,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import WikiHeader from '@/components/common/Header';
-import '@wiki/css/login.css';
-import '@wiki/css/register.css';
+import Link from 'next/link';
+import '@/wiki/css/login.css';
 import { useRouter } from 'next/navigation';
 import { apiFetch, toast } from '@/wiki/lib/fetcher';
 
@@ -43,6 +43,7 @@ export default function RegisterPage() {
   });
 
   const [message, setMessage] = useState('');
+  const [messageTone, setMessageTone] = useState<'success' | 'error'>('error');
   const [errors, setErrors] = useState<FieldErrors>({});
   const [loading, setLoading] = useState(false);
 
@@ -69,6 +70,7 @@ export default function RegisterPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setMessage('');
+    setMessageTone('error');
     setErrors({});
 
     // 비밀번호 재입력 검증
@@ -90,6 +92,7 @@ export default function RegisterPage() {
       });
 
       // 성공
+      setMessageTone('success');
       setMessage('회원가입 성공! 이메일을 확인해주세요.\n잠시후 로그인 페이지로 이동합니다.');
       toast.success('회원가입 성공! 이메일을 확인해주세요.');
       redirectTimerRef.current = setTimeout(() => { router.push('/login'); }, 1800);
@@ -120,21 +123,40 @@ export default function RegisterPage() {
   }, []);
 
   return (
-    <div className="login-page-root">
+    <div className="login-page-root register-page-root">
       <WikiHeader user={null} />
       <main className="login-bg">
-        <div id="form-ui">
+        <div className="login-decoration login-decoration-one" aria-hidden="true" />
+        <div className="login-decoration login-decoration-two" aria-hidden="true" />
+        <section className="login-shell register-shell">
+          <aside className="login-guide">
+            <span className="login-guide-kicker">RENDOG WIKI</span>
+            <h1>렌독위키에<br />오신 것을 환영합니다</h1>
+            <p>계정을 만들고 렌독서버의 다양한 정보를 더 편리하게 이용해 보세요.</p>
+            <div className="login-guide-points">
+              <div><span>01</span> 문서와 가이드 탐색</div>
+              <div><span>02</span> 즐겨찾기와 최근 문서</div>
+              <div><span>03</span> 문서 수정 요청</div>
+            </div>
+          </aside>
+          <div id="form-ui">
           <form id="form" onSubmit={handleSubmit} autoComplete="on" noValidate>
             <div id="form-body">
               <div id="welcome-lines">
-                <div id="welcome-line-1">RDWIKI</div>
-                <div id="welcome-line-2">렌독서버의 모든 것</div>
+                <span className="login-form-kicker">RENDOG WIKI</span>
+                <div id="welcome-line-1">회원가입</div>
+                <div id="welcome-line-2">계정 정보를 입력해 위키에 가입하세요.</div>
               </div>
 
               <div id="input-area">
                 {/* 이메일 */}
                 <div className="login-input-group">
-                  <input
+                  <label htmlFor="email" className="login-field-label">이메일</label>
+                  <span className="login-input-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                      <rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                    <input
                     type="email"
                     name="email"
                     id="email"
@@ -145,18 +167,23 @@ export default function RegisterPage() {
                     autoComplete="email"
                     autoCapitalize="off"
                     autoCorrect="off"
-                    placeholder=" "
+                    placeholder="example@email.com"
                     spellCheck={false}
                     aria-invalid={!!errors.email}
+                    aria-describedby={errors.email ? 'email-error' : undefined}
                   />
-                  <label htmlFor="email" className="login-label">이메일</label>
-                  <span className="login-underline"></span>
-                  {errors.email && <p className="input-error">{errors.email}</p>}
+                  </span>
+                  {errors.email && <p id="email-error" className="input-error">{errors.email}</p>}
                 </div>
 
                 {/* 아이디 */}
                 <div className="login-input-group">
-                  <input
+                  <label htmlFor="username" className="login-field-label">아이디</label>
+                  <span className="login-input-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                      <circle cx="12" cy="8" r="4" /><path d="M4.5 20a7.5 7.5 0 0 1 15 0" strokeLinecap="round" />
+                    </svg>
+                    <input
                     type="text"
                     name="username"
                     id="username"
@@ -167,18 +194,23 @@ export default function RegisterPage() {
                     autoComplete="username"
                     autoCapitalize="off"
                     autoCorrect="off"
-                    placeholder=" "
+                    placeholder="아이디 입력"
                     spellCheck={false}
                     aria-invalid={!!errors.username}
+                    aria-describedby={errors.username ? 'username-error' : undefined}
                   />
-                  <label htmlFor="username" className="login-label">아이디</label>
-                  <span className="login-underline"></span>
-                  {errors.username && <p className="input-error">{errors.username}</p>}
+                  </span>
+                  {errors.username && <p id="username-error" className="input-error">{errors.username}</p>}
                 </div>
 
                 {/* 비밀번호 */}
                 <div className="login-input-group">
-                  <input
+                  <label htmlFor="password" className="login-field-label">비밀번호</label>
+                  <span className="login-input-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                      <rect x="4" y="10" width="16" height="10" rx="3" /><path d="M8 10V7a4 4 0 0 1 8 0v3" strokeLinecap="round" />
+                    </svg>
+                    <input
                     type="password"
                     name="password"
                     id="password"
@@ -187,18 +219,23 @@ export default function RegisterPage() {
                     value={form.password}
                     onChange={handleChange}
                     autoComplete="new-password"
-                    placeholder=" "
+                    placeholder="비밀번호 입력"
                     spellCheck={false}
                     aria-invalid={!!errors.password}
+                    aria-describedby={errors.password ? 'password-error' : undefined}
                   />
-                  <label htmlFor="password" className="login-label">비밀번호</label>
-                  <span className="login-underline"></span>
-                  {errors.password && <p className="input-error">{errors.password}</p>}
+                  </span>
+                  {errors.password && <p id="password-error" className="input-error">{errors.password}</p>}
                 </div>
 
                 {/* 비밀번호 재입력 */}
                 <div className="login-input-group">
-                  <input
+                  <label htmlFor="confirmPassword" className="login-field-label">비밀번호 확인</label>
+                  <span className="login-input-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                      <rect x="4" y="10" width="16" height="10" rx="3" /><path d="M8 10V7a4 4 0 0 1 8 0v3" strokeLinecap="round" />
+                    </svg>
+                    <input
                     type="password"
                     name="confirmPassword"
                     id="confirmPassword"
@@ -207,18 +244,23 @@ export default function RegisterPage() {
                     value={form.confirmPassword}
                     onChange={handleChange}
                     autoComplete="new-password"
-                    placeholder=" "
+                    placeholder="비밀번호 확인 입력"
                     spellCheck={false}
                     aria-invalid={!!errors.confirmPassword}
+                    aria-describedby={errors.confirmPassword ? 'confirmPassword-error' : undefined}
                   />
-                  <label htmlFor="confirmPassword" className="login-label">비밀번호 확인</label>
-                  <span className="login-underline"></span>
-                  {errors.confirmPassword && <p className="input-error">{errors.confirmPassword}</p>}
+                  </span>
+                  {errors.confirmPassword && <p id="confirmPassword-error" className="input-error">{errors.confirmPassword}</p>}
                 </div>
 
                 {/* 마인크래프트 닉네임 */}
                 <div className="login-input-group">
-                  <input
+                  <label htmlFor="minecraftName" className="login-field-label">마인크래프트 닉네임</label>
+                  <span className="login-input-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                      <rect x="4" y="4" width="16" height="16" rx="2" /><path d="M8 9h2m4 0h2m-6 7v-3h4v3" strokeLinecap="round" />
+                    </svg>
+                    <input
                     type="text"
                     name="minecraftName"
                     id="minecraftName"
@@ -229,39 +271,96 @@ export default function RegisterPage() {
                     autoComplete="off"
                     autoCapitalize="off"
                     autoCorrect="off"
-                    placeholder=" "
+                    placeholder="마인크래프트 닉네임 입력"
                     spellCheck={false}
                     aria-invalid={!!errors.minecraftName}
+                    aria-describedby={errors.minecraftName ? 'minecraftName-error' : undefined}
                   />
-                  <label htmlFor="minecraftName" className="login-label">마인크래프트 닉네임</label>
-                  <span className="login-underline"></span>
-                  {errors.minecraftName && <p className="input-error">{errors.minecraftName}</p>}
+                  </span>
+                  {errors.minecraftName && <p id="minecraftName-error" className="input-error">{errors.minecraftName}</p>}
                 </div>
               </div>
 
               <div id="submit-button-cvr">
                 <button id="submit-button" type="submit" disabled={loading}>
+                  {loading && <span className="login-button-spinner" />}
                   {loading ? '처리 중...' : '가입하기'}
                 </button>
               </div>
 
-              {message && <p className="login-message" aria-live="polite">{message}</p>}
+              <div className="login-links">
+                <span>이미 계정이 있나요?</span>
+                <Link href="/login">로그인</Link>
+              </div>
+              {message && <p className={`login-message is-${messageTone}`} aria-live="polite">{message}</p>}
+              <Link className="login-back-link" href="/">← 홈페이지로 돌아가기</Link>
             </div>
           </form>
-        </div>
+          </div>
+        </section>
       </main>
 
-      {/* 메시지 줄바꿈 보장 및 에러 스타일 */}
       <style jsx global>{`
-        .login-message { white-space: pre-line; }
-        .input-error {
-          margin-top: 6px;
+        .register-page-root .login-bg {
+          padding-top: calc(var(--wiki-header-height, 64px) + 24px);
+          padding-bottom: 24px;
+        }
+        .register-page-root #form-ui { padding: 32px 48px; }
+        .register-page-root #welcome-lines { margin-bottom: 20px; }
+        .register-page-root #input-area { gap: 11px; }
+        .register-page-root .login-input-group { gap: 5px; margin: 0; }
+        .register-page-root .login-input-box {
+          height: 44px;
+          color: var(--muted);
+          background: var(--input-bg);
+          border-color: var(--input-border);
+        }
+        .register-page-root .login-input-box:focus-within {
+          color: var(--accent);
+          border-color: var(--rd-brand);
+          box-shadow: var(--rd-focus-ring);
+        }
+        .register-page-root .login-input { color: var(--input-fg); }
+        .register-page-root .login-input::placeholder { color: var(--muted-2); }
+        .register-page-root #welcome-line-2,
+        .register-page-root .login-links,
+        .register-page-root .login-back-link { color: var(--muted); }
+        .register-page-root .login-links a { color: var(--accent); }
+        .register-page-root .login-form-kicker {
+          color: var(--rd-brand-strong);
+          background: var(--rd-brand-soft);
+          border-color: var(--rd-brand-border);
+        }
+        .register-page-root .login-input-box:has(input[aria-invalid="true"]) {
+          border-color: var(--rd-danger);
+        }
+        .register-page-root .input-error {
+          margin: 0;
           font-size: 12px;
-          color: #e11d48; /* rose-600 */
+          color: var(--rd-danger);
           font-weight: 600;
         }
-        [aria-invalid="true"] ~ .login-underline {
-          background: #fecaca;
+        .register-page-root .login-message.is-error {
+          color: var(--rd-danger);
+          background: var(--rd-danger-soft);
+          border-color: var(--rd-danger);
+        }
+        .register-page-root .login-message.is-success {
+          color: var(--rd-brand-strong);
+          background: var(--rd-brand-soft);
+          border-color: var(--rd-brand-border);
+        }
+        .register-page-root #submit-button-cvr { margin-top: 18px; }
+        .register-page-root .login-links { margin-top: 14px; }
+        .register-page-root .login-back-link { margin-top: 12px; }
+        @media (max-width: 800px) {
+          .register-page-root #form-ui { padding: 26px 28px 30px; }
+        }
+        @media (max-width: 480px) {
+          .register-page-root #form-ui { padding: 24px 20px 26px; }
+          .register-page-root .login-bg {
+            padding-top: calc(var(--wiki-header-height, 64px) + 14px);
+          }
         }
       `}</style>
     </div>
