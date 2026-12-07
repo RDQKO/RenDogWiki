@@ -24,11 +24,14 @@ export function updateBannerRow(editor: Editor, at: Path, value: Partial<BannerC
   batch(editor, () => Transforms.setNodes(editor, { cards, columns, accentColor }, { at }));
   return true;
 }
-export function manageBannerRow(editor: Editor, at: Path, action: 'duplicate' | 'paragraph' | 'delete') {
+export function manageBannerRow(editor: Editor, at: Path, action: 'duplicate' | 'paragraph' | 'delete' | 'swap') {
   if (!Node.has(editor, at) || (Node.get(editor, at) as any).type !== 'banner-card-row') return;
+  const row = Node.get(editor, at) as BannerCardRowElement;
+  if (action === 'swap' && (row.columns !== 2 || row.cards?.length !== 2)) return;
   batch(editor, () => {
     const after = Path.next(at);
-    if (action === 'duplicate') {
+    if (action === 'swap') Transforms.setNodes(editor, { cards: [row.cards[1], row.cards[0]] }, { at });
+    else if (action === 'duplicate') {
       const copy = JSON.parse(JSON.stringify(Node.get(editor, at)));
       Transforms.insertNodes(editor, [copy, paragraph()], { at: after, select: true });
     } else if (action === 'paragraph') Transforms.insertNodes(editor, paragraph(), { at: after, select: true });

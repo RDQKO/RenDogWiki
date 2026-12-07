@@ -210,8 +210,19 @@ test('editor actions appear only in the right-click menu; settings, moving rows,
   for (const img of block().querySelectorAll('img')) assert.equal(new URL(img.src).hostname, 'd1y7k8qotewoph.cloudfront.net');
   await context();
   assert.equal(document.querySelector('[role=dialog]'), null);
-  assert.equal(document.querySelectorAll('[role=menuitem]').length, 4);
+  assert.equal(document.querySelectorAll('[role=menuitem]').length, 5);
   assert.equal(document.activeElement, item('카드 설정'));
+  const originalCards = plain(editor.children[0].cards);
+  await click(item('두 카드 위치 바꾸기'));
+  assert.deepEqual(plain(editor.children[0].cards), [...originalCards].reverse());
+  assert.equal(document.querySelector('[role=menu]'), null);
+  await act(async () => editor.undo());
+  assert.deepEqual(plain(editor.children[0].cards), originalCards);
+  await act(async () => editor.redo());
+  const persisted = parseDocumentContent(JSON.stringify(editor.children));
+  assert.deepEqual(plain(persisted[0].cards), [...originalCards].reverse());
+  await act(async () => editor.undo());
+  await context();
   await act(async () => Transforms.insertNodes(editor, p('새 앞 문단'), { at: [0] }));
   await click(item('카드 설정'));
   assert.ok(document.querySelector('[role=dialog]')); assert.equal(document.querySelector('[role=menu]'), null);
@@ -234,6 +245,10 @@ test('editor actions appear only in the right-click menu; settings, moving rows,
   await context();
   await act(async () => document.body.dispatchEvent(new Event('pointerdown', { bubbles: true })));
   assert.equal(document.querySelector('[role=menu]'), null);
+  const at = editor.children.findIndex(x => x.type === 'banner-card-row');
+  await act(async () => updateBannerRow(editor, [at], row(1)));
+  await context();
+  assert.equal(item('두 카드 위치 바꾸기'), undefined);
   await cleanup();
 });
 

@@ -64,7 +64,7 @@ export default function BannerCardEditorAdapter({ attributes, children, element,
     setMenu({ x: Math.max(8, Math.min(x, window.innerWidth - 232)), y: Math.max(8, Math.min(y, window.innerHeight - 190)) });
   };
   const settings = () => { setMenu(null); setOpen(true); };
-  const manage = (action: 'duplicate' | 'paragraph' | 'delete') => {
+  const manage = (action: 'duplicate' | 'paragraph' | 'delete' | 'swap') => {
     const at = pathRef.current?.unref(); pathRef.current = null; setMenu(null);
     if (at) { manageBannerRow(editor, at, action); ReactEditor.focus(editor); }
   };
@@ -85,6 +85,7 @@ export default function BannerCardEditorAdapter({ attributes, children, element,
     {!readOnly && menu && createPortal(<div ref={menuRef} className={styles.menu} role="menu" aria-label="배너 카드 메뉴" contentEditable={false} style={{ left: menu.x, top: menu.y }}
       onMouseDown={event => event.preventDefault()} onContextMenu={event => { event.preventDefault(); event.stopPropagation(); }}>
       <button type="button" role="menuitem" onClick={settings}><CollapsibleIcon name="pencil" />카드 설정</button>
+      {element.columns === 2 && element.cards?.length === 2 && <button type="button" role="menuitem" onClick={() => manage('swap')}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M4 7h16m-4-4 4 4-4 4M20 17H4m4-4-4 4 4 4" /></svg>두 카드 위치 바꾸기</button>}
       <button type="button" role="menuitem" onClick={() => manage('duplicate')}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" /></svg>복제</button>
       <button type="button" role="menuitem" onClick={() => manage('paragraph')}><CollapsibleIcon name="text-add" />아래에 빈 문단 생성</button>
       <div className={styles.separator} role="separator" />
