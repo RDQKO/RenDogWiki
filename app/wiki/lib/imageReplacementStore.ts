@@ -12,9 +12,12 @@ export async function readImageManifest(): Promise<ImageManifest> {
       SELECT image_id, s3_key FROM image_versions
       UNION SELECT image_id, s3_key FROM image_variants
     )
-    SELECT source.s3_key, image.url, image.s3_key AS base_key, variant.style, variant.url AS variant_url
+    SELECT source.s3_key, image.url, image.s3_key AS base_key, NULL::text AS style, NULL::text AS variant_url
     FROM sources source JOIN images image ON image.id = source.image_id
-    LEFT JOIN image_variants variant ON variant.image_id = image.id
+    WHERE source.s3_key <> image.s3_key
+    UNION ALL
+    SELECT image.s3_key, image.url, image.s3_key AS base_key, variant.style, variant.url AS variant_url
+    FROM image_variants variant JOIN images image ON image.id = variant.image_id
   `);
   const aliases: ImageAliases = {};
   const variants: ImageManifest['variants'] = {};
@@ -27,10 +30,21 @@ export async function readImageManifest(): Promise<ImageManifest> {
 
 export async function readImageAliases(): Promise<ImageAliases> { return (await readImageManifest()).aliases; }
 
-const cachedManifest = unstable_cache(readImageManifest, ['image-manifest-v2'], { tags: [IMAGE_REPLACEMENTS_TAG], revalidate: 60 });
+const cachedManifest = unstable_cache(readImageManifest, ['image-manifest-v3'], { tags: [IMAGE_REPLACEMENTS_TAG], revalidate: 60 });
+let pendingManifest: Promise<ImageManifest> | undefined;
+
+/** Shared data cache; unlike the SSR fallback, registry failures reach the API. */
+export function getCachedImageManifest(): Promise<ImageManifest> {
+  if (pendingManifest) return pendingManifest;
+  const request = cachedManifest();
+  pendingManifest = request;
+  const clear = () => { if (pendingManifest === request) pendingManifest = undefined; };
+  void request.then(clear, clear);
+  return request;
+}
 
 export async function getImageManifest(): Promise<ImageManifest> {
-  try { return await cachedManifest(); }
+  try { return await getCachedImageManifest(); }
   catch (error) {
     // Allows a reviewed code deployment before the additive schema is installed.
     console.error('[image:aliases] registry unavailable', error);
@@ -39,6 +53,8 @@ export async function getImageManifest(): Promise<ImageManifest> {
 }
 
 export function invalidateImageAliases() {
+  // A post-write refresh must not join a pre-write in-flight read.
+  pendingManifest = undefined;
   revalidateTag(IMAGE_REPLACEMENTS_TAG);
 }
 

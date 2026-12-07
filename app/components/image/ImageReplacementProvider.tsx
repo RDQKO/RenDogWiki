@@ -44,6 +44,8 @@ export default function ImageReplacementProvider({ children, initialAliases = {}
     if (pending.current) {
       await pending.current;
       if (!force) return;
+      // Other forced callers waiting on the same older request share its successor.
+      if (pending.current) { await pending.current; return; }
     }
     const request = (async () => {
       try {
