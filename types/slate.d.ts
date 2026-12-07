@@ -210,6 +210,7 @@ export type BannerCardData = {
   iconUrl: string;
   bannerUrl: string;
   badge: string;
+  accentColor?: string;
 };
 
 export type BannerCardRowElement = {
