@@ -67,7 +67,7 @@ export function compactReadContent(nodes: Descendant[]): Descendant[] {
 
   const isImage = (node: any) => node?.type === 'image';
   const isLinkish = (node: any) =>
-    node?.type === 'link-block' || node?.type === 'link-block-row';
+    node?.type === 'link-block' || node?.type === 'link-block-row' || node?.type === 'banner-card-row';
   const isInfoboxish = (node: any) => node?.type === 'info-box';
 
   for (let i = 0; i < nodes.length; i += 1) {

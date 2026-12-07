@@ -1,0 +1,8 @@
+.block { position: relative; min-width: 0; border-radius: 17px; }
+.block[data-selected='true'] { outline: 2px solid #7ea86b; outline-offset: 3px; }
+.actions { display: flex; gap: 7px; flex-wrap: wrap; margin: -5px 0 12px; }
+.actions button { border: 1px solid var(--editor-border, #cfdbca); border-radius: 7px; padding: 4px 9px; background: var(--editor-bg, #fff); color: var(--editor-text, #34513b); font-size: 12px; cursor: pointer; }
+.actions button:focus-visible { outline: 2px solid #6f9b5d; outline-offset: 2px; }
+.actions .remove { color: #b84646; }
+:global(:root[data-theme='dark']) .actions button { background: #1c2e23; color: #dbe8d4; border-color: #4a5b48; }
+:global(:root[data-theme='dark']) .actions .remove { color: #ffaaa2; }
