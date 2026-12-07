@@ -12,11 +12,12 @@ const { createRoot } = require('react-dom/client');
 const { act, Simulate } = require('react-dom/test-utils');
 const h = React.createElement;
 let width = 1024;
+let reducedMotion = false;
 const queries = new Map();
 window.matchMedia = query => {
   if (!queries.has(query)) {
     const listeners = new Set();
-    const media = { get matches() { const match = query.match(/(min|max)-width: (\d+)px/); return match ? (match[1] === 'min' ? width >= +match[2] : width <= +match[2]) : false; }, addEventListener(_, fn) { listeners.add(fn); }, removeEventListener(_, fn) { listeners.delete(fn); }, emit() { for (const fn of [...listeners]) fn(); } };
+    const media = { get matches() { if (query.includes('prefers-reduced-motion')) return reducedMotion; const match = query.match(/(min|max)-width: (\d+)px/); return match ? (match[1] === 'min' ? width >= +match[2] : width <= +match[2]) : false; }, addEventListener(_, fn) { listeners.add(fn); }, removeEventListener(_, fn) { listeners.delete(fn); }, emit() { for (const fn of [...listeners]) fn(); } };
     queries.set(query, media);
   }
   return queries.get(query);
@@ -29,7 +30,7 @@ async function render(element) { const host = document.createElement('div'); doc
 const button = label => [...document.querySelectorAll('button')].find(el => (el.getAttribute('aria-label') || el.textContent) === label);
 async function click(label) { await act(async () => Simulate.click(button(label))); }
 async function resize(value) { await act(async () => { width = value; for (const media of queries.values()) media.emit(); }); }
-afterEach(async () => { if (root) await act(async () => root.unmount()); root = null; document.body.replaceChildren(); document.body.style.overflow = ''; queries.clear(); });
+afterEach(async () => { if (root) await act(async () => root.unmount()); root = null; reducedMotion = false; document.body.replaceChildren(); document.body.style.overflow = ''; queries.clear(); });
 after(() => dom.window.close());
 
 test('compact category drawer is absent while closed, traps focus, collapses categories and restores the trigger on Escape', async () => {
@@ -46,8 +47,28 @@ test('compact category drawer is absent while closed, traps focus, collapses cat
   assert.equal(document.activeElement.getAttribute('aria-label'), '카테고리 닫기');
   await click('모두 접기'); assert.equal(collapsed, 1);
   await act(async () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+  assert.ok(document.querySelector('[data-state=closing]'), 'keep the panel mounted while it slides out');
+  assert.equal(document.body.style.overflow, 'hidden');
+  await act(async () => { await new Promise(resolve => setTimeout(resolve, 230)); });
   assert.equal(document.querySelector('[role=dialog]'), null);
   assert.equal(document.activeElement, button('카테고리 열기'));
+  assert.equal(document.body.style.overflow, '');
+});
+
+test('reopening a closing category drawer cancels dismissal; reduced motion closes immediately', async () => {
+  width = 1024;
+  let setOpen;
+  function Harness() { const [open, update] = React.useState(true); setOpen = update; return h(Drawer, { open, onClose: () => update(false), onCollapse() {} }, h('button', null, '가이드')); }
+  await render(h(Harness));
+  await click('카테고리 닫기');
+  assert.ok(document.querySelector('[data-state=closing]'));
+  await act(async () => setOpen(true));
+  await act(async () => { await new Promise(resolve => setTimeout(resolve, 230)); });
+  assert.ok(document.querySelector('[role=dialog]'));
+  assert.equal(document.querySelector('[data-state=closing]'), null);
+  reducedMotion = true;
+  await click('카테고리 닫기');
+  assert.equal(document.querySelector('[role=dialog]'), null);
   assert.equal(document.body.style.overflow, '');
 });
 

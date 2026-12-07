@@ -107,7 +107,7 @@ test('FAQ keeps searchable questions in its panel and opens answers in a separat
   const requests = [], views = [];
   fetchMock = async (url, options) => {
     requests.push({ url, options });
-    if (url === '/api/faq?summary=1&sort=views') return Response.json({ items: [
+    if (url === '/api/faq?summary=1') return Response.json({ items: [
       { id: 2, title: '강화는 어디서 하나요?', tags: ['장비'] },
       { id: 1, title: '처음 접속은 어떻게 하나요?', tags: ['시작'] },
     ] });
@@ -119,8 +119,8 @@ test('FAQ keeps searchable questions in its panel and opens answers in a separat
   await render(h(faqLoad('app/components/common/FloatingFaq.tsx').default));
   assert.equal(requests.length, 0);
   await click(document.querySelector('[aria-controls="floating-faq-panel"]'));
-  assert.deepEqual(requests.map(r => r.url), ['/api/faq?summary=1&sort=views']);
-  assert.deepEqual([...document.querySelectorAll('[data-faq-question]')].map(el => el.dataset.faqQuestion), ['2', '1']);
+  assert.deepEqual(requests.map(r => r.url), ['/api/faq?summary=1']);
+  assert.deepEqual([...document.querySelectorAll('[data-faq-question]')].map(el => el.dataset.faqQuestion).sort(), ['1', '2']);
   assert.equal(document.activeElement, document.querySelector('input'));
   await input(document.querySelector('input'), '장 비');
   assert.equal(document.querySelectorAll('li').length, 1);
@@ -151,6 +151,29 @@ test('FAQ keeps searchable questions in its panel and opens answers in a separat
   assert.equal(document.querySelector('[role="dialog"]'), null);
   await click(document.querySelector('[aria-controls="floating-faq-panel"]'));
   assert.equal(requests.length, 2, 'reopening reuses searchable metadata');
+});
+
+test('floating FAQ samples all questions, reshuffles cached results on reopening and still searches the full list', async () => {
+  let requests = 0, random = 0;
+  fetchMock = async url => {
+    assert.equal(url, '/api/faq?summary=1'); requests++;
+    return Response.json({ items: Array.from({ length: 15 }, (_, i) => ({ id: i + 1, title: `질문 ${i + 1}번`, tags: [] })) });
+  };
+  const faqLoad = makeLoader({ 'next/link': mod(link), 'next/navigation': { usePathname: () => '/' } },
+    { ...base, Math: Object.assign(Object.create(Math), { random: () => random }) });
+  await render(h(faqLoad('app/components/common/FloatingFaq.tsx').default));
+  const ids = () => [...document.querySelectorAll('[data-faq-question]')].map(el => el.dataset.faqQuestion);
+  await click(document.querySelector('[aria-controls="floating-faq-panel"]'));
+  const first = ids();
+  assert.equal(first.length, 6); assert.equal(new Set(first).size, 6);
+  await click(document.querySelector('[aria-label="자주 묻는 질문 닫기"]'));
+  random = 0.7;
+  await click(document.querySelector('[aria-controls="floating-faq-panel"]'));
+  assert.notDeepEqual(ids(), first);
+  assert.ok(ids().some(id => Number(id) > 6), 'questions beyond the first six can be featured');
+  assert.equal(requests, 1, 'reshuffling does not fetch the database again');
+  await input(document.querySelector('input'), '15번');
+  assert.deepEqual(ids(), ['15']);
 });
 
 test('closing an FAQ answer cancels its request without closing the list; management shows no launcher', async () => {

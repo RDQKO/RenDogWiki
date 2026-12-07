@@ -16,7 +16,7 @@ const answerCache = new Map<number, { expires: number; answer: Answer }>();
 async function getQuestions() {
   if (summaryCache && summaryCache.expires > Date.now()) return summaryCache.items;
   if (summaryPending) return summaryPending;
-  summaryPending = fetch('/api/faq?summary=1&sort=views').then(async response => {
+  summaryPending = fetch('/api/faq?summary=1').then(async response => {
     if (!response.ok) throw new Error('FAQ 목록 조회 실패');
     const payload = await response.json();
     if (!Array.isArray(payload.items)) throw new Error('올바르지 않은 FAQ 목록');
@@ -27,6 +27,15 @@ async function getQuestions() {
     return items;
   }).finally(() => { summaryPending = null; });
   return summaryPending;
+}
+
+function shuffleQuestions(questions: Question[]) {
+  const shuffled = [...questions];
+  for (let i = shuffled.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
 }
 
 function Chevron({ open = false }: { open?: boolean }) {
@@ -63,7 +72,7 @@ export default function FloatingFaq() {
     if (!open || !visible) { answerController.current?.abort(); setSelected(null); setAnswerLoading(null); return; }
     let active = true;
     setLoading(true); setError('');
-    void getQuestions().then(rows => { if (active) setItems(rows); })
+    void getQuestions().then(rows => { if (active) setItems(shuffleQuestions(rows)); })
       .catch(() => { if (active) setError('질문 목록을 불러오지 못했습니다.'); })
       .finally(() => { if (active) setLoading(false); });
     inputRef.current?.focus();

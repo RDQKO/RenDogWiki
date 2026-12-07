@@ -10,12 +10,12 @@
    ============================================= */
 
 .tree {
-  --tree-root-icon-box: 48px;
-  --tree-root-icon-size: 36px;
-  --tree-child-icon-box: 44px;
-  --tree-child-icon-size: 33px;
-  --tree-doc-icon-box: 40px;
-  --tree-doc-icon-size: 30px;
+  --tree-root-icon-box: 38px;
+  --tree-root-icon-size: 29px;
+  --tree-child-icon-box: 35px;
+  --tree-child-icon-size: 26px;
+  --tree-doc-icon-box: 32px;
+  --tree-doc-icon-size: 24px;
 }
 
 /*
@@ -82,7 +82,7 @@
   height: var(--tree-root-icon-size) !important;
   min-width: var(--tree-root-icon-size) !important;
   min-height: var(--tree-root-icon-size) !important;
-  font-size: 30px !important;
+  font-size: 24px !important;
 }
 
 /* ===== 모든 깊이의 하위 카테고리 ===== */
@@ -132,7 +132,7 @@
   height: var(--tree-child-icon-size) !important;
   min-width: var(--tree-child-icon-size) !important;
   min-height: var(--tree-child-icon-size) !important;
-  font-size: 27px !important;
+  font-size: 22px !important;
 }
 
 /* ===== 문서 아이콘 ===== */
@@ -177,7 +177,7 @@
   min-width: var(--tree-doc-icon-size);
   min-height: var(--tree-doc-icon-size);
   place-items: center;
-  font-size: 26px;
+  font-size: 21px;
   line-height: 1;
 }
 
@@ -197,12 +197,12 @@
 
 @media (max-width: 1036px) {
   .tree {
-    --tree-root-icon-box: 48px;
-    --tree-root-icon-size: 36px;
-    --tree-child-icon-box: 44px;
-    --tree-child-icon-size: 33px;
-    --tree-doc-icon-box: 40px;
-    --tree-doc-icon-size: 30px;
+    --tree-root-icon-box: 38px;
+    --tree-root-icon-size: 29px;
+    --tree-child-icon-box: 35px;
+    --tree-child-icon-size: 26px;
+    --tree-doc-icon-box: 32px;
+    --tree-doc-icon-size: 24px;
   }
 }
 

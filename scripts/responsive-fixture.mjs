@@ -8,7 +8,7 @@ export async function seedResponsiveFixture(db) {
   const content = [
     p('렌독 RPG에 오신 것을 환영합니다. 첫 접속부터 다음 전직을 준비할 때까지, 필요한 안내를 찾을 수 있도록 모았습니다.'),
     { type: 'info-box', infoType: 'lime', children: [p('어디서 시작할지 모르겠다면 서버에 처음 들어왔어요 → 길라잡이 → 1차 전직 중 필요한 탭 순서대로 읽으며 기본 조작과 초반 성장 방법을 익혀보세요.')] },
-    heading('처음 접속하셨다면'),
+    { ...heading('처음 접속하셨다면'), icon: 'http://127.0.0.1:3200/images/home/icons/quest.png' },
     p('화면이 작아도 안내를 읽고 카테고리와 목차를 편하게 찾아갈 수 있어야 합니다.'),
     { type: 'banner-card-row', columns: 1, accentColor: '#86b85b', cards: [card('뉴비 가이드')], children: [{ text: '' }] },
     { type: 'banner-card-row', columns: 2, accentColor: '#86b85b', cards: [card('슬라임 빌리지'), card('데저트 빌리지', '#b483c4')], children: [{ text: '' }] },

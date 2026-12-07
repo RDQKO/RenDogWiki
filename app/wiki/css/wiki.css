@@ -14,11 +14,11 @@
   /* 문서 화면은 화면 전체 폭을 쓰고, 본문 줄 길이는 --wiki-content-max로 제한한다. */
   --wiki-max-width: 100%;
   --wiki-gutter: 24px;
-  --wiki-sidebar-width: 440px;
+  --wiki-sidebar-width: 352px;
   --wiki-toc-width: 360px;
   --wiki-content-max: 860px;
   --wiki-sidebar-inset: 16px;
-  --wiki-category-panel-width: min(440px, calc(100vw - 24px));
+  --wiki-category-panel-width: min(352px, calc((100vw - 24px) * .8));
 }
 
 /* ===== GLOBAL: 이미지 기본 처리 ===== */
