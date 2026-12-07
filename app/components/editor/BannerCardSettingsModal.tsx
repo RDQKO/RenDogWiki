@@ -66,10 +66,6 @@ export default function BannerCardSettingsModal({ open, initial, editing = false
                 {card[field] && <button type="button" className="rd-btn secondary" onClick={() => patch(active, { [field]: '' })} aria-label={field === 'iconUrl' ? '아이콘 지우기' : '배너 지우기'}>지우기</button>}</div>
             </div>
           </div>)}
-          {card.bannerUrl && <label className={`${styles.field} ${styles.wide}`}>배너 사진의 중심 위치
-            <input type="range" min="0" max="100" value={card.imagePosition} onChange={e => patch(active, { imagePosition: Number(e.target.value) })} />
-            <span className={styles.help}>왼쪽 ← → 오른쪽 · 가로로 긴 사진을 권장하며, 카드에 맞춰 자동으로 잘립니다.</span>
-          </label>}
           {columns === 1 && <>
             <label className={styles.field}>강조 문구 <span className={styles.help}>(선택)</span><input className="rd-input" value={card.badge} maxLength={100} placeholder="예: 처음이라면 여기부터!" onChange={e => patch(active, { badge: e.target.value })} /></label>
             <div className={styles.field}><label htmlFor={`${id}-color`}>강조색</label><div className={styles.colorInput}>

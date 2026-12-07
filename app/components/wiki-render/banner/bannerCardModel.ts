@@ -1,7 +1,7 @@
 import type { BannerCardData, BannerCardRowElement } from '@/types/slate';
 
 export const DEFAULT_BANNER_COLOR = '#86b85b';
-export const emptyBannerCard = (): BannerCardData => ({ title: '', subtitle: '', url: '', iconUrl: '', bannerUrl: '', badge: '', imagePosition: 78 });
+export const emptyBannerCard = (): BannerCardData => ({ title: '', subtitle: '', url: '', iconUrl: '', bannerUrl: '', badge: '' });
 export function normalizeBannerColor(value: unknown): string {
   const hex = String(value ?? '').trim();
   if (/^#[\da-f]{3}$/i.test(hex)) return '#' + [...hex.slice(1)].map(c => c + c).join('').toLowerCase();
@@ -24,11 +24,9 @@ export function normalizeBannerRow(value: Partial<BannerCardRowElement> | null |
   const string = (v: unknown, limit: number) => typeof v === 'string' ? v.trim().slice(0, limit) : '';
   const cards = Array.from({ length: columns }, (_, index) => {
     const card = value?.cards?.[index];
-    const position = Number(card?.imagePosition);
     return {
       title: string(card?.title, 120), subtitle: string(card?.subtitle, 240), badge: string(card?.badge, 100),
       url: safeBannerUrl(card?.url), iconUrl: safeBannerUrl(card?.iconUrl, true), bannerUrl: safeBannerUrl(card?.bannerUrl, true),
-      imagePosition: Number.isFinite(position) ? Math.max(0, Math.min(100, position)) : 78,
     };
   });
   return { type: 'banner-card-row', columns, accentColor: normalizeBannerColor(value?.accentColor), cards, children: [{ text: '' }] };

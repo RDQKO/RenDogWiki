@@ -32,7 +32,7 @@ const { parseDocumentContent } = load('app/wiki/lib/documentInput.ts');
 const { buildDocumentSearchSections } = load('app/wiki/lib/documentSearchIndex.ts');
 const plain = value => JSON.parse(JSON.stringify(value));
 const p = text => ({ type: 'paragraph', children: [{ text }] });
-const card = (title, id) => ({ title, subtitle: '준비물과 이용 방법', url: '/wiki?id=' + id, iconUrl: '/images/icon.png', bannerUrl: '/images/banner.webp', badge: '처음이라면 여기부터!', imagePosition: 75 });
+const card = (title, id) => ({ title, subtitle: '준비물과 이용 방법', url: '/wiki?id=' + id, iconUrl: '/images/icon.png', bannerUrl: '/images/banner.webp', badge: '처음이라면 여기부터!' });
 const row = columns => normalizeBannerRow({ columns, accentColor: '#b483c4', cards: [card('가이드', 355), card('퀘스트', 271)] });
 function editorWith(children) { const e = withHistory(createEditor()); e.isVoid = node => node.type === 'banner-card-row'; e.children = plain(children); return e; }
 
@@ -44,8 +44,7 @@ test('banner data survives document serialization and rejects executable URLs fr
   for (const url of ['javascript:alert(1)', 'data:text/html,hi', '//evil.test/image', '/\\evil.test/image', 'https://name:password@evil.test']) assert.equal(safeBannerUrl(url), '', url);
   assert.equal(safeBannerUrl('/wiki?id=355#heading-start'), '/wiki?id=355#heading-start');
   assert.equal(safeBannerUrl('https://media.test/video.mp4', true), '');
-  assert.equal(normalizeBannerRow({ cards: [{ ...card('test', 1), url: 'javascript:alert(1)', imagePosition: 500 }], accentColor: 'red;display:none' }).cards[0].url, '');
-  assert.equal(normalizeBannerRow({ cards: [{ ...card('test', 1), imagePosition: 500 }] }).cards[0].imagePosition, 100);
+  assert.equal(normalizeBannerRow({ cards: [{ ...card('test', 1), url: 'javascript:alert(1)' }], accentColor: 'red;display:none' }).cards[0].url, '');
 });
 
 test('accent changes background, text and badge together with readable light and dark colors', () => {

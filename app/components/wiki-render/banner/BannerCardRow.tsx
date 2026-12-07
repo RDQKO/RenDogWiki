@@ -14,8 +14,7 @@ function BannerCard({ card, featured, clickable, onWikiNavigate }: {
 }) {
   const href = useWikiDocumentHref(card.url);
   const content = <>
-    {card.bannerUrl && <div className={styles.art} aria-hidden="true"><ManagedImage src={cdn(card.bannerUrl)} alt="" loading="lazy" decoding="async" draggable={false}
-      style={{ objectPosition: `${card.imagePosition}% center` }} /></div>}
+    {card.bannerUrl && <div className={styles.art} aria-hidden="true"><ManagedImage src={cdn(card.bannerUrl)} alt="" loading="lazy" decoding="async" draggable={false} /></div>}
     <div className={styles.headline}>
       {card.iconUrl && <ManagedImage className={styles.icon} src={cdn(card.iconUrl)} alt="" loading="lazy" decoding="async" draggable={false} />}
       <div className={styles.copy}>
