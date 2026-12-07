@@ -52,8 +52,8 @@ export default function MobileWikiNav({ headings, docTitle, docIcon, scrollRootS
     <Modal open={isOpen} onClose={() => setIsOpen(false)} ariaLabel="목차" overlayClassName={styles.overlay} surfaceClassName={styles.panel}>
       <div id="wiki-compact-toc">
         <div className={styles.heading}><h2>문서 목차</h2><button type="button" onClick={() => setIsOpen(false)} aria-label="목차 닫기">×</button></div>
-        <TableOfContents embedded headings={headings} headerOffset={headerOffset} title="목차" docTitle={docTitle ?? undefined}
-          docIcon={docIcon ?? undefined} scrollRootSelector={scrollRootSelector} onNavigate={() => setIsOpen(false)} />
+        <div className="wiki-toc-panel"><TableOfContents embedded headings={headings} headerOffset={headerOffset} title="목차" docTitle={docTitle ?? undefined}
+          docIcon={docIcon ?? undefined} scrollRootSelector={scrollRootSelector} onNavigate={() => setIsOpen(false)} /></div>
       </div>
     </Modal>
   </>;

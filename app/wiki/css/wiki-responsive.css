@@ -1,9 +1,9 @@
 /* Keep the reading column useful before switching to compact navigation. */
-@media (max-width: 1439px) {
+@media (max-width: 1679px) {
   .wiki-sidebar-desktop { display: none; }
   #wiki-scroll-root .wiki-content { padding-inline: clamp(24px, 3vw, 40px); }
 }
-@media (min-width: 769px) and (max-width: 1439px) {
+@media (min-width: 769px) and (max-width: 1679px) {
   .wiki-read-mobile-scope [data-wiki-text='body'] { font-size: 17px !important; }
   .wiki-read-mobile-scope [data-wiki-inline-font='custom'] { font-size: clamp(13px, calc(var(--wiki-inline-font-px, 19) * .9px), 34px) !important; }
 }

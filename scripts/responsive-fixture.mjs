@@ -41,4 +41,24 @@ export async function seedResponsiveFixture(db) {
   await db.query("INSERT INTO documents(id,title,path,tags,uploader,icon,is_featured) VALUES(76,'뉴비 가이드 · 처음 접속한 모험가를 위한 안내','0','로컬검수','Writer',$1,true)", ['🐤']);
   await db.query('INSERT INTO document_contents(document_id,content) VALUES(76,$1)', [JSON.stringify(content)]);
   for (let id = 2; id <= 15; id++) await db.query("INSERT INTO faq_questions(id,title,content,tags,uploader) VALUES($1,$2,'자세한 안내입니다.',ARRAY['안내'],'Writer')", [id, `처음 이용할 때 궁금한 질문 ${id}`]);
+  // Long nested labels, ordinary and themed documents exercise both navigation surfaces.
+  const localIcon = 'http://127.0.0.1:3200/images/home/icons/weapon.png';
+  await db.query("INSERT INTO categories(id,name,parent_id,document_id,icon,mode_tags,uploader) VALUES(201,'서버 안내',1,77,$1,ARRAY['rpg'],'Writer'),(202,'편의 기능과 이용 방법',201,78,$1,ARRAY['rpg'],'Writer')", [localIcon]);
+  await db.query('UPDATE categories SET icon=$1 WHERE id=1', ['http://127.0.0.1:3200/images/home/icons/newcomer-guide.png']);
+  async function document(id, title, path, special = null, value = content) {
+    await db.query("INSERT INTO documents(id,title,path,special,icon,uploader) VALUES($1,$2,$3,$4,$5,'Writer')", [id,title,path,special,localIcon]);
+    await db.query('INSERT INTO document_contents(document_id,content) VALUES($1,$2)', [id,JSON.stringify(value)]);
+  }
+  await document(77,'서버 안내','201');
+  await document(78,'편의 기능과 이용 방법','202');
+  await document(79,'서버에서 처음 접속한 모험가를 위한 안내','202');
+  await document(80,'자주 묻는 질문','1','faq',[]);
+  for (const [villageId, name] of [[2,'헬스토니아'],[3,'데저트 빌리지'],[4,'프로스트 타운'],[5,'피날리스']]) {
+    await db.query("INSERT INTO village(id,name,icon,uploader) VALUES($1,$2,$3,'Writer')", [villageId,name,localIcon]);
+    await db.query("INSERT INTO npc(id,name,icon,village_id,npc_type,quest,line,pictures,uploader) VALUES($1,$2,$3,$4,'quest','모험에 필요한 재료를 모아주세요.','모험가님, 환영합니다.',$5,'Writer')", [villageId+10,name+' 안내자',localIcon,villageId,JSON.stringify([banner])]);
+    await document(villageId+79,name+' 퀘스트','1','quest/'+name,[]);
+  }
+  await db.query("INSERT INTO head_finder(id,village_id,location_x,location_y,location_z,pictures,uploader) VALUES(2,2,-2082,22,4374,$1,'Writer')", [JSON.stringify([banner])]);
+  await document(91,'헬스토니아 머리찾기','1','head/헬스토니아',[]);
+
 }

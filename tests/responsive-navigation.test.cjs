@@ -42,7 +42,8 @@ test('compact category drawer is absent while closed, traps focus, collapses cat
   assert.equal(document.body.style.overflow, 'hidden');
   assert.notEqual(document.body.style.touchAction, 'none', 'touch scrolling inside the drawer must remain available');
   await act(async () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true })));
-  assert.equal(document.activeElement, button('가이드 문서'));
+  assert.equal(document.activeElement.getAttribute('aria-controls'), 'wiki-category-drawer');
+  assert.equal(document.activeElement.getAttribute('aria-label'), '카테고리 닫기');
   await click('모두 접기'); assert.equal(collapsed, 1);
   await act(async () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
   assert.equal(document.querySelector('[role=dialog]'), null);
@@ -54,7 +55,7 @@ test('returning to a desktop screen dismisses the compact category drawer', asyn
   width = 1366; let closed = 0;
   function Harness() { const [open, setOpen] = React.useState(true); return h(Drawer, { open, onClose: () => { closed++; setOpen(false); }, onCollapse() {} }, h('button', null, '가이드')); }
   await render(h(Harness)); assert.ok(document.querySelector('[role=dialog]'));
-  await resize(1440); assert.equal(document.querySelector('[role=dialog]'), null); assert.ok(closed > 0);
+  await resize(1680); assert.equal(document.querySelector('[role=dialog]'), null); assert.ok(closed > 0);
 });
 
 test('compact TOC closes after navigation and desktop resize; scroll controls use the document scroll root', async () => {

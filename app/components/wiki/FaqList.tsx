@@ -203,10 +203,7 @@ export default function FaqList({
     setIsMobile,
   ] = useState(false);
 
-  const pageSize =
-    isMobile
-      ? 10
-      : 12;
+  const pageSize = 9;
 
   const maxVisiblePageButtons =
     isMobile

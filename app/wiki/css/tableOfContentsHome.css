@@ -17,7 +17,8 @@
  * 1. 목차 전용 디자인 토큰
  * --------------------------------------------- */
 
-.wiki-toc-sidebar {
+:is(.wiki-toc-sidebar, .wiki-toc-panel) {
+  font-family: 'NanumSquareRound', system-ui, sans-serif;
   --toc-home-surface:
     rgba(255, 255, 252, 0.96);
   --toc-home-surface-soft:
@@ -58,7 +59,7 @@
  * 2. 전체 목차 카드
  * --------------------------------------------- */
 
-.wiki-toc-sidebar
+:is(.wiki-toc-sidebar, .wiki-toc-panel)
 > aside[role='navigation'] {
   /* 데스크톱 카드는 목차 열을 채운다. 플로팅 패널의 고정 폭과 분리한다. */
   position: relative !important;
@@ -95,17 +96,17 @@
     blur(15px);
 }
 
-.wiki-toc-sidebar
+:is(.wiki-toc-sidebar, .wiki-toc-panel)
 > aside[role='navigation']::-webkit-scrollbar {
   width: 6px;
 }
 
-.wiki-toc-sidebar
+:is(.wiki-toc-sidebar, .wiki-toc-panel)
 > aside[role='navigation']::-webkit-scrollbar-track {
   background: transparent;
 }
 
-.wiki-toc-sidebar
+:is(.wiki-toc-sidebar, .wiki-toc-panel)
 > aside[role='navigation']::-webkit-scrollbar-thumb {
   border:
     2px solid transparent;
@@ -120,7 +121,7 @@
  * 3. 목차 제목
  * --------------------------------------------- */
 
-.wiki-toc-sidebar
+:is(.wiki-toc-sidebar, .wiki-toc-panel)
 > aside[role='navigation']
 > p:first-child {
   display: flex !important;
@@ -144,7 +145,7 @@
     -0.02em;
 }
 
-.wiki-toc-sidebar
+:is(.wiki-toc-sidebar, .wiki-toc-panel)
 > aside[role='navigation']
 > p:first-child
 svg {
@@ -162,7 +163,7 @@ svg {
  * 목차가 있는 경우:
  * 첫 번째 UL 안의 첫 버튼이 문서 제목 버튼이다.
  */
-.wiki-toc-sidebar
+:is(.wiki-toc-sidebar, .wiki-toc-panel)
 > aside[role='navigation']
 > ul:first-of-type
 > li:first-child
@@ -200,7 +201,7 @@ svg {
  * 목차가 없는 경우:
  * 문서 제목 버튼이 aside의 직접 자식으로 출력된다.
  */
-.wiki-toc-sidebar
+:is(.wiki-toc-sidebar, .wiki-toc-panel)
 > aside[role='navigation']
 > button[title] {
   box-sizing: border-box !important;
@@ -225,12 +226,12 @@ svg {
     transform 0.16s ease;
 }
 
-.wiki-toc-sidebar
+:is(.wiki-toc-sidebar, .wiki-toc-panel)
 > aside[role='navigation']
 > ul:first-of-type
 > li:first-child
 > button:hover,
-.wiki-toc-sidebar
+:is(.wiki-toc-sidebar, .wiki-toc-panel)
 > aside[role='navigation']
 > button[title]:hover {
   border-color:
@@ -244,13 +245,13 @@ svg {
 }
 
 /* 문서 제목 아이콘 */
-.wiki-toc-sidebar
+:is(.wiki-toc-sidebar, .wiki-toc-panel)
 > aside[role='navigation']
 > ul:first-of-type
 > li:first-child
 > button
 > span:first-child,
-.wiki-toc-sidebar
+:is(.wiki-toc-sidebar, .wiki-toc-panel)
 > aside[role='navigation']
 > button[title]
 > span:first-child {
@@ -274,14 +275,14 @@ svg {
     var(--toc-home-icon-bg);
 }
 
-.wiki-toc-sidebar
+:is(.wiki-toc-sidebar, .wiki-toc-panel)
 > aside[role='navigation']
 > ul:first-of-type
 > li:first-child
 > button
 > span:first-child
 img,
-.wiki-toc-sidebar
+:is(.wiki-toc-sidebar, .wiki-toc-panel)
 > aside[role='navigation']
 > button[title]
 > span:first-child
@@ -293,13 +294,13 @@ img {
 }
 
 /* 문서 제목 텍스트 */
-.wiki-toc-sidebar
+:is(.wiki-toc-sidebar, .wiki-toc-panel)
 > aside[role='navigation']
 > ul:first-of-type
 > li:first-child
 > button
 > span:last-child,
-.wiki-toc-sidebar
+:is(.wiki-toc-sidebar, .wiki-toc-panel)
 > aside[role='navigation']
 > button[title]
 > span:last-child {
@@ -319,7 +320,7 @@ img {
  * 5. 목차 항목 리스트
  * --------------------------------------------- */
 
-.wiki-toc-sidebar
+:is(.wiki-toc-sidebar, .wiki-toc-panel)
 > aside[role='navigation']
 > ul:last-of-type {
   gap:
@@ -330,7 +331,7 @@ img {
 }
 
 /* 개별 목차 버튼 */
-.wiki-toc-sidebar
+:is(.wiki-toc-sidebar, .wiki-toc-panel)
 > aside[role='navigation']
 > ul:last-of-type
 > li
@@ -360,7 +361,7 @@ img {
     transform 0.15s ease !important;
 }
 
-.wiki-toc-sidebar
+:is(.wiki-toc-sidebar, .wiki-toc-panel)
 > aside[role='navigation']
 > ul:last-of-type
 > li
@@ -376,7 +377,7 @@ img {
 }
 
 /* 현재 읽는 항목 */
-.wiki-toc-sidebar
+:is(.wiki-toc-sidebar, .wiki-toc-panel)
 > aside[role='navigation']
 > ul:last-of-type
 > li
@@ -388,7 +389,7 @@ img {
 }
 
 /* 항목 아이콘 */
-.wiki-toc-sidebar
+:is(.wiki-toc-sidebar, .wiki-toc-panel)
 > aside[role='navigation']
 > ul:last-of-type
 > li
@@ -411,7 +412,7 @@ img {
     rgba(238, 247, 234, 0.72);
 }
 
-.wiki-toc-sidebar
+:is(.wiki-toc-sidebar, .wiki-toc-panel)
 > aside[role='navigation']
 > ul:last-of-type
 > li
@@ -428,7 +429,7 @@ img {
  * 기존 컴포넌트가 위치만 계산하는 슬라이딩 indicator.
  * 색상과 테두리는 홈 디자인의 초록 계열로 교체한다.
  */
-.wiki-toc-sidebar
+:is(.wiki-toc-sidebar, .wiki-toc-panel)
 > aside[role='navigation']
 > ul:last-of-type
 > div[aria-hidden] {
@@ -455,7 +456,7 @@ img {
  * 6. 목차 없음
  * --------------------------------------------- */
 
-.wiki-toc-sidebar
+:is(.wiki-toc-sidebar, .wiki-toc-panel)
 > aside[role='navigation']
 > div:last-child {
   margin-top:
@@ -482,7 +483,7 @@ img {
  * 7. 포커스 접근성
  * --------------------------------------------- */
 
-.wiki-toc-sidebar
+:is(.wiki-toc-sidebar, .wiki-toc-panel)
 > aside[role='navigation']
 button:focus-visible {
   outline:
@@ -502,7 +503,7 @@ button:focus-visible {
  * --------------------------------------------- */
 
 :root[data-theme='dark']
-.wiki-toc-sidebar {
+:is(.wiki-toc-sidebar, .wiki-toc-panel) {
   --toc-home-surface:
     rgba(14, 25, 40, 0.94);
   --toc-home-surface-soft:
@@ -540,7 +541,7 @@ button:focus-visible {
 }
 
 :root[data-theme='dark']
-.wiki-toc-sidebar
+:is(.wiki-toc-sidebar, .wiki-toc-panel)
 > aside[role='navigation'] {
   background:
     linear-gradient(
@@ -551,20 +552,20 @@ button:focus-visible {
 }
 
 :root[data-theme='dark']
-.wiki-toc-sidebar
+:is(.wiki-toc-sidebar, .wiki-toc-panel)
 > aside[role='navigation']
 > ul:first-of-type
 > li:first-child
 > button,
 :root[data-theme='dark']
-.wiki-toc-sidebar
+:is(.wiki-toc-sidebar, .wiki-toc-panel)
 > aside[role='navigation']
 > button[title] {
   box-shadow: none;
 }
 
 :root[data-theme='dark']
-.wiki-toc-sidebar
+:is(.wiki-toc-sidebar, .wiki-toc-panel)
 > aside[role='navigation']
 > ul:last-of-type
 > li
@@ -575,7 +576,7 @@ button:focus-visible {
 }
 
 :root[data-theme='dark']
-.wiki-toc-sidebar
+:is(.wiki-toc-sidebar, .wiki-toc-panel)
 > aside[role='navigation']
 > div:last-child {
   border-color:
@@ -601,12 +602,12 @@ button:focus-visible {
   prefers-reduced-motion:
   reduce
 ) {
-  .wiki-toc-sidebar
+  :is(.wiki-toc-sidebar, .wiki-toc-panel)
   > aside[role='navigation'],
-  .wiki-toc-sidebar
+  :is(.wiki-toc-sidebar, .wiki-toc-panel)
   > aside[role='navigation']
   button,
-  .wiki-toc-sidebar
+  :is(.wiki-toc-sidebar, .wiki-toc-panel)
   > aside[role='navigation']
   > ul:last-of-type
   > div[aria-hidden] {
@@ -625,13 +626,13 @@ button:focus-visible {
  * --------------------------------------------- */
 
 aside[role='navigation'] button[data-toc-index] > .rd-toc-icon[data-empty='true'],
-.wiki-toc-sidebar > aside[role='navigation'] > ul:last-of-type > li > button[data-toc-index] > span.rd-toc-icon[data-empty='true'] {
+:is(.wiki-toc-sidebar, .wiki-toc-panel) > aside[role='navigation'] > ul:last-of-type > li > button[data-toc-index] > span.rd-toc-icon[data-empty='true'] {
   display: none !important;
 }
 
 aside[role='navigation'] .rd-toc-doc-icon[data-empty='true'],
-.wiki-toc-sidebar > aside[role='navigation'] > ul:first-of-type > li:first-child > button > span.rd-toc-doc-icon[data-empty='true'],
-.wiki-toc-sidebar > aside[role='navigation'] > button[title] > span.rd-toc-doc-icon[data-empty='true'] {
+:is(.wiki-toc-sidebar, .wiki-toc-panel) > aside[role='navigation'] > ul:first-of-type > li:first-child > button > span.rd-toc-doc-icon[data-empty='true'],
+:is(.wiki-toc-sidebar, .wiki-toc-panel) > aside[role='navigation'] > button[title] > span.rd-toc-doc-icon[data-empty='true'] {
   display: none !important;
 }
 
@@ -645,33 +646,33 @@ aside[role='navigation'] button[data-toc-index] > .rd-toc-text {
   -webkit-line-clamp: 2;
 }
 
-.wiki-toc-sidebar > aside[role='navigation'] > ul:last-of-type {
+:is(.wiki-toc-sidebar, .wiki-toc-panel) > aside[role='navigation'] > ul:last-of-type {
   gap: 1px !important;
 }
 
-.wiki-toc-sidebar > aside[role='navigation'] > ul:last-of-type > li > button[data-toc-index] {
+:is(.wiki-toc-sidebar, .wiki-toc-panel) > aside[role='navigation'] > ul:last-of-type > li > button[data-toc-index] {
   min-height: 32px;
   padding-top: 5px !important;
   padding-bottom: 5px !important;
 }
 
 /* 단계별 들여쓰기: 아이콘 칸이 없어도 위계가 드러나게 한다. */
-.wiki-toc-sidebar > aside[role='navigation'] > ul:last-of-type > li > button[data-toc-level='1'] {
+:is(.wiki-toc-sidebar, .wiki-toc-panel) > aside[role='navigation'] > ul:last-of-type > li > button[data-toc-level='1'] {
   padding-left: 10px !important;
   font-weight: 750 !important;
 }
 
-.wiki-toc-sidebar > aside[role='navigation'] > ul:last-of-type > li > button[data-toc-level='2'] {
+:is(.wiki-toc-sidebar, .wiki-toc-panel) > aside[role='navigation'] > ul:last-of-type > li > button[data-toc-level='2'] {
   padding-left: 22px !important;
 }
 
-.wiki-toc-sidebar > aside[role='navigation'] > ul:last-of-type > li > button[data-toc-level='3'] {
+:is(.wiki-toc-sidebar, .wiki-toc-panel) > aside[role='navigation'] > ul:last-of-type > li > button[data-toc-level='3'] {
   padding-left: 34px !important;
   font-size: 13px !important;
 }
 
 /* 목차 제목 아이콘을 키워 한눈에 구분되게 한다. */
-.wiki-toc-sidebar > aside[role='navigation'] > ul:last-of-type > li > button[data-toc-index] > span.rd-toc-icon:not([data-empty='true']) {
+:is(.wiki-toc-sidebar, .wiki-toc-panel) > aside[role='navigation'] > ul:last-of-type > li > button[data-toc-index] > span.rd-toc-icon:not([data-empty='true']) {
   flex: 0 0 32px !important;
   width: 32px !important;
   height: 32px !important;
@@ -679,12 +680,12 @@ aside[role='navigation'] button[data-toc-index] > .rd-toc-text {
   border-radius: 9px !important;
 }
 
-.wiki-toc-sidebar > aside[role='navigation'] > ul:last-of-type > li > button[data-toc-index] > span.rd-toc-icon img {
+:is(.wiki-toc-sidebar, .wiki-toc-panel) > aside[role='navigation'] > ul:last-of-type > li > button[data-toc-index] > span.rd-toc-icon img {
   width: 26px !important;
   height: 26px !important;
 }
 
-.wiki-toc-sidebar > aside[role='navigation'] > ul:last-of-type > li > button[data-toc-index] > span.rd-toc-icon > span {
+:is(.wiki-toc-sidebar, .wiki-toc-panel) > aside[role='navigation'] > ul:last-of-type > li > button[data-toc-index] > span.rd-toc-icon > span {
   font-size: 20px !important;
 }
 
@@ -697,3 +698,17 @@ aside[role='navigation'] button[data-toc-index] > .rd-toc-icon:not([data-empty='
 aside[role='navigation'] button[data-toc-index] > .rd-toc-icon > span {
   font-size: 19px !important;
 }
+
+:is(.wiki-toc-sidebar, .wiki-toc-panel) :is(.rd-toc-icon, .rd-toc-doc-icon):not([data-empty='true']) {
+  flex: 0 0 44px !important; width: 44px !important; height: 44px !important;
+}
+:is(.wiki-toc-sidebar, .wiki-toc-panel) :is(.rd-toc-icon, .rd-toc-doc-icon) img {
+  width: 36px !important; height: 36px !important; object-fit: contain;
+}
+:is(.wiki-toc-sidebar, .wiki-toc-panel) button[data-toc-index] { font-weight: 750 !important; }
+:is(.wiki-toc-sidebar, .wiki-toc-panel) button[data-toc-index] > span:last-child {
+  font-size: 14px !important; font-weight: 750 !important; white-space: nowrap !important;
+}
+
+:is(.wiki-toc-sidebar, .wiki-toc-panel) .rd-toc-icon > span { font-size: 21px !important; }
+:is(.wiki-toc-sidebar, .wiki-toc-panel) .rd-toc-doc-icon > span { font-size: 30px !important; }

@@ -14,17 +14,11 @@
   /* 문서 화면은 화면 전체 폭을 쓰고, 본문 줄 길이는 --wiki-content-max로 제한한다. */
   --wiki-max-width: 100%;
   --wiki-gutter: 24px;
-  --wiki-sidebar-width: 320px;
-  --wiki-toc-width: 280px;
+  --wiki-sidebar-width: 440px;
+  --wiki-toc-width: 360px;
   --wiki-content-max: 860px;
-}
-
-@media (max-width: 1599px) {
-  :root {
-    --wiki-sidebar-width: 280px;
-    --wiki-sidebar-inset: 16px;
-    --wiki-toc-width: 250px;
-  }
+  --wiki-sidebar-inset: 16px;
+  --wiki-category-panel-width: min(440px, calc(100vw - 24px));
 }
 
 /* ===== GLOBAL: 이미지 기본 처리 ===== */
@@ -89,6 +83,8 @@
 
 .wiki-content {
   flex: 1 1 0;
+  align-self: flex-start;
+  min-height: 100%;
   min-width: 0;
   /* 넓은 화면에서도 한 줄이 지나치게 길어지지 않도록 본문 폭을 제한한다. */
   max-width: calc(var(--wiki-content-max) + 96px);
