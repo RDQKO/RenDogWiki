@@ -85,6 +85,7 @@ const VOID_BLOCK_TYPES = new Set([
   'divider',
   'price-table-card',
   'weapon-card',
+  'banner-card-row',
   'quest-embed',
   'npc-embed',
   'qna-embed',
@@ -108,7 +109,8 @@ function withWeaponBlocks(editor: Editor): Editor {
     const [match] = Editor.nodes(e, {
       match: (n) =>
         SlateElement.isElement(n) &&
-        ((n as any).type === 'weapon-card' ||
+        ((n as any).type === 'banner-card-row' ||
+          (n as any).type === 'weapon-card' ||
           (n as any).type === 'price-table-card' ||
           (n as any).type === 'quest-embed' ||
           (n as any).type === 'npc-embed' ||
@@ -982,7 +984,7 @@ function SlateEditorContent({
             if (
               prevNode &&
               SlateElement.isElement(prevNode) &&
-              ['weapon-card', 'price-table-card', 'quest-embed', 'npc-embed', 'qna-embed'].includes(
+              ['banner-card-row', 'weapon-card', 'price-table-card', 'quest-embed', 'npc-embed', 'qna-embed'].includes(
                 (prevNode as any).type,
               )
             ) {

@@ -203,6 +203,23 @@ export type LinkBlockRowElement = {
   children: [LinkBlockElement, LinkBlockElement];
 };
 
+export type BannerCardData = {
+  title: string;
+  subtitle: string;
+  url: string;
+  iconUrl: string;
+  bannerUrl: string;
+  badge: string;
+};
+
+export type BannerCardRowElement = {
+  type: 'banner-card-row';
+  columns: 1 | 2;
+  accentColor: string;
+  cards: BannerCardData[];
+  children: [{ text: '' }];
+};
+
 // ===== 표(Table) =====
 export type TableCellElement = {
   type: 'table-cell';
@@ -325,6 +342,7 @@ export type CollapsibleElement = {
 
 // ===== 모든 Element 통합 =====
 export type CustomElement =
+  | BannerCardRowElement
   | CollapsibleElement
   | ParagraphElement
   | DividerElement

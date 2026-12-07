@@ -1,0 +1,10 @@
+.block { position: relative; min-width: 0; border-radius: 17px; }
+.block[data-selected='true'], .block:focus-visible { outline: 2px solid #7ea86b; outline-offset: 3px; }
+.menu { position: fixed; z-index: 100005; display: flex; flex-direction: column; gap: 3px; box-sizing: border-box; width: 224px; max-width: calc(100vw - 16px); padding: 7px; border: 1px solid var(--editor-border, #cfdbca); border-radius: 12px; background: var(--editor-bg, #fff); color: var(--editor-text, #34513b); box-shadow: 0 8px 28px #152b1826; }
+.menu button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 7px 10px; border: 0; border-radius: 7px; background: transparent; color: inherit; text-align: left; font: inherit; font-size: 13px; cursor: pointer; }
+.menu button svg { flex: 0 0 18px; }
+.menu button:hover, .menu button:focus-visible { outline: none; background: var(--editor-hover, #ecf4e8); }
+.menu .remove { color: #b84646; }
+.separator { height: 1px; margin: 3px 4px; background: var(--editor-border, #cfdbca); }
+:global(:root[data-theme='dark']) .menu { background: #1c2e23; color: #dbe8d4; border-color: #4a5b48; --editor-hover: #304b36; --editor-border: #4a5b48; }
+:global(:root[data-theme='dark']) .menu .remove { color: #ffaaa2; }

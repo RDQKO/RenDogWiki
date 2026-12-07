@@ -35,6 +35,7 @@ import {
 
 import LinkBlockEditorAdapter from './render/link/LinkBlockEditorAdapter';
 import LinkBlockRowEditorAdapter from './render/link/LinkBlockRowEditorAdapter';
+import BannerCardEditorAdapter from './render/link/BannerCardEditorAdapter';
 
 import { ImageBlock, VideoBlock } from './render/media/MediaEditorBlocks';
 
@@ -74,6 +75,8 @@ const Element: React.FC<ElementRenderProps> = ({
   const slateEditor = useSlate();
 
   switch (element.type) {
+    case 'banner-card-row':
+      return <BannerCardEditorAdapter attributes={attributes} element={element} editor={slateEditor}>{children}</BannerCardEditorAdapter>;
     case 'collapsible':
       return <CollapsibleEditorAdapter attributes={attributes} element={element} editor={slateEditor}>{children}</CollapsibleEditorAdapter>;
     case 'link': {

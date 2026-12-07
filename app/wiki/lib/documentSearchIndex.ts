@@ -83,6 +83,11 @@ const IGNORED_CUSTOM_PROPERTY_KEYS = new Set([
   'rowspan',
   'colspan',
   'cardsperrow',
+  'columns',
+  'accentcolor',
+  'imageposition',
+  'bannerurl',
+  'iconurl',
 
   // 렌더링 옵션
   'noicon',

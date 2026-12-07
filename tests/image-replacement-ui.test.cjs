@@ -107,33 +107,43 @@ test('variant assignment shows separate previews, explicit line breaks and no re
   assert.equal(submitted.get('style'),'3d');assert.equal(submitted.get('expectedRevision'),'9');assert.equal(changed,1);
 });
 
-test('unreleased mode controls show a preparing dialog and keep 2D despite saved preferences or storage events',async()=>{
+test('released mode controls restore preferences and update managed banner assets on selection and storage events',async()=>{
   const Selector=load('app/components/common/ImageStyleSelector.tsx').default;
+  const Banner=load('app/components/wiki-render/banner/BannerCardRow.tsx').default;
   const {useImageStyle}=load('app/components/image/ImageReplacementProvider.tsx');
   const vanilla='https://rdwiki.s3.ap-southeast-2.amazonaws.com/images/1/vanilla.png';
-  fetchMock=async()=>json({aliases:{'images/1/old.png':next},variants:{'images/1/new.webp':{vanilla,'3d':vanilla}}});
+  const vanillaCdn='https://d1y7k8qotewoph.cloudfront.net/images/1/vanilla.png';
+  const threeD='https://rdwiki.s3.ap-southeast-2.amazonaws.com/images/1/three-d.png';
+  const threeDCdn='https://d1y7k8qotewoph.cloudfront.net/images/1/three-d.png';
+  fetchMock=async()=>json({aliases:{'images/1/old.png':next},variants:{'images/1/new.webp':{vanilla,'3d':threeD}}});
   window.localStorage.setItem('rdwiki-image-style','vanilla');
   function Harness(){const {setStyle}=useImageStyle();return h('button',{onClick:()=>setStyle('3d')},'직접 모드 변경');}
-  await mount(h(Provider,null,h(Selector),h(Harness),h(ManagedImage,{src:old,alt:'styled'})));
+  const row={columns:1,cards:[{title:'이미지 전환',url:'/wiki?id=355',iconUrl:old,bannerUrl:old}]};
+  await mount(h(Provider,null,h(Selector),h(Harness),h(ManagedImage,{src:old,alt:'styled'}),h(Banner,{value:row})));
   const select=label=>document.querySelector(`button[aria-label="${label} 이미지"]`);
-  assert.equal(select('2D').getAttribute('aria-pressed'),'true');
-  assert.equal(document.querySelector('img[alt=styled]').src,nextCdn);
-  for(const label of ['바닐라','2D','3D']){
+  const expectImage=src=>{for(const image of document.querySelectorAll('img'))assert.equal(image.src,src);};
+  assert.equal(select('바닐라').getAttribute('aria-pressed'),'true');expectImage(vanillaCdn);
+  for(const [label,src] of [['2D',nextCdn],['3D',threeDCdn],['바닐라',vanillaCdn]]){
     await click(select(label));
-    assert.match(document.querySelector('[role=dialog]').textContent,/준비중/);
-    assert.equal(document.querySelector('img[alt=styled]').src,nextCdn);
-    assert.equal(select('2D').getAttribute('aria-pressed'),'true');
-    await click(button('확인'));assert.equal(document.querySelector('[role=dialog]'),null);
+    assert.equal(document.querySelector('[role=dialog]'),null);
+    expectImage(src);assert.equal(select(label).getAttribute('aria-pressed'),'true');
   }
-  await click(document.querySelector('summary'));
-  assert.match(document.querySelector('[role=dialog]').textContent,/준비중/);
-  assert.equal(document.querySelector('details').open,false);
-  await act(async()=>document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})));
-  assert.equal(document.querySelector('[role=dialog]'),null);
   await act(async()=>window.dispatchEvent(new window.StorageEvent('storage',{key:'rdwiki-image-style',newValue:'3d'})));
-  await click(button('직접 모드 변경'));
-  assert.equal(document.querySelector('img[alt=styled]').src,nextCdn);
-  assert.equal(select('2D').getAttribute('aria-pressed'),'true');
-  assert.equal(window.localStorage.getItem('rdwiki-image-style'),'vanilla');
+  expectImage(threeDCdn);assert.equal(select('3D').getAttribute('aria-pressed'),'true');
+  await click(select('2D'));expectImage(nextCdn);
+  await click(button('직접 모드 변경'));expectImage(threeDCdn);
+  assert.equal(window.localStorage.getItem('rdwiki-image-style'),'3d');
   window.localStorage.clear();
+});
+
+
+test('new banner images use the CDN even when the image registry has no aliases or style assignments', async () => {
+  const Banner = load('app/components/wiki-render/banner/BannerCardRow.tsx').default;
+  fetchMock = async () => json({ aliases: {}, variants: {} });
+  window.localStorage.clear();
+  const row = { columns: 1, cards: [{ title: '원본 이미지', url: '/wiki?id=355', iconUrl: old, bannerUrl: next }] };
+  await mount(h(Provider, null, h(Banner, { value: row })));
+  const images = [...document.querySelectorAll('img')];
+  assert.equal(images.length, 2);
+  assert.deepEqual(images.map(img => img.src).sort(), [nextCdn, 'https://d1y7k8qotewoph.cloudfront.net/images/1/old.png'].sort());
 });

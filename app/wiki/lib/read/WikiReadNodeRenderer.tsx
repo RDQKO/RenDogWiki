@@ -1,4 +1,5 @@
 import React from 'react';
+import BannerCardRow from '@/components/wiki-render/banner/BannerCardRow';
 import CollapsibleBlock from '@/components/wiki-render/collapsible/CollapsibleBlock';
 import { Text } from 'slate';
 
@@ -80,6 +81,8 @@ export function renderReadNode(
   );
 
   switch (node.type) {
+    case 'banner-card-row':
+      return <BannerCardRow key={key} value={node} onWikiNavigate={env?.onWikiNavigate} />;
     case 'collapsible':
       return <CollapsibleBlock title={node.title} defaultOpen={node.defaultOpen !== false}>{children}</CollapsibleBlock>;
     case 'paragraph': {

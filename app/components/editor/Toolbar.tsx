@@ -9,6 +9,7 @@ import { useSlate, ReactEditor } from 'slate-react';
 import { Editor, Range, Transforms, Element as SlateElement } from 'slate';
 
 import CollapsibleInsertControl from './CollapsibleInsertControl';
+import BannerCardInsertControl from './BannerCardInsertControl';
 import MarkButton from './MarkButton';
 import DropdownButton from './DropdownButton';
 import InfoBoxDropdown from './InfoBoxDropdown';
@@ -794,6 +795,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
         <FontAwesomeIcon icon={faFont} />
       </button>
 
+      <BannerCardInsertControl editor={editor} selectionRef={selectionRef} />
       <CollapsibleInsertControl editor={editor} selectionRef={selectionRef} />
 
       <TablePicker
