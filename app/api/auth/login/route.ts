@@ -20,6 +20,10 @@ import { sql } from '@/wiki/lib/db';
 import { NextRequest, NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import { randomBytes } from 'node:crypto';
+import { actionKey, consumeActionLimit, requestAddress } from '@/wiki/lib/actionRateLimit';
+import { jsonOriginError } from '@/wiki/lib/requestSecurity';
+import { sendVerificationMail } from '@/wiki/lib/sendVerificationMail';
 
 // JWT 비밀키
 function mustGetEnv(name: string): string {
@@ -149,13 +153,13 @@ async function wait(ms: number) {
 async function failWithDelay(
   message: string,
   status: number,
-  extra?: { retryAfterSec?: number }
+  extra?: { retryAfterSec?: number; code?: string }
 ) {
   // 실패 응답에 약간의 지연을 넣어 브루트포스/타이밍 분석 완화
   await wait(700);
 
   const res = NextResponse.json(
-    { error: message },
+    { error: message, ...(extra?.code ? { code: extra.code } : {}) },
     {
       status,
       headers: {
@@ -182,6 +186,12 @@ export async function POST(req: NextRequest) {
     const rawUsername = typeof body?.username === 'string' ? body.username : '';
     const username = rawUsername.trim();
     const password = typeof body?.password === 'string' ? body.password : '';
+
+    const resendVerification = body?.action === 'resend-verification';
+    if (resendVerification) {
+      const invalid = jsonOriginError(req);
+      if (invalid) return invalid;
+    }
 
     if (!username || !password) {
       return NextResponse.json(
@@ -220,6 +230,17 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // 재전송 요청 자체도 서버리스 인스턴스 간 공통 IP 제한을 적용한다.
+    if (resendVerification) {
+      if (username.length > 64 || Buffer.byteLength(password, 'utf8') > 72) {
+        return failWithDelay('아이디 또는 비밀번호가 올바르지 않습니다.', 401);
+      }
+      const retry = await consumeActionLimit(
+        actionKey('verification-resend-ip', requestAddress(req)), 10, 1800
+      );
+      if (retry) return failWithDelay('재전송 요청이 너무 많습니다. 잠시 후 다시 시도해주세요.', 429, { retryAfterSec: retry });
+    }
+
     // 3) 사용자 조회 -> 필요한 컬럼만 + LIMIT 1
     const rows = (await sql`
       SELECT id, username, email, minecraft_name, password_hash, verified, role, auth_version
@@ -243,8 +264,44 @@ export async function POST(req: NextRequest) {
     }
 
     // 6) 인증 여부 확인
+    if (resendVerification) {
+      if (user.verified) {
+        return failWithDelay('이미 이메일 인증이 완료되었습니다. 다시 로그인해주세요.', 409, { code: 'EMAIL_ALREADY_VERIFIED' });
+      }
+
+      // 비밀번호 검증을 통과한 미인증 계정의 가입 이메일로만 발송한다.
+      // 계정별 제한은 DB에 저장하여 인스턴스가 바뀌어도 유지한다.
+      const account = String(user.id);
+      const cooldown = await consumeActionLimit(actionKey('verification-resend-minute', account), 1, 60);
+      if (cooldown) return failWithDelay('인증 이메일은 1분 후 다시 요청할 수 있습니다.', 429, { retryAfterSec: cooldown });
+      const hourly = await consumeActionLimit(actionKey('verification-resend-hour', account), 3, 3600);
+      if (hourly) return failWithDelay('인증 이메일 재전송 횟수를 초과했습니다. 잠시 후 다시 시도해주세요.', 429, { retryAfterSec: hourly });
+
+      // 기존에 발송된 링크는 유지하고, 토큰이 없는 계정에만 새 토큰을 발급한다.
+      const rows = await sql`
+        UPDATE users
+        SET verification_token = COALESCE(NULLIF(verification_token, ''), ${randomBytes(32).toString('hex')})
+        WHERE id = ${user.id} AND verified IS NOT TRUE AND password_hash = ${user.password_hash}
+        RETURNING email, verification_token
+      `;
+      const recipient = rows[0];
+      if (!recipient) return failWithDelay('계정 상태가 변경되었습니다. 다시 로그인해주세요.', 409);
+
+      try {
+        await sendVerificationMail(String(recipient.email), String(recipient.verification_token));
+      } catch (error) {
+        console.error('[auth/login:verification-delivery]', { code: (error as { code?: string })?.code || 'delivery-failed' });
+        return failWithDelay('이메일을 보내지 못했습니다. 잠시 후 다시 시도해주세요.', 503);
+      }
+
+      return NextResponse.json(
+        { message: '인증 이메일을 다시 보냈습니다. 받은편지함과 스팸함을 확인해주세요.' },
+        { headers: { 'Cache-Control': 'no-store' } }
+      );
+    }
+
     if (!user.verified) {
-      return failWithDelay('이메일 인증이 필요합니다.', 403);
+      return failWithDelay('이메일 인증이 필요합니다.', 403, { code: 'EMAIL_VERIFICATION_REQUIRED' });
     }
 
     // 7) 성공 시 해당 키 rate limit 해제

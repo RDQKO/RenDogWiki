@@ -5,7 +5,8 @@
 
 'use client';
 
-import { useState, type ChangeEvent, type FormEvent } from 'react';
+import { useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { ModalCard } from '@/components/common/Modal';
 import AccountRecoveryModal, { type RecoveryKind } from '@/components/auth/AccountRecoveryModal';
 import recoveryStyles from '@/components/auth/accountRecovery.module.css';
 import Link from 'next/link';
@@ -36,7 +37,60 @@ export default function LoginPage() {
 
   const [loading, setLoading] = useState(false);
 
+  const [verificationOpen, setVerificationOpen] = useState(false);
+  const [verificationResult, setVerificationResult] = useState<'prompt' | 'sent' | 'verified'>('prompt');
+  const [verificationError, setVerificationError] = useState('');
+  const [resending, setResending] = useState(false);
+  const resendInFlight = useRef(false);
+
   const router = useRouter();
+
+  const openVerification = () => {
+    setVerificationError('');
+    setVerificationResult('prompt');
+    setVerificationOpen(true);
+  };
+
+  const closeVerification = () => {
+    if (!resendInFlight.current) setVerificationOpen(false);
+  };
+
+  const resendVerification = async () => {
+    if (resendInFlight.current) return;
+    resendInFlight.current = true;
+    setResending(true);
+    setVerificationError('');
+    try {
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ ...form, action: 'resend-verification' }),
+      });
+      const data = await response.json().catch(() => null);
+      if (response.status === 409 && data?.code === 'EMAIL_ALREADY_VERIFIED') {
+        setVerificationResult('verified');
+        setMessage('이메일 인증이 완료되었습니다. 다시 로그인해주세요.');
+        setMessageTone('success');
+        return;
+      }
+      if (!response.ok) {
+        const seconds = Number(response.headers.get('Retry-After'));
+        if (response.status === 429 && Number.isFinite(seconds) && seconds > 0) {
+          setVerificationError(`잠시 후 다시 요청해주세요. (약 ${Math.ceil(seconds / 60)}분 후)`);
+        } else {
+          setVerificationError(data?.error || '이메일을 보내지 못했습니다. 다시 시도해주세요.');
+        }
+        return;
+      }
+      setVerificationResult('sent');
+    } catch {
+      setVerificationError('서버에 연결하지 못했습니다. 잠시 후 다시 시도해주세요.');
+    } finally {
+      resendInFlight.current = false;
+      setResending(false);
+    }
+  };
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = event.target;
@@ -56,6 +110,7 @@ export default function LoginPage() {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (loading || resendInFlight.current) return;
 
     setLoading(true);
     setMessage('');
@@ -74,6 +129,12 @@ export default function LoginPage() {
       const data = await response.json().catch(() => null);
 
       if (!response.ok) {
+        if (response.status === 403 && data?.code === 'EMAIL_VERIFICATION_REQUIRED') {
+          setMessage('가입한 이메일에서 인증을 완료한 뒤 로그인해주세요.');
+          setMessageTone('error');
+          openVerification();
+          return;
+        }
         setMessage(data?.error ?? '아이디 또는 비밀번호를 확인해주세요.');
         setMessageTone('error');
         return;
@@ -166,6 +227,7 @@ export default function LoginPage() {
                         name="username"
                         id="username"
                         required
+                        disabled={loading || verificationOpen}
                         className="login-input"
                         value={form.username}
                         onChange={handleChange}
@@ -198,6 +260,7 @@ export default function LoginPage() {
                         name="password"
                         id="password"
                         required
+                        disabled={loading || verificationOpen}
                         className="login-input"
                         value={form.password}
                         onChange={handleChange}
@@ -244,6 +307,46 @@ export default function LoginPage() {
           </div>
         </section>
       </main>
+      {verificationOpen && (
+        <ModalCard
+          open
+          width={490}
+          title={verificationResult === 'sent' ? '인증 이메일을 보냈습니다' : verificationResult === 'verified' ? '이메일 인증 완료' : '이메일 인증이 필요합니다'}
+          onClose={closeVerification}
+          actions={
+            verificationResult === 'prompt' ? (
+              <>
+                <button type="button" className="rd-btn secondary" disabled={resending} onClick={closeVerification}>닫기</button>
+                <button type="button" className="rd-btn primary" disabled={resending} onClick={resendVerification}>
+                  {resending ? '전송 중…' : '인증 이메일 다시 보내기'}
+                </button>
+              </>
+            ) : (
+              <button type="button" className="rd-btn primary" onClick={closeVerification}>확인</button>
+            )
+          }
+        >
+          <div className={recoveryStyles.sent}>
+            <span className={recoveryStyles.mailIcon} aria-hidden="true">✉</span>
+            {verificationResult === 'verified' ? (
+              <p>이미 인증이 완료된 계정입니다. 이 창을 닫고 다시 로그인해주세요.</p>
+            ) : (
+              <>
+                <h3>{verificationResult === 'sent' ? '가입한 이메일을 확인해주세요' : '아직 이메일 인증이 완료되지 않았어요'}</h3>
+                <p>
+                  회원가입할 때 입력한 이메일의 받은편지함에서 렌독위키 인증 메일을 열고
+                  '이메일 인증하기' 버튼을 눌러주세요. 인증을 완료한 후 다시 로그인하면 됩니다.
+                </p>
+                <p style={{ marginTop: 12 }}>
+                  메일이 보이지 않는다면 스팸함을 확인해주세요.
+                  {verificationResult === 'prompt' && ' 그래도 찾을 수 없다면 아래 버튼으로 인증 메일을 다시 받을 수 있습니다.'}
+                </p>
+              </>
+            )}
+          </div>
+          {verificationError && <p className={recoveryStyles.error} role="alert">{verificationError}</p>}
+        </ModalCard>
+      )}
       {recovery && <AccountRecoveryModal kind={recovery} onClose={() => setRecovery(null)} />}
     </div>
   );
