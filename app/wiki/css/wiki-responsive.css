@@ -13,12 +13,71 @@
 }
 .wiki-read-mobile-scope .wiki-document-heading [data-wiki-inline-font='custom'] { font-size: inherit !important; }
 @media (max-width: 768px) {
-  #wiki-scroll-root .wiki-content { padding-top: 16px; padding-bottom: 104px !important; }
-  #wiki-scroll-root .wiki-doc-header { flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+  #wiki-scroll-root .wiki-content { padding-top: 12px; padding-bottom: 104px !important; }
+  #wiki-scroll-root .wiki-doc-header { flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
   #wiki-scroll-root .wiki-doc-header > .wiki-doc-title-wrap { flex-basis: 100%; }
   #wiki-scroll-root .wiki-doc-header-actions { display: none; }
-  #wiki-scroll-root .wiki-content-body { font-size: 15px; line-height: 1.7; }
+  #wiki-scroll-root .wiki-content-body { font-size: 14px; line-height: 1.5; }
   #wiki-scroll-root .wiki-document-heading { scroll-margin-top: 12px; }
   #wiki-scroll-root .wiki-content-body :is(img, video, iframe) { max-width: 100%; }
   #wiki-scroll-root .wiki-content-body iframe { height: auto; aspect-ratio: 16 / 9; }
+
+  /* Reading only: keep editor formatting and every layout above 768px intact. */
+  #wiki-scroll-root .wiki-read-mobile-scope [data-wiki-text='body'] {
+    font-size: 14px !important;
+    line-height: 1.5 !important;
+    font-weight: 400 !important;
+  }
+  #wiki-scroll-root .wiki-read-mobile-scope [data-wiki-inline-font='custom'] {
+    font-size: clamp(12px, calc(var(--wiki-inline-font-px, 19) * 14px / 19), 22px) !important;
+  }
+  #wiki-scroll-root .wiki-read-mobile-scope [data-wiki-empty='true'] {
+    height: .75em;
+    min-height: 0 !important;
+    line-height: .75 !important;
+  }
+
+  #wiki-scroll-root .wiki-read-mobile-scope .wiki-document-heading--level-1 {
+    --heading-image-size: 28px;
+    --heading-text-icon-size: 25px;
+    margin: 24px 0 12px;
+    padding-bottom: 8px;
+    font-size: 20px !important;
+  }
+  #wiki-scroll-root .wiki-read-mobile-scope .wiki-document-heading--level-2 {
+    --heading-image-size: 24px;
+    --heading-text-icon-size: 22px;
+    margin: 20px 0 10px;
+    font-size: 18px !important;
+  }
+  #wiki-scroll-root .wiki-read-mobile-scope .wiki-document-heading--level-3 {
+    --heading-image-size: 22px;
+    --heading-text-icon-size: 20px;
+    margin: 18px 0 8px;
+    font-size: 16px !important;
+  }
+  #wiki-scroll-root .wiki-read-mobile-scope .wiki-document-heading:first-child { margin-top: 12px; }
+  #wiki-scroll-root .wiki-read-mobile-scope .wiki-document-heading [data-wiki-leaf] { font-size: inherit !important; }
+
+  #wiki-scroll-root .wiki-read-mobile-scope .info-box--read {
+    margin-block: 8px;
+    padding: 8px 10px;
+    gap: 8px;
+  }
+  #wiki-scroll-root .wiki-read-mobile-scope .info-box__icon { flex-basis: 16px; width: 16px; height: 16px; }
+  #wiki-scroll-root .wiki-read-mobile-scope .rdwiki-table-block[data-wiki-mode='read'] {
+    margin-block: 10px !important;
+  }
+  #wiki-scroll-root .wiki-read-mobile-scope .rdwiki-table-cell { padding: 6px 8px; }
+  #wiki-scroll-root .wiki-read-mobile-scope .rdwiki-table-cell [data-wiki-text='body'] {
+    font-size: 13px !important;
+    line-height: 1.45 !important;
+  }
+  #wiki-scroll-root .wiki-read-mobile-scope .rdwiki-table-cell [data-wiki-inline-font='custom'] {
+    font-size: clamp(12px, calc(var(--wiki-inline-font-px, 19) * 13px / 19), 20px) !important;
+  }
+  #wiki-scroll-root .wiki-read-mobile-scope .rdwiki-table-row:first-child [data-wiki-text='body'] { font-weight: 700 !important; }
+  #wiki-scroll-root .wiki-read-mobile-scope [data-wiki-collapsible] { margin-block: 10px; }
+  #wiki-scroll-root .wiki-read-mobile-scope [data-wiki-collapsible] > summary { padding: 9px 12px; }
+  #wiki-scroll-root .wiki-read-mobile-scope [data-wiki-collapsible] > div { padding: 10px 12px; }
 }

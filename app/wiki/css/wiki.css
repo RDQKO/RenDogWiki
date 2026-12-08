@@ -697,64 +697,10 @@
     background: var(--background) !important;
   }
 
-  /* ----- 모바일 문서 제목/기본 글꼴 ----- */
+  /* 모바일 본문 크기와 간격은 wiki-responsive.css에서 관리한다. */
   .wiki-read-mobile-scope .wiki-doc-title {
     font-size: 27px !important;
     line-height: 1.3;
-  }
-
-  .wiki-read-mobile-scope [data-wiki-text="h1"] {
-    font-size: 27px !important;
-    line-height: 1.35 !important;
-  }
-
-  .wiki-read-mobile-scope [data-wiki-text="body"] {
-    font-size: 15px !important;
-    line-height: 1.7 !important;
-  }
-
-  /* ----- 모바일 정보 박스 ----- */
-  .wiki-read-mobile-scope [data-wiki-block="info-box"] {
-    padding: 10px 12px !important;
-    gap: 10px !important;
-    border-radius: 10px !important;
-  }
-
-  .wiki-read-mobile-scope [data-wiki-block="info-box"] [data-wiki-part="info-box-body"] {
-    font-size: 14px !important;
-    line-height: 1.55 !important;
-  }
-
-  /* ----- 모바일 본문 타이포그래피 ----- */
-  
-
-  
-
-  
-
-  .wiki-read-mobile-scope [data-wiki-text="h1"] {
-    font-size: 22px !important;
-    line-height: 1.35 !important;
-  }
-
-  .wiki-read-mobile-scope [data-wiki-text="h2"] {
-    font-size: 20px !important;
-    line-height: 1.35 !important;
-  }
-
-  .wiki-read-mobile-scope [data-wiki-text="h3"] {
-    font-size: 18px !important;
-    line-height: 1.35 !important;
-  }
-
-  .wiki-read-mobile-scope [data-wiki-text="body"] {
-    font-size: 15px !important;
-    line-height: 1.7 !important;
-  }
-
-  /* 작성자가 지정한 크기의 비율을 유지하되 작은 글씨와 과도한 확대를 제한한다. */
-  .wiki-read-mobile-scope [data-wiki-inline-font="custom"] {
-    font-size: clamp(13px, calc(var(--wiki-inline-font-px, 19) * .79px), 26px) !important;
   }
 
   /* ----- 모바일 무기 카드 ----- */
