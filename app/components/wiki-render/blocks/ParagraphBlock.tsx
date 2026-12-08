@@ -339,6 +339,7 @@ export default function ParagraphBlock({
         attributes?.className
       }
       data-wiki-text="body"
+      data-wiki-empty={isEmpty ? 'true' : undefined}
       style={readStyle}
     >
       {children}

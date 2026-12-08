@@ -51,8 +51,8 @@
   .navLink [data-category-icon] { width: 18px; height: 18px; } .actions { gap: 2px; }
 }
 @media (max-width: 768px) {
-  .inner { grid-template-columns: minmax(80px, 1fr) auto; grid-template-rows: 52px 44px; padding-inline: 12px; gap: 0 10px; }
-  .brand { grid-column: 1; grid-row: 1; } .brandLogo { max-width: 155px; max-height: 46px; }
+  .inner { grid-template-columns: minmax(80px, 1fr) auto; grid-template-rows: 44px 40px; padding-inline: 12px; gap: 0 10px; }
+  .brand { grid-column: 1; grid-row: 1; } .brandLogo { max-width: 135px; max-height: 38px; }
   .actions { grid-column: 2; grid-row: 1; gap: 4px; }
   .discovery { grid-column: 1 / -1; grid-row: 2; gap: 10px; align-self: stretch; border-top: 1px solid color-mix(in srgb, var(--border) 65%, transparent); }
   .navigation { flex: 1; justify-content: space-between; gap: 0; }
@@ -62,7 +62,9 @@
   .adminMenuButton { display: none; }
   .iconButton { width: 36px; min-width: 36px; height: 36px; }
   .iconButton svg { width: 18px; height: 18px; }
-  .search { max-width: none; } .search :global(.search-input) { font-size: 16px; }
+  .search { max-width: none; }
+  .searchField :global(.search-wrapper) { height: 36px !important; min-height: 36px !important; }
+  .searchField :global(.search-input) { height: 34px !important; line-height: 34px !important; font-size: 16px !important; }
 }
 @media (max-width: 380px) {
   .inner { padding-inline: 9px; gap: 0 6px; } .brandLogo { max-width: 104px; } .actions { gap: 2px; }

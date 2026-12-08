@@ -61,4 +61,29 @@ export async function seedResponsiveFixture(db) {
   await db.query("INSERT INTO head_finder(id,village_id,location_x,location_y,location_z,pictures,uploader) VALUES(2,2,-2082,22,4374,$1,'Writer')", [JSON.stringify([banner])]);
   await document(91,'헬스토니아 머리찾기','1','head/헬스토니아',[]);
 
+  // Prose, callouts and a two-column command table match ordinary reading pages.
+  const marked = text => ({ type: 'paragraph', children: [{ text, fontSize: '19px' }] });
+  await document(92, '모바일 문서 읽기', '1', null, [
+    heading('문서에서 필요한 정보 찾기'),
+    marked('검색 결과에는 문서의 제목과 함께 해당 문서가 속한 카테고리나 태그가 표시됩니다. 비슷한 이름의 문서가 여러 개라면 카테고리와 설명을 확인한 뒤 원하는 결과를 선택하세요. 검색 결과를 선택하면 해당 문서로 이동하거나 관련 답변을 확인할 수 있습니다.'),
+    p(''), p(''),
+    { type: 'info-box', infoType: 'info', children: [marked('검색 결과가 나타나지 않는다면 이름 전체 대신 일부만 입력하거나, 표현을 바꾸어 검색해 보세요. 예를 들어 정확한 아이템 이름이 기억나지 않는다면 아이템의 종류, 관련 컨텐츠에 포함된 단어만 입력해도 좋습니다.')] },
+    heading('기본 조작과 편의 기능', 'heading-two'),
+    p('SHIFT + F로 메인 메뉴를 열어 서버의 여러 기능과 이동 메뉴를 이용할 수 있습니다. 표시되는 채팅이나 게임 화면을 조정하고 싶다면 설정 관련 안내도 함께 확인하세요.'),
+    { type: 'paragraph', children: [{ text: '작은 주석 ', fontSize: '12px' }, { text: '강조 안내 ', fontSize: '24px', bold: true }, { text: '큰 강조', fontSize: '48px' }] },
+    heading('자주 사용하는 명령어', 'heading-three'),
+    { type: 'table', children: [
+      ['명령어', '설명'],
+      ['/튜토리얼', '튜토리얼로 이동합니다. 기본 진행 방식을 배울 수 있습니다.'],
+      ['/가이드북', '가이드북을 확인합니다.'],
+      ['/길라잡이', '길라잡이 메뉴를 엽니다.'],
+      ['/메뉴', '메뉴를 엽니다. 각종 편의기능을 이용할 수 있습니다.'],
+      ['/던전', '가장 가까운 던전 포탈 앞으로 이동합니다.'],
+      ['/마을', '가장 가까운 마을의 이동 지점으로 이동합니다.'],
+      ['/명령어', '필요한 명령어를 확인합니다.'],
+    ].map(row => ({ type: 'table-row', children: row.map(text => ({ type: 'table-cell', children: [marked(text)] })) })) },
+    { type: 'collapsible', title: '추가 안내 펼치기', defaultOpen: true, children: [p('필요한 정보만 펼쳐 읽을 수 있습니다.')] },
+    p('마지막 문단 아래에는 이동 버튼과 겹치지 않도록 여유 공간을 유지합니다.'),
+  ]);
+
 }

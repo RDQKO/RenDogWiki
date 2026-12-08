@@ -125,9 +125,9 @@ try {
     assert.equal(result.admin, width > 768, `${width}: mobile admin button`);
     assert.ok(result.main.width >= Math.min(width - 22, 720), `${width}: reading column too narrow`);
     if (width <= 768) {
-      assert.equal(result.paragraph, 15);
+      assert.equal(result.paragraph, 14);
       assert.equal(result.titleClipped, false, `${width}: title clipped`);
-      assert.ok(result.customFonts.every(size => size >= 13 && size <= 26), `${width}: custom text scale`);
+      assert.ok(result.customFonts.every(size => size >= 12 && size <= 22), `${width}: custom text scale`);
     }
     if (width < 1200) {
       assert.equal(result.faq.width, 38); assert.equal(result.faq.height, 38);
