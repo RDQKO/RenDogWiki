@@ -813,7 +813,7 @@
   outline-offset: 1px;
 }
 
-/* Shared reading style and an inset marker that animated ancestors cannot clip. */
+/* Shared reading style for the sidebar and compact drawer. */
 :is(.wiki-sidebar, .wiki-category-panel) :is(.wiki-nav-item, .wiki-doc-item) :is(.wiki-category-label-text, .doc-title) {
   display: block !important; white-space: nowrap !important; overflow: hidden; text-overflow: ellipsis;
   -webkit-line-clamp: unset; font-family: 'NanumSquareRound', system-ui, sans-serif; font-weight: 750;
@@ -823,10 +823,10 @@
   content: none !important; display: none !important;
 }
 :is(.wiki-sidebar, .wiki-category-panel) .wiki-nav-list > li > .wiki-nav-item {
-  min-height: 46px; padding: 4px 6px; font-size: 13px;
+  min-height: 51px; padding: 4.4px 6.6px; font-size: 14.3px;
 }
 :is(.wiki-sidebar, .wiki-category-panel) .wiki-doc-list :is(.wiki-nav-item, .wiki-doc-item) {
-  min-height: 34px; padding: 3px 6px; font-size: 12.5px;
+  min-height: 51px; padding: 4.4px 6.6px; font-size: 14.3px;
 }
 :is(.wiki-sidebar, .wiki-category-panel) .wiki-doc-list,
-:is(.wiki-sidebar, .wiki-category-panel) .wiki-sub-nav-list { margin-left: 18px; padding-left: 8px; }
+:is(.wiki-sidebar, .wiki-category-panel) .wiki-sub-nav-list { margin-left: 19.8px; padding-left: 8.8px; }

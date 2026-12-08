@@ -32,6 +32,49 @@ async function ready(state, marker) {
   throw new Error(state.text);
 }
 async function capture(page, name) { await page.waitForTimeout(200); await page.screenshot({ path: path.join(output, name + '.png') }); }
+
+async function auditCategorySizing(page) {
+  await page.goto(base + '/wiki?id=79', { waitUntil: 'networkidle', timeout: 120000 });
+  for (const theme of ['light', 'dark']) {
+    if (await page.locator('html').getAttribute('data-theme') !== theme) await page.locator('.wiki-theme-switch').click();
+    for (const width of [320, 375, 768, 1366, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      let scope = page.locator('.wiki-sidebar-desktop');
+      let drawer;
+      if (width < 1680) {
+        await page.getByRole('button', { name: '카테고리 열기', exact: true }).click();
+        drawer = page.getByRole('dialog', { name: '카테고리', exact: true });
+        await drawer.waitFor();
+        await drawer.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished.catch(() => {}))));
+        scope = drawer.locator('.wiki-category-panel');
+        const expected = Math.min(387.2, (width - 24) * .88);
+        assert.ok(Math.abs((await drawer.boundingBox()).width - expected) < 1, 'category drawer is 1.1 times its former width');
+      } else {
+        assert.ok(Math.abs((await scope.boundingBox()).width - 387.2) < 1);
+      }
+      const data = await scope.evaluate(el => {
+        const visible = node => node.getBoundingClientRect().width > 0 && node.getBoundingClientRect().height > 0;
+        const images = [...el.querySelectorAll('.wiki-category-icon-img,.wiki-doc-icon-img')].filter(visible).map(node => ({ width: node.getBoundingClientRect().width, left: node.getBoundingClientRect().left }));
+        const labels = [...el.querySelectorAll('.wiki-category-label-text,.doc-title')].filter(visible).map(node => parseFloat(getComputedStyle(node).fontSize));
+        const boxes = [...el.querySelectorAll('.wiki-cat-icon-token,.wiki-doc-icon-token')].filter(visible).map(node => node.getBoundingClientRect().width);
+        const emojis = [...el.querySelectorAll('.wiki-category-icon-emoji,.wiki-doc-icon-emoji')].filter(visible).map(node => parseFloat(getComputedStyle(node).fontSize));
+        return { images, labels, boxes, emojis, overflow: el.scrollWidth > el.clientWidth + 1 };
+      });
+      assert.ok(data.images.length >= 4, 'include root, two child levels and a nested document');
+      assert.ok(data.images.every(icon => icon.width === 32), 'all tree depths use the same image size');
+      assert.ok(new Set(data.images.map(icon => Math.round(icon.left))).size >= 3, 'indentation still communicates tree depth');
+      assert.ok(data.labels.every(size => Math.abs(size - 14.3) < .01), 'all tree depths use the same font size');
+      assert.ok(data.boxes.every(size => size === 42), 'image and emoji containers share one size');
+      assert.ok(data.emojis.length > 0 && data.emojis.every(size => Math.abs(size - 26.4) < .01), 'emoji sizes match at every level');
+      assert.equal(data.overflow, false, 'nested content stays inside its panel');
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+      results.push({ theme, width, images: data.images.length, font: data.labels[0], icon: data.images[0].width });
+      await capture(page, `category-uniform-${theme}-${width}`);
+      if (drawer) { await page.keyboard.press('Escape'); await drawer.waitFor({ state: 'detached' }); }
+    }
+  }
+}
+
 async function measure(page) {
   return page.evaluate(() => {
     const rect = element => element?.getBoundingClientRect().toJSON();
@@ -66,6 +109,9 @@ try {
   const context = await browser.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true });
   const page = await context.newPage();
   page.on('pageerror', error => errors.push(error.message));
+  if (process.env.AUDIT_CATEGORY_ONLY === '1') {
+    await auditCategorySizing(page);
+  } else {
   await page.goto(base + '/wiki?id=76', { waitUntil: 'networkidle', timeout: 120000 });
   await page.locator('[data-wiki-text="body"]').first().waitFor();
   for (const [width, height] of [[320,676],[360,800],[375,812],[430,932],[768,1024],[820,1180],[1024,768],[1280,720],[1366,768],[1440,900],[1920,1080],[844,390]]) {
@@ -99,7 +145,7 @@ try {
   const laptopDrawer = page.getByRole('dialog',{name:'카테고리',exact:true}); await laptopDrawer.waitFor();
   assert.notEqual(await laptopDrawer.evaluate(el=>getComputedStyle(el).animationName),'none','category opening animation');
   await laptopDrawer.evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished.catch(()=>{}))));
-  assert.equal((await laptopDrawer.boundingBox()).width,352);
+  assert.ok(Math.abs((await laptopDrawer.boundingBox()).width-387.2)<1);
   await capture(page,'category-laptop');
   await page.getByTitle('카테고리 접기',{exact:true}).click();
   await page.locator('#wiki-category-drawer[data-state=closing]').waitFor();
@@ -113,7 +159,7 @@ try {
   await drawer.waitFor();
   await drawer.evaluate(el=>Promise.all(el.getAnimations().map(a=>a.finished.catch(()=>{}))));
   const drawerRect = await drawer.boundingBox(); assert.ok(drawerRect.x >= 0 && drawerRect.y >= 0 && drawerRect.height <= 812);
-  assert.ok(Math.abs(drawerRect.width-280.8)<1,'mobile category panel scales to 0.8');
+  assert.ok(Math.abs(drawerRect.width-308.88)<1,'mobile category panel grows by 1.1');
   const tree = page.locator('#wiki-category-drawer > div').last();
   const treeBox = await tree.boundingBox(); await page.mouse.move(treeBox.x + 50, treeBox.y + 70); await page.mouse.wheel(0, 600);
   await page.waitForTimeout(100); assert.ok(await tree.evaluate(el => el.scrollTop > 0), 'category list scrolls inside the panel');
@@ -172,7 +218,7 @@ try {
   assert.equal(await page.locator('.wiki-toc-sidebar .rd-toc-doc-icon img').first().evaluate(el=>el.getBoundingClientRect().width),31,'TOC document image scales by 1.3');
   await capture(page,'nested-selection-desktop');
   const rootIcon=await page.locator('.wiki-sidebar-desktop .wiki-category-icon-img').first().evaluate(el=>el.getBoundingClientRect().width);
-  assert.equal(rootIcon,29);
+  assert.equal(rootIcon,32);
   const scrollRoot=page.locator('#wiki-scroll-root');
   await scrollRoot.evaluate(el=>{el.scrollTop=el.scrollHeight;});
   const bottomGap=await page.evaluate(()=>document.querySelector('#wiki-scroll-root').getBoundingClientRect().bottom-[...document.querySelectorAll('.wiki-read-mobile-scope p')].at(-1).getBoundingClientRect().bottom);
@@ -224,6 +270,7 @@ try {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `home ${width}: overflow`);
     assert.equal(await page.getByRole('button', { name: '메뉴 열기', exact: true }).isVisible(), width > 768);
     await capture(page, `home-dark-${width}`);
+  }
   }
   assert.deepEqual(errors, [], 'browser runtime errors');
   console.log(JSON.stringify({ passed: true, viewports: results.filter(result => 'width' in result).length, faqViewports: results.filter(result => 'faqViewport' in result).length, screenshots: output, errors }));
