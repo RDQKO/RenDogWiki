@@ -608,3 +608,21 @@
     transition: none;
   }
 }
+
+/* 읽기 화면: 단계 배지를 눌러 다음 단계로 넘긴다(터치·키보드 지원). */
+.price-table-card__stage--button {
+  font-family: inherit;
+  border: 0;
+  cursor: pointer;
+  transition: filter 0.12s ease, transform 0.12s ease;
+}
+.price-table-card__stage--button:hover {
+  filter: brightness(1.06);
+}
+.price-table-card__stage--button:active {
+  transform: scale(0.97);
+}
+.price-table-card__stage--button:focus-visible {
+  outline: none;
+  box-shadow: var(--rd-focus-ring);
+}

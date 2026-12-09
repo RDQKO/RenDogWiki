@@ -44,6 +44,24 @@ export function shortLevelLabel(label: string): string {
   return raw[0] ?? '?';
 }
 
+/**
+ * Readable level label for the selector. "M" or a lone first letter (기본 → 기)
+ * was hard to read, so keep short labels whole and only shorten long ones.
+ */
+export function displayLevelLabel(label: string): string {
+  const raw = String(label ?? '').trim();
+
+  if (!raw) return '?';
+
+  const upper = raw.toUpperCase();
+
+  if (upper === 'MAX' || upper === 'M') return 'MAX';
+
+  if (Array.from(raw).length <= 4) return raw;
+
+  return shortLevelLabel(raw);
+}
+
 export function normalizeWeaponLevelLabels(
   levelLabels?: string[] | null,
   spiritLayout?: boolean,

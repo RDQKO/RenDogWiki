@@ -109,25 +109,26 @@ function getInfoBoxIconPreset(
     string,
     InfoBoxIconPreset
   > = {
+    // 외부 아이콘 키트(토큰·도메인 제한)에 의존하지 않도록 로컬 SVG를 마스크로 쓴다.
     info: {
       accent: '#3b82f6',
       mask:
-        'https://ka-p.fontawesome.com/releases/v6.6.0/svgs/regular/circle-info.svg?v=2&token=a463935e93',
+        '/images/info-box/info.svg',
     },
     warning: {
       accent: '#f59e0b',
       mask:
-        'https://ka-p.fontawesome.com/releases/v6.6.0/svgs/regular/circle-exclamation.svg?v=2&token=a463935e93',
+        '/images/info-box/warning.svg',
     },
     danger: {
       accent: '#ef4444',
       mask:
-        'https://ka-p.fontawesome.com/releases/v6.6.0/svgs/regular/triangle-exclamation.svg?v=2&token=a463935e93',
+        '/images/info-box/danger.svg',
     },
     tip: {
       accent: '#10b981',
       mask:
-        'https://ka-p.fontawesome.com/releases/v6.6.0/svgs/regular/circle-exclamation.svg?v=2&token=a463935e93',
+        '/images/info-box/tip.svg',
     },
   };
 

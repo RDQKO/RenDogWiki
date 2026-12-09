@@ -58,7 +58,28 @@ function renderReadLeaf(
   );
 }
 
+/*
+ * 일부 블록(접힘·표·시세 등)은 key 없이 반환돼 목록 key 경고가 나고
+ * 문서가 바뀔 때 React가 블록을 잘못 재사용할 수 있었다.
+ * 모든 블록 결과에 호출자가 준 key를 일괄로 붙인다.
+ */
 export function renderReadNode(
+  node: any,
+  key?: React.Key,
+  ctx?: HeadingCopyCtx,
+  handlers?: WikiRefHandlers,
+  env?: ReadRenderEnv,
+): React.ReactNode {
+  const element = renderReadNodeInner(node, key, ctx, handlers, env);
+
+  if (key != null && React.isValidElement(element) && element.key == null) {
+    return React.cloneElement(element, { key });
+  }
+
+  return element;
+}
+
+function renderReadNodeInner(
   node: any,
   key?: React.Key,
   ctx?: HeadingCopyCtx,
@@ -73,7 +94,7 @@ export function renderReadNode(
     (child: any, index: number) =>
       renderReadNode(
         child,
-        key ? `${key}-${index}` : index,
+        key != null ? `${key}-${index}` : index,
         ctx,
         handlers,
         env,

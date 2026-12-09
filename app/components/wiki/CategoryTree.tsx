@@ -456,6 +456,12 @@ const CategoryTree: React.FC<Props> = ({
       const shouldRender = open || closing;
 
       const isCategoryActive = equalsPath(derivedActiveCategoryPath, currentPath);
+      // 지금 보고 있는 문서가 들어 있는 상위 분류: 펼쳐진 트리에서 위치를 잃지 않도록 표시만 한다.
+      const isOnActivePath =
+        !isCategoryActive &&
+        Array.isArray(selectedDocPath) &&
+        selectedDocPath.length >= currentPath.length &&
+        currentPath.every((id, index) => selectedDocPath[index] === id);
       const panelId = `wiki-doc-list-${key}`;
       const subtreeOpenVersion = countOpenInSubtree(currentPath);
 
@@ -464,6 +470,7 @@ const CategoryTree: React.FC<Props> = ({
           <button
             data-kind="cat"
             data-path={key}
+            data-on-active-path={isOnActivePath ? "true" : undefined}
             className={`wiki-nav-item ${isCategoryActive ? "active" : ""} ${
               interactionReady ? "" : "is-disabled"
             }`}
