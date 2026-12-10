@@ -21,3 +21,13 @@ No hosted database, uploaded files, credentials, UI styling or production config
 ## Deployment verification still required
 
 Compare image mapping query call-count deltas and returned-byte estimates under similar visits and assignment activity. Do not reset shared statistics. Observe daily Supabase Egress and Vercel API requests over 12–24 hours, accounting for reporting delay, traffic and uploads. This patch does not establish how much of the reported daily spike came from this query, nor guarantee a daily percentage reduction. Deployment-wide freshness and cold-miss concurrency require observation after deployment.
+
+## CloudFront read-path preview
+
+1. Start an isolated fixture database and Preview deployment with the setting below unset. Seed it with historical image aliases and style variants that point to public managed image URLs. Save the JSON body from its GET /api/image/replacements route. Export only the public aliases and variants maps.
+2. Upload the JSON to a unique test object in the existing S3 bucket under images/_preview/. Use Content-Type application/json and a short Cache-Control lifetime such as public, max-age=30. Confirm that the object's CloudFront URL returns 200 and the fixture JSON. A new object key for each snapshot also avoids serving a cached prior fixture during the test.
+3. Set IMAGE_MANIFEST_PREVIEW_URL to that HTTPS object URL in Vercel's Preview environment for this branch, then redeploy the Preview. Vercel must expose its system variables so the app receives VERCEL_ENV=preview. Use an isolated database for the Preview and scope the fixture's object path separately from production objects.
+4. Load the page, check old references and each image style, then revisit the route. Confirm that sending its returned ETag in If-None-Match produces 304 on unchanged data. Compare the image-manifest SQL call count with the baseline, including a cold instance. Other page queries are outside this measurement.
+5. To test an updated snapshot, publish a new fixture and point the Preview at the new object. Remove the environment variable and redeploy to return to the database path.
+
+The feature is disabled on Vercel Production. The Preview serves a manually published snapshot. Publication on image writes, retries and deletion invalidation are required before a live rollout. If the object is unavailable or invalid, the Preview API returns 503 and an open browser keeps its last valid mapping.

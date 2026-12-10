@@ -3,6 +3,71 @@ const assert = require('node:assert/strict');
 const { PGlite } = require('@electric-sql/pglite');
 const { makeLoader } = require('./helpers/load-ts.cjs');
 
+test('Preview serves the same CDN snapshot to the server and API without querying the registry', async () => {
+  const env = { VERCEL_ENV: 'preview', IMAGE_MANIFEST_PREVIEW_URL: 'https://cdn.example.test/images/_preview/manifest.json' };
+  const old = 'images/1/old.png';
+  const base = 'images/1/new.webp';
+  const media = 'https://d1y7k8qotewoph.cloudfront.net/';
+  const manifest = { aliases: { [old]: media + base }, variants: { [base]: { '3d': media + 'images/1/new-3d.webp' } } };
+  let dbCalls = 0, cdnCalls = 0;
+  const originEtag = '"cloudfront-original"';
+  let cdnResponse = () => Response.json(manifest, { headers: { ETag: originEtag } });
+  const load = makeLoader({
+    './db': { runDbRead: (_label, fn) => fn(), sql: async () => { dbCalls++; return []; } },
+    'next/cache': { unstable_cache: fn => fn, revalidateTag() {} },
+  }, {
+    process: { env },
+    console: { ...console, error() {} },
+    fetch: async (url, options) => {
+      cdnCalls++;
+      assert.equal(url.href, env.IMAGE_MANIFEST_PREVIEW_URL);
+      assert.equal(options.cache, 'no-store');
+      assert.equal(options.redirect, 'error');
+      return cdnResponse(options.headers);
+    },
+  });
+  const api = load('app/api/image/replacements/route.ts');
+  const store = load('app/wiki/lib/imageReplacementStore.ts');
+  const request = headers => new Request('https://wiki.example.test/api/image/replacements', { headers });
+  const [initial, response] = await Promise.all([store.getImageManifest(), api.GET(request())]);
+  assert.equal(initial.aliases[old], media + base);
+  const etag = response.headers.get('etag');
+  assert.equal(initial.etag, etag);
+  assert.deepEqual(await response.json(), manifest);
+  assert.equal(cdnCalls, 1);
+  assert.equal(dbCalls, 0);
+
+  cdnResponse = headers => {
+    assert.equal(headers['If-None-Match'], originEtag);
+    return new Response(null, { status: 304 });
+  };
+  const unchanged = await api.GET(request({ 'If-None-Match': 'W/' + etag }));
+  assert.equal(unchanged.status, 304);
+  assert.equal(await unchanged.text(), '');
+  cdnResponse = () => Response.json({ ...manifest, aliases: { [old]: media + 'images/1/latest.webp' } });
+  const updated = await api.GET(request({ 'If-None-Match': etag }));
+  assert.equal(updated.status, 200);
+  assert.notEqual(updated.headers.get('etag'), etag);
+  assert.equal((await updated.json()).aliases[old], media + 'images/1/latest.webp');
+
+  cdnResponse = () => new Response(null, { status: 503 });
+  assert.equal((await api.GET(request())).status, 503);
+  cdnResponse = () => Response.json({ ...manifest, aliases: { [old]: 'https://external.test/images/1/latest.webp' } });
+  assert.equal((await api.GET(request())).status, 503);
+  cdnResponse = () => new Response('x'.repeat(2 * 1024 * 1024 + 1));
+  assert.equal((await api.GET(request())).status, 503);
+  assert.equal(dbCalls, 0);
+
+  const previousCdnCalls = cdnCalls;
+  env.VERCEL_ENV = 'production';
+  assert.equal((await api.GET(request())).status, 200);
+  assert.equal((await store.getImageManifest()).etag, undefined);
+  delete env.VERCEL_ENV;
+  assert.equal((await api.GET(request())).status, 200, 'an HTTPS URL requires Preview explicitly');
+  assert.equal(dbCalls, 3);
+  assert.equal(cdnCalls, previousCdnCalls);
+});
+
 test('public manifest API shares cached reads, invalidates after writes and returns 503 on cache misses that fail', async () => {
   let calls = 0, cached, valid = false, generation = 0, fail = false, current = 'new.png', options;
   const load = makeLoader({
