@@ -1,4 +1,5 @@
 import React from 'react';
+import { annotateReadTable } from './tableColumns';
 import BannerCardRow from '@/components/wiki-render/banner/BannerCardRow';
 import CollapsibleBlock from '@/components/wiki-render/collapsible/CollapsibleBlock';
 import { Text } from 'slate';
@@ -80,12 +81,14 @@ export function renderReadNode(
 }
 
 function renderReadNodeInner(
-  node: any,
+  rawNode: any,
   key?: React.Key,
   ctx?: HeadingCopyCtx,
   handlers?: WikiRefHandlers,
   env?: ReadRenderEnv,
 ): React.ReactNode {
+  const node = rawNode?.type === 'table' ? annotateReadTable(rawNode) : rawNode;
+
   if (Text.isText(node)) {
     return renderReadLeaf(node, key, env);
   }

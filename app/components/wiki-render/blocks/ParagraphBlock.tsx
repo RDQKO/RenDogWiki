@@ -256,6 +256,7 @@ export default function ParagraphBlock({
       }
       data-wiki-text="body"
       data-wiki-empty={isEmpty ? 'true' : undefined}
+      data-wiki-align={normalizedAlign !== 'left' ? normalizedAlign : undefined}
       style={readStyle}
     >
       {children}

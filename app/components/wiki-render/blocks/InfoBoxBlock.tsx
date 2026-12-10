@@ -97,6 +97,14 @@ function infoBoxTypeHasIcon(
   );
 }
 
+// 의미가 있는 종류만 이름을 붙인다. 색상 상자(노랑·연두 등)는 강조용이라 이름 없이 둔다.
+const INFO_BOX_LABELS: Record<string, string> = {
+  info: '안내',
+  warning: '주의',
+  danger: '경고',
+  tip: '팁',
+};
+
 type InfoBoxIconPreset = {
   accent: string;
   mask: string;
@@ -217,6 +225,11 @@ export default function InfoBoxBlock({
       ) : null}
 
       <div className="info-box__content">
+        {mode === 'read' && INFO_BOX_LABELS[type] ? (
+          <span className="info-box__label" contentEditable={false}>
+            {INFO_BOX_LABELS[type]}
+          </span>
+        ) : null}
         {children}
       </div>
 

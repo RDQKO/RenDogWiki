@@ -930,6 +930,17 @@ export default function TableOfContents({
     );
   }
 
+  // 문서 본문 제목 단계에 맞춘 번호(1, 1.1, 1.1.1). 목차와 본문 위치를 맞춰 보기 쉽게 한다.
+  const sectionNumbers = (() => {
+    const counters = [0, 0, 0];
+    return indexed.map((h) => {
+      const depth = Math.min(Math.max(Number(h.level) || 1, 1), 3) - 1;
+      counters[depth] += 1;
+      for (let k = depth + 1; k < counters.length; k += 1) counters[k] = 0;
+      return counters.slice(0, depth + 1).map((n) => Math.max(n, 1)).join('.');
+    });
+  })();
+
   return (
     <aside
       ref={tocRef}
@@ -1039,6 +1050,7 @@ export default function TableOfContents({
 
         {indexed.map((h, i) => {
           const active = h.domId === activeDomId;
+          const sectionNumber = sectionNumbers[i];
           const padLeft = h.level === 1 ? 8 : h.level === 2 ? 26 : 44;
 
           return (
@@ -1107,7 +1119,7 @@ export default function TableOfContents({
                     </span>
                   ) : null}
                 </span>
-                <span style={textStyle} className="rd-toc-text">{h.text}</span>
+                <span style={textStyle} className="rd-toc-text"><span className="rd-toc-num" aria-hidden>{sectionNumber}</span>{h.text}</span>
               </button>
             </li>
           );
