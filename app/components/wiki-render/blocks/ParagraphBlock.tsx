@@ -63,50 +63,7 @@ function textFromReact(
   return '';
 }
 
-function autoFont(
-  base: number,
-  text: string,
-  steps?: Array<
-    [number, number]
-  >,
-) {
-  const len =
-    Array.from(
-      text ?? '',
-    ).length;
-
-  const rules:
-    Array<
-      [number, number]
-    > =
-    steps ?? [
-      [8, base],
-      [12, base - 2],
-      [16, base - 4],
-      [22, base - 6],
-      [30, base - 8],
-      [40, base - 9],
-    ];
-
-  for (
-    const [
-      threshold,
-      size,
-    ] of rules
-  ) {
-    if (len <= threshold) {
-      return size;
-    }
-  }
-
-  return Math.max(
-    11,
-    (
-      rules.at(-1)?.[1] ??
-      base
-    ) - 2,
-  );
-}
+const BODY_FONT_PX = 18;
 
 function normalizeTextAlign(
   textAlign?: string | null,
@@ -234,50 +191,15 @@ export default function ParagraphBlock({
       isMobileTableText,
     );
 
-  const baseFont =
-    mobileTable
-      ? 13
-      : 19;
-
+  /*
+   * 문단 길이에 따라 글자를 줄이면 긴 설명일수록 읽기 어려워지고
+   * 같은 문서 안에서 문단마다 크기가 달라 보인다.
+   * 본문은 한 가지 크기로 고정하고, 작성자가 지정한 글자 크기만 따로 반영한다.
+   */
   const paragraphFontPx =
     mobileTable
       ? 13
-      : isEmpty
-        ? baseFont
-        : autoFont(
-            baseFont,
-            plainText,
-            [
-              [
-                40,
-                baseFont,
-              ],
-              [
-                80,
-                baseFont - 1,
-              ],
-              [
-                120,
-                baseFont - 2,
-              ],
-              [
-                170,
-                baseFont - 3,
-              ],
-              [
-                230,
-                baseFont - 4,
-              ],
-              [
-                320,
-                baseFont - 5,
-              ],
-              [
-                450,
-                baseFont - 6,
-              ],
-            ],
-          );
+      : BODY_FONT_PX;
 
   const readStyle:
     React.CSSProperties = {
@@ -302,17 +224,11 @@ export default function ParagraphBlock({
       `${paragraphFontPx}px`,
 
     /*
-     * 기존 본문은 별도의 굵기 없이 기본 400으로 렌더링됐다.
-     * 일반 문단은 700으로 올려 가독성을 강화하고,
-     * 모바일 표 셀은 공간을 고려해 600으로 제한한다.
-     *
-     * strong 요소는 브라우저의 bolder 규칙으로
-     * 본문보다 한 단계 더 굵게 유지된다.
+     * 본문 전체를 700으로 두면 강조(굵게)와 일반 문장이 구분되지 않고
+     * 긴 문서에서 화면이 무거워진다. 본문은 500, 표 셀은 같은 굵기로 두고
+     * strong 요소는 브라우저의 bolder 규칙으로 한 단계 더 굵게 보인다.
      */
-    fontWeight:
-      mobileTable
-        ? 600
-        : 700,
+    fontWeight: 500,
     letterSpacing:
       mobileTable
         ? '-0.008em'
@@ -340,6 +256,7 @@ export default function ParagraphBlock({
       }
       data-wiki-text="body"
       data-wiki-empty={isEmpty ? 'true' : undefined}
+      data-wiki-align={normalizedAlign !== 'left' ? normalizedAlign : undefined}
       style={readStyle}
     >
       {children}

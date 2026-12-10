@@ -1068,8 +1068,11 @@
 .weapon-level-selector__current,
 .weapon-level-selector__option {
   display: inline-flex;
-  width: 30px;
+  min-width: 30px;
+  width: auto;
   height: 30px;
+  padding-inline: 8px;
+  white-space: nowrap;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
@@ -1106,8 +1109,10 @@
 .weapon-level-selector__current,
 .weapon-level-selector--compact
 .weapon-level-selector__option {
-  width: 26px;
+  min-width: 26px;
+  width: auto;
   height: 26px;
+  padding-inline: 7px;
   font-size: 12px;
 }
 
@@ -1168,7 +1173,7 @@
 }
 
 .weapon-level-selector__option {
-  padding: 0;
+  padding-block: 0;
   font-family: inherit;
   cursor: pointer;
   transition:
@@ -2057,4 +2062,17 @@
   .weapon-card-wrap {
     margin-bottom: 26px;
   }
+}
+
+/* ===== 반복 광택 정리 =====
+ * 카드 배경(성운·별·아이템 부유)은 카드의 정체성이라 유지하고,
+ * 테두리·헤더·버튼에서 계속 반복되던 광택 흐름은
+ * 사용자가 카드에 올리거나 포커스할 때만 움직이게 한다.
+ * 여러 장이 나열된 문서에서 본문보다 테두리가 먼저 눈에 띄지 않게 하기 위함.
+ */
+.weapon-card-frame:not(:hover):not(:focus-within),
+.weapon-card-frame:not(:hover):not(:focus-within)::before,
+.weapon-card-frame:not(:hover):not(:focus-within) .weapon-card__type-bar,
+.weapon-card-frame:not(:hover):not(:focus-within) .weapon-card__video-button {
+  animation-play-state: paused;
 }

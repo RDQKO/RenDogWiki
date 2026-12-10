@@ -97,6 +97,14 @@ function infoBoxTypeHasIcon(
   );
 }
 
+// 의미가 있는 종류만 이름을 붙인다. 색상 상자(노랑·연두 등)는 강조용이라 이름 없이 둔다.
+const INFO_BOX_LABELS: Record<string, string> = {
+  info: '안내',
+  warning: '주의',
+  danger: '경고',
+  tip: '팁',
+};
+
 type InfoBoxIconPreset = {
   accent: string;
   mask: string;
@@ -109,25 +117,26 @@ function getInfoBoxIconPreset(
     string,
     InfoBoxIconPreset
   > = {
+    // 외부 아이콘 키트(토큰·도메인 제한)에 의존하지 않도록 로컬 SVG를 마스크로 쓴다.
     info: {
       accent: '#3b82f6',
       mask:
-        'https://ka-p.fontawesome.com/releases/v6.6.0/svgs/regular/circle-info.svg?v=2&token=a463935e93',
+        '/images/info-box/info.svg',
     },
     warning: {
       accent: '#f59e0b',
       mask:
-        'https://ka-p.fontawesome.com/releases/v6.6.0/svgs/regular/circle-exclamation.svg?v=2&token=a463935e93',
+        '/images/info-box/warning.svg',
     },
     danger: {
       accent: '#ef4444',
       mask:
-        'https://ka-p.fontawesome.com/releases/v6.6.0/svgs/regular/triangle-exclamation.svg?v=2&token=a463935e93',
+        '/images/info-box/danger.svg',
     },
     tip: {
       accent: '#10b981',
       mask:
-        'https://ka-p.fontawesome.com/releases/v6.6.0/svgs/regular/circle-exclamation.svg?v=2&token=a463935e93',
+        '/images/info-box/tip.svg',
     },
   };
 
@@ -216,6 +225,11 @@ export default function InfoBoxBlock({
       ) : null}
 
       <div className="info-box__content">
+        {mode === 'read' && INFO_BOX_LABELS[type] ? (
+          <span className="info-box__label" contentEditable={false}>
+            {INFO_BOX_LABELS[type]}
+          </span>
+        ) : null}
         {children}
       </div>
 
