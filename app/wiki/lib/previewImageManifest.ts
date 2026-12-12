@@ -4,10 +4,13 @@ import { createHash } from 'node:crypto';
 import { isManagedImageObjectKey, managedImageKey, type ImageManifest } from './imageReplacements';
 
 const MAX_BYTES = 2 * 1024 * 1024;
+const FIRST_RENDER_MS = 900;
+const REUSE_MS = 10_000;
+const MAX_AGE_ON_ERROR_MS = 60_000;
 
 type PublishedManifest = { manifest: ImageManifest; etag: string };
-let pending: Promise<PublishedManifest> | undefined;
-let cached: { url: string; originEtag: string; snapshot: PublishedManifest } | undefined;
+let pending: { url: string; request: Promise<PublishedManifest> } | undefined;
+let cached: { url: string; originEtag: string | null; snapshot: PublishedManifest; checkedAt: number } | undefined;
 
 function manifestUrl(): URL | null {
   const value = process.env.IMAGE_MANIFEST_PREVIEW_URL?.trim();
@@ -17,9 +20,11 @@ function manifestUrl(): URL | null {
   const local = !environment && url?.protocol === 'http:' &&
     ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
   if (environment !== 'preview' && !local) return null;
-  if (!url || (!local && url.protocol !== 'https:') || url.username || url.password ||
-    url.search || url.hash || !url.pathname.endsWith('.json')) {
-    throw new Error('IMAGE_MANIFEST_PREVIEW_URL must point to a public JSON object.');
+  const origin = new URL(process.env.NEXT_PUBLIC_CDN_BASE || 'https://d1y7k8qotewoph.cloudfront.net').origin;
+  if (!url || url.username || url.password || url.search || url.hash || !url.pathname.endsWith('.json') ||
+    (!local && (url.protocol !== 'https:' || url.origin !== origin ||
+      !/^\/images\/_preview\/[a-zA-Z0-9._-]+\.json$/.test(url.pathname)))) {
+    throw new Error('Expected a public JSON object under images/_preview/ on the image CDN.');
   }
   return url;
 }
@@ -29,7 +34,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function isPublicImageUrl(value: unknown): value is string {
-  return typeof value === 'string' && !!managedImageKey(value) && !/[?#]/.test(value);
+  return typeof value === 'string' && value.startsWith('https://') &&
+    !/[?#\\\u0000-\u001f]/.test(value) && !!managedImageKey(value);
 }
 
 function parseManifest(raw: unknown): ImageManifest {
@@ -63,12 +69,17 @@ async function loadManifest(url: URL): Promise<PublishedManifest> {
   const previous = cached?.url === url.href ? cached : undefined;
   const response = await fetch(url, {
     cache: 'no-store',
-    headers: previous ? { 'If-None-Match': previous.originEtag } : undefined,
+    headers: previous?.originEtag ? { 'If-None-Match': previous.originEtag } : undefined,
     redirect: 'error',
-    signal: AbortSignal.timeout(4000),
+    signal: AbortSignal.timeout(8000),
   });
-  if (response.status === 304 && previous) return previous.snapshot;
-  if (!response.ok || !response.body) {
+  if (response.status === 304 && previous?.originEtag) {
+    previous.checkedAt = Date.now();
+    return previous.snapshot;
+  }
+  // Do not resurrect a removed object or a failed validation from the in-memory copy.
+  if (response.status < 500 && response.status !== 429 && previous === cached) cached = undefined;
+  if (response.status !== 200 || !response.body) {
     await response.body?.cancel();
     throw new Error('Published image manifest returned HTTP ' + response.status);
   }
@@ -97,19 +108,46 @@ async function loadManifest(url: URL): Promise<PublishedManifest> {
   const digest = createHash('sha256').update(JSON.stringify(manifest)).digest('hex');
   const snapshot = { manifest, etag: '"' + digest + '"' };
   const originEtag = response.headers.get('etag');
-  cached = originEtag ? { url: url.href, originEtag, snapshot } : undefined;
+  if (pending?.url === url.href) cached = { url: url.href, originEtag, snapshot, checkedAt: Date.now() };
   return snapshot;
 }
 
-export async function getPreviewImageManifest(): Promise<PublishedManifest | null> {
-  const url = manifestUrl();
-  if (!url) return null;
-  if (pending) return pending;
+async function refresh(url: URL): Promise<PublishedManifest> {
+  if (pending?.url === url.href) return pending.request;
   const request = loadManifest(url);
-  pending = request;
+  pending = { url: url.href, request };
   try {
     return await request;
   } finally {
-    if (pending === request) pending = undefined;
+    if (pending?.request === request) pending = undefined;
   }
+}
+
+/** The API always revalidates and propagates errors, including on forced client refresh. */
+export async function getPreviewImageManifest(): Promise<PublishedManifest | null> {
+  const url = manifestUrl();
+  return url ? refresh(url) : null;
+}
+
+/** Limit the time a slow CDN can add to every page. Without an ETag the client retries on mount. */
+export async function getInitialPreviewImageManifest(): Promise<(ImageManifest & { etag?: string }) | null> {
+  const url = manifestUrl();
+  if (!url) return null;
+  const recent = (maxAge: number) =>
+    cached?.url === url.href && Date.now() - cached.checkedAt < maxAge ? cached.snapshot : undefined;
+  const fresh = recent(REUSE_MS);
+  if (fresh) return { ...fresh.manifest, etag: fresh.etag };
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const snapshot = await Promise.race([
+      refresh(url),
+      new Promise<undefined>(resolve => { timer = setTimeout(() => resolve(undefined), FIRST_RENDER_MS); }),
+    ]);
+    if (snapshot) return { ...snapshot.manifest, etag: snapshot.etag };
+  } catch {
+    console.error('[image:manifest] Preview CDN unavailable during initial render');
+  } finally {
+    clearTimeout(timer);
+  }
+  return recent(MAX_AGE_ON_ERROR_MS)?.manifest ?? { aliases: {}, variants: {} };
 }

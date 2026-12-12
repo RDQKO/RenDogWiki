@@ -2,7 +2,7 @@ import 'server-only';
 
 import { unstable_cache, revalidateTag } from 'next/cache';
 import { runDbRead, sql, type SQL } from './db';
-import { getPreviewImageManifest } from './previewImageManifest';
+import { getInitialPreviewImageManifest } from './previewImageManifest';
 import type { AdditionalImageStyle, ImageAliases, ImageManifest } from './imageReplacements';
 
 export const IMAGE_REPLACEMENTS_TAG = 'image:replacements:v1';
@@ -46,8 +46,7 @@ export function getCachedImageManifest(): Promise<ImageManifest> {
 
 export async function getImageManifest(): Promise<ImageManifest & { etag?: string }> {
   try {
-    const published = await getPreviewImageManifest();
-    return published ? { ...published.manifest, etag: published.etag } : await getCachedImageManifest();
+    return await getInitialPreviewImageManifest() ?? await getCachedImageManifest();
   }
   catch (error) {
     // Allows a reviewed code deployment before the additive schema is installed.
