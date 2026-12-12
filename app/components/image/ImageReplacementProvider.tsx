@@ -9,17 +9,24 @@ import { readLocalStorage, writeLocalStorage } from '@lib/browserStorage';
 export const IMAGE_STYLE_STORAGE_KEY = 'rdwiki-image-style';
 const Context = createContext<{ aliases: ImageAliases; variants: ImageVariantMap; style: ImageStyle; setStyle: (style: ImageStyle) => void; refresh: (force?: boolean) => Promise<void> }>({ aliases: {}, variants: {}, style: '2d', setStyle: () => {}, refresh: async () => {} });
 
-function NavigationRefresh({ refresh }: { refresh: () => Promise<void> }) {
+function NavigationRefresh({ refresh, hasInitialSnapshot }: { refresh: () => Promise<void>; hasInitialSnapshot: boolean }) {
   const pathname = usePathname();
   const query = useSearchParams()?.toString();
-  useEffect(() => { void refresh(); }, [pathname, query, refresh]);
+  const previous = useRef<string>();
+  useEffect(() => {
+    const location = JSON.stringify([pathname, query]);
+    const hasNavigated = previous.current !== undefined && previous.current !== location;
+    previous.current = location;
+    if (!hasInitialSnapshot || hasNavigated) void refresh();
+  }, [pathname, query, refresh, hasInitialSnapshot]);
   return null;
 }
 
-export default function ImageReplacementProvider({ children, initialAliases = {}, initialVariants = {} }: {
+export default function ImageReplacementProvider({ children, initialAliases = {}, initialVariants = {}, initialEtag }: {
   children: React.ReactNode;
   initialAliases?: ImageAliases;
   initialVariants?: ImageVariantMap;
+  initialEtag?: string;
 }) {
   const [aliases, setAliases] = useState(initialAliases);
   const [variants, setVariants] = useState(initialVariants);
@@ -40,6 +47,7 @@ export default function ImageReplacementProvider({ children, initialAliases = {}
     return () => window.removeEventListener('storage', onStorage);
   }, []);
   const pending = useRef<Promise<void> | null>(null);
+  const etag = useRef(initialEtag);
   const refresh = useCallback(async (force = false) => {
     if (pending.current) {
       await pending.current;
@@ -49,7 +57,10 @@ export default function ImageReplacementProvider({ children, initialAliases = {}
     }
     const request = (async () => {
       try {
-        const response = await fetch('/api/image/replacements', { cache: 'no-store' });
+        const response = await fetch('/api/image/replacements', {
+          cache: 'no-store',
+          headers: etag.current ? { 'If-None-Match': etag.current } : undefined,
+        });
         if (!response.ok) return;
         const data = await response.json();
         if (data.aliases && typeof data.aliases === 'object' && !Array.isArray(data.aliases)) {
@@ -59,6 +70,7 @@ export default function ImageReplacementProvider({ children, initialAliases = {}
         if (data.variants && typeof data.variants === 'object' && !Array.isArray(data.variants)) {
           setVariants(previous => JSON.stringify(previous) === JSON.stringify(data.variants) ? previous : data.variants);
         }
+        etag.current = response.headers.get('ETag') ?? undefined;
       } catch {
         // A transient registry error must not remove the last known aliases.
       }
@@ -69,13 +81,16 @@ export default function ImageReplacementProvider({ children, initialAliases = {}
   }, []);
   useEffect(() => {
     const reload = () => { void refresh(); };
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (!initialEtag || event.persisted) reload();
+    };
     window.addEventListener('focus', reload);
-    window.addEventListener('pageshow', reload);
-    return () => { window.removeEventListener('focus', reload); window.removeEventListener('pageshow', reload); };
-  }, [refresh]);
+    window.addEventListener('pageshow', onPageShow);
+    return () => { window.removeEventListener('focus', reload); window.removeEventListener('pageshow', onPageShow); };
+  }, [refresh, initialEtag]);
   const value = useMemo(() => ({ aliases, variants, style, setStyle, refresh }), [aliases, variants, style, setStyle, refresh]);
   return <Context.Provider value={value}>
-    <Suspense fallback={null}><NavigationRefresh refresh={refresh} /></Suspense>
+    <Suspense fallback={null}><NavigationRefresh refresh={refresh} hasInitialSnapshot={!!initialEtag} /></Suspense>
     {children}
   </Context.Provider>;
 }

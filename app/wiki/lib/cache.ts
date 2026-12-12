@@ -9,6 +9,7 @@
 // =============================================
 
 import 'server-only';
+import { schedulePublication } from './publicationSchedule';
 
 import {
   revalidateTag,
@@ -223,6 +224,9 @@ export function invalidate(
   }
 
   global.__wiki_cache_generation__ = (global.__wiki_cache_generation__ ?? 0) + 1;
+  if (tags.includes('doc:list') || tags.includes('category:list')) {
+    schedulePublication('catalog', 'document');
+  }
   const store = getStore();
   const pendingStore = getPendingStore();
   pendingStore.clear();

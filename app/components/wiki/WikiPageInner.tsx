@@ -1868,7 +1868,7 @@ export default function WikiPageInner({ user: initialUser }: Props) {
     try {
       const isDefaultDocument = docId === DEFAULT_WIKI_DOCUMENT_ID;
       const idUrl = `/api/documents?id=${docId}${
-        isDefaultDocument ? '&fresh=1' : ''
+        isDefaultDocument ? '&readerDefault=1' : ''
       }`;
 
       let data = await fetchDocJsonWithRetry(idUrl, controller.signal);

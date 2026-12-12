@@ -128,7 +128,7 @@ export default async function RootLayout({
 
         <SiteNavigationProvider links={navigationLinks}>
         <AuthProvider>
-          <ImageReplacementProvider initialAliases={imageManifest.aliases} initialVariants={imageManifest.variants}>{children}<FloatingFaq /></ImageReplacementProvider>
+          <ImageReplacementProvider initialAliases={imageManifest.aliases} initialVariants={imageManifest.variants} initialEtag={imageManifest.etag}>{children}<FloatingFaq /></ImageReplacementProvider>
         </AuthProvider>
         </SiteNavigationProvider>
         <Analytics />

@@ -44,6 +44,33 @@ test('server-provided aliases produce the same resolved initial image without wa
   assert.match(html,/new\.webp/);assert.doesNotMatch(html,/old\.png/);
 });
 
+test('a hydrated Preview manifest skips its first refresh and uses ETags when the tab regains focus', async () => {
+  requests = [];
+  const initialEtag = '"initial"';
+  const laterEtag = '"later"';
+  const alternated = 'https://rdwiki.s3.ap-southeast-2.amazonaws.com/images/1/later.webp';
+  const image = () => document.querySelector('img[alt=preview]').getAttribute('src');
+  fetchMock = async () => new Response(null, { status: 304, headers: { ETag: initialEtag } });
+  await mount(h(React.StrictMode, null, h(Provider, {
+    initialAliases: { 'images/1/old.png': next }, initialEtag,
+  }, h(ManagedImage, { src: old, alt: 'preview' }))));
+  assert.equal(requests.length, 0);
+  assert.equal(image(), nextCdn);
+
+  await act(async () => window.dispatchEvent(new window.Event('focus')));
+  assert.equal(requests[0][1].headers['If-None-Match'], initialEtag);
+  assert.equal(image(), nextCdn);
+  fetchMock = async () => new Response(JSON.stringify({ aliases: { 'images/1/old.png': alternated }, variants: {} }), {
+    headers: { 'Content-Type': 'application/json', ETag: laterEtag },
+  });
+  await act(async () => window.dispatchEvent(new window.Event('focus')));
+  assert.match(image(), /later\.webp$/);
+  fetchMock = async () => new Response(null, { status: 503 });
+  await act(async () => window.dispatchEvent(new window.Event('focus')));
+  assert.equal(requests[2][1].headers['If-None-Match'], laterEtag);
+  assert.match(image(), /later\.webp$/);
+});
+
 test('forced refresh after a replacement waits for an older in-flight manifest then loads the latest one',async()=>{
   requests=[];let finish;
   fetchMock=async()=>new Promise(resolve=>{finish=resolve;});
