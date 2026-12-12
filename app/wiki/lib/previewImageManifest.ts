@@ -38,7 +38,7 @@ function isPublicImageUrl(value: unknown): value is string {
     !/[?#\\\u0000-\u001f]/.test(value) && !!managedImageKey(value);
 }
 
-function parseManifest(raw: unknown): ImageManifest {
+export function parseManifest(raw: unknown): ImageManifest {
   if (!isRecord(raw) || !isRecord(raw.aliases) || !isRecord(raw.variants)) {
     throw new Error('Invalid published image manifest.');
   }

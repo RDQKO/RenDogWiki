@@ -2,10 +2,23 @@ import 'server-only';
 import { cached } from './cache';
 import { runDbRead, sql } from './db';
 import { resolveSiteCategoryLinks, type SiteNavigationRow } from './siteNavigation';
+import { serving } from './publicationConfig';
+import { publishedValue } from './publicationReader';
+import { readCatalog } from './publicationSources';
 
 /** Home and every header share one small, invalidatable metadata read. */
 export async function getSiteCategoryLinks() {
   try {
+    if (serving('catalog')) {
+      const catalog = await publishedValue('catalog', 0, readCatalog);
+      const documents = new Set(catalog.documents.map(doc => String(doc.id)));
+      const links: SiteNavigationRow[] = catalog.categories.map(row => ({
+        category_id: row.id,
+        document_id: row.document_id && documents.has(String(row.document_id)) ? row.document_id : null,
+      }));
+      if (documents.has('207')) links.push({ category_id: null, document_id: 207 });
+      return resolveSiteCategoryLinks(links);
+    }
     return await cached('site:category-navigation:v2', {
       ttlSec: 600,
       tags: ['category:list', 'category:tree', 'doc:list'],

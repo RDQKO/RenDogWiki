@@ -41,3 +41,7 @@ The server can reuse a validated copy for 10 seconds on initial renders. After t
 ### Scope of the pilot
 
 In a read-only comparison on 2026-12-13 KST the database and published snapshot had the same digest over 558 aliases and 379 assignments (298 vanilla, 81 3D). The current SQL returned 246,675 UTF-8 bytes of string values per full registry read. This excludes protocol overhead. The number of SQL calls depends on cache misses and writes. A 304 saves response-body bytes on the browser request but still involves the application and an origin check. Total Supabase and Vercel usage require separate measurements.
+
+### Private publication follow-up
+
+The separate, opt-in [publication runbook](review/publication/README.md) covers automatic updates, staged reads and rollback. The manual CloudFront URL remains a Preview-only check. A configured publisher in publish mode reads the original database path. The Preview check verifies the response source and rejects a database fallback.

@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto';
+import { publicationTarget, serving } from '@/wiki/lib/publicationConfig';
 
 export const dynamic = 'force-dynamic';
 
@@ -7,7 +8,10 @@ export const dynamic = 'force-dynamic';
 export function GET() {
   const headers = { 'Cache-Control': 'private, no-store', 'X-Robots-Tag': 'noindex' };
   if (process.env.VERCEL_ENV !== 'preview') return new Response(null, { status: 404, headers });
-  if (!process.env.IMAGE_MANIFEST_PREVIEW_URL?.trim()) {
+  if (publicationTarget()?.mode === 'publish') {
+    return new Response('현재는 파일 생성만 검증 중입니다. 읽기 전환 후 검사하세요.', { status: 503, headers });
+  }
+  if (!serving('images') && !process.env.IMAGE_MANIFEST_PREVIEW_URL?.trim()) {
     return new Response('Preview에 IMAGE_MANIFEST_PREVIEW_URL 설정이 없습니다.', { status: 503, headers });
   }
   const nonce = randomBytes(16).toString('base64');
@@ -24,6 +28,8 @@ export function GET() {
   async function check() {
     const first = await request({});
     if (first.status !== 200) throw Error('첫 요청 HTTP ' + first.status);
+    const source = '${serving('images') ? 'snapshot' : 'cloudfront'}';
+    if (first.headers.get('x-wiki-image-source') !== source) throw Error('예상한 파일 경로를 사용하지 않았습니다.');
     const bytes = await first.arrayBuffer();
     const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
     const digest = Array.from(hash, b => b.toString(16).padStart(2, '0')).join('');
@@ -33,6 +39,7 @@ export function GET() {
     if (expected && expected !== digest) throw Error('지정한 파일과 내용이 다릅니다.');
     const {aliases, variants} = JSON.parse(new TextDecoder().decode(bytes));
     const again = await request({'If-None-Match': tag});
+    if (again.headers.get('x-wiki-image-source') !== source) throw Error('재요청에서 DB로 우회했습니다.');
     if (again.status !== 304 || (await again.arrayBuffer()).byteLength !== 0) {
       throw Error('재요청 HTTP ' + again.status + ' (304 필요)');
     }

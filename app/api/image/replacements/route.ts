@@ -1,15 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getCachedImageManifest } from '@/wiki/lib/imageReplacementStore';
-import { getPreviewImageManifest } from '@/wiki/lib/previewImageManifest';
+import { getCachedImageManifest, getPublishedImageManifest } from '@/wiki/lib/imageReplacementStore';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {
   try {
-    const published = await getPreviewImageManifest();
+    const published = await getPublishedImageManifest();
     if (published) {
-      const headers = { 'Cache-Control': 'no-store', ETag: published.etag };
+      const headers: Record<string, string> = { 'Cache-Control': 'no-store', ETag: published.etag };
+      if (process.env.VERCEL_ENV === 'preview') headers['X-Wiki-Image-Source'] = published.source;
       const tags = request.headers.get('if-none-match')?.split(',');
       if (tags?.some(tag => tag.trim() === '*' || tag.trim().replace(/^W\//, '') === published.etag)) {
         return new NextResponse(null, { status: 304, headers });
