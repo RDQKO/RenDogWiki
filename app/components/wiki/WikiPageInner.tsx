@@ -45,6 +45,7 @@ import {
 } from '@/wiki/lib/viewSource';
 import '@/wiki/css/wiki-final-polish.css';
 import '@/wiki/css/wiki-responsive.css';
+import '@/wiki/css/document-redesign.css';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCheck, faLink, faStar } from '@fortawesome/free-solid-svg-icons';
 import {

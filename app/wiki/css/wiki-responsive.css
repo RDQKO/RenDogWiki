@@ -81,3 +81,19 @@
   #wiki-scroll-root .wiki-read-mobile-scope [data-wiki-collapsible] > summary { padding: 9px 12px; }
   #wiki-scroll-root .wiki-read-mobile-scope [data-wiki-collapsible] > div { padding: 10px 12px; }
 }
+
+/*
+ * 빈 줄(엔터만 친 문단)은 한 줄 전체 높이를 차지해서
+ * 제목·표·접힘 영역의 기본 여백과 겹치면 간격이 과하게 벌어졌다.
+ * 읽기 화면에서만 빈 줄을 반 줄로 줄이고, 제목 바로 앞뒤·문서 끝의 빈 줄은
+ * 제목/문서 여백이 이미 있으므로 숨긴다. 편집 화면은 건드리지 않는다.
+ */
+.wiki-read-mobile-scope > [data-wiki-empty='true'] {
+  height: .8em;
+  min-height: 0 !important;
+}
+.wiki-read-mobile-scope > [data-wiki-empty='true']:has(+ .wiki-document-heading),
+.wiki-read-mobile-scope > .wiki-document-heading + [data-wiki-empty='true'],
+.wiki-read-mobile-scope > [data-wiki-empty='true']:last-child {
+  display: none;
+}

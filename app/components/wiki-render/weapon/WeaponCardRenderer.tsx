@@ -12,6 +12,7 @@ import {
   normalizeWeaponData,
   normalizeWeaponLevelLabels,
   shortLevelLabel,
+  displayLevelLabel,
 } from './weaponViewModel';
 import type {
   WeaponCardRendererProps,
@@ -351,6 +352,13 @@ function WeaponLevelSelector({
         )
       : '-';
 
+  const selectedDisplay =
+    selectedLabel
+      ? displayLevelLabel(
+          selectedLabel,
+        )
+      : '-';
+
   const selectedIsMax =
     isMaxLevelLabel(
       selectedLabel,
@@ -405,7 +413,7 @@ function WeaponLevelSelector({
           selectLevel(index);
         }}
       >
-        {short}
+        {spiritLayout ? short : displayLevelLabel(fullLabel)}
       </button>
     );
   };
@@ -449,6 +457,7 @@ function WeaponLevelSelector({
           .join(' ')}
         aria-expanded={open}
         title="강화 단계 선택"
+        aria-label={`강화 단계: ${selectedLabel ?? '-'} (눌러서 변경)`}
         onClick={(event) => {
           event.preventDefault();
           event.stopPropagation();
@@ -460,7 +469,7 @@ function WeaponLevelSelector({
         }}
       >
         <span className="weapon-level-selector__current">
-          {selectedShort}
+          {selectedDisplay}
         </span>
 
         <span

@@ -21,8 +21,11 @@ type TableReadAdapterProps = {
 };
 
 export function TableReadAdapter({
+  node,
   children,
 }: TableReadAdapterProps) {
+  const columnCount = Number(node?.__columnCount) || 0;
+
   const tableNode = (
     <table
       style={{
@@ -36,6 +39,10 @@ export function TableReadAdapter({
   return (
     <TableBlock
       mode="read"
+      attributes={{
+        'data-table-cols': columnCount || undefined,
+        'data-table-wide': columnCount >= 4 ? 'true' : undefined,
+      } as React.HTMLAttributes<HTMLDivElement>}
       table={tableNode}
       containerStyle={{
         width: '100%',
@@ -128,6 +135,11 @@ export function TableCellReadAdapter({
       style={
         resolvedCellBg
           ? { background: resolvedCellBg }
+          : undefined
+      }
+      dataAttributes={
+        node.__numeric
+          ? { 'data-cell-numeric': 'true' }
           : undefined
       }
     >

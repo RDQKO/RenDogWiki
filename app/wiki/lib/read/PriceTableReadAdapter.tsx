@@ -2,16 +2,10 @@
 
 import React from 'react';
 
-import {
-  PriceTableRenderer,
-} from '@/components/wiki-render';
-
+import PriceListRenderer from '@/components/wiki-render/price-table/PriceListRenderer';
 import type {
   PriceTableRawItem,
 } from '@/components/wiki-render/price-table/types';
-import {
-  usePriceTableStageState,
-} from '@/components/wiki-render/price-table/usePriceTableStageState';
 
 type PriceTableReadAdapterProps = {
   node: any;
@@ -25,6 +19,7 @@ function getPriceTableItems(
     : [];
 }
 
+/* 읽기 화면은 비교하기 쉬운 목록형으로 보여준다(편집 화면은 카드형 유지). */
 export default function PriceTableReadAdapter({
   node,
 }: PriceTableReadAdapterProps) {
@@ -33,29 +28,9 @@ export default function PriceTableReadAdapter({
     [node],
   );
 
-  const {
-    hoveredIndex,
-    setHoveredIndex,
-    stageIndexes,
-    onPrevStage,
-    onNextStage,
-  } = usePriceTableStageState(items);
-
   if (items.length === 0) {
     return null;
   }
 
-  return (
-    <PriceTableRenderer
-      mode="read"
-      items={items}
-      hoveredIndex={hoveredIndex}
-      stageIndexes={stageIndexes}
-      onHoverIndexChange={
-        setHoveredIndex
-      }
-      onPrevStage={onPrevStage}
-      onNextStage={onNextStage}
-    />
-  );
+  return <PriceListRenderer items={items} />;
 }
