@@ -21,6 +21,9 @@ import {
 import {
   cached,
 } from '@/wiki/lib/cache';
+import { serving } from '@/wiki/lib/publicationConfig';
+import { publishedValue } from '@/wiki/lib/publicationReader';
+import { readCatalog } from '@/wiki/lib/publicationSources';
 
 export const runtime = 'nodejs';
 
@@ -82,6 +85,11 @@ export async function GET(
     const bypassCache =
       searchParams.get('fresh') === '1' ||
       searchParams.has('ts');
+
+    if (!bypassCache && serving('catalog')) {
+      const catalog = await publishedValue('catalog', 0, readCatalog);
+      return NextResponse.json(catalog, { headers: noStoreHeaders() });
+    }
 
     const data =
       await cached<BootstrapPayload>(

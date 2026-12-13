@@ -1,3 +1,4 @@
+import { serving } from '@/wiki/lib/publicationConfig';
 import { withTx } from '@/wiki/lib/db';
 import { deleteDocumentsUsing } from '@/wiki/lib/documentMutation';
 // app/api/documents/route.ts
@@ -157,7 +158,8 @@ export async function GET(req: NextRequest) {
   // 일반 사용자 요청은 기존 공유 캐시를 계속 사용합니다.
   const bypassMetadataCache =
     searchParams.has('ts') ||
-    searchParams.get('fresh') === '1';
+    searchParams.get('fresh') === '1' ||
+    (searchParams.get('readerDefault') === '1' && !serving('document'));
 
   // 문서 목록에는 본문이 없으므로 기존 목록 캐시를 유지합니다.
   if (searchParams.get('list') === '1') {
@@ -411,7 +413,9 @@ export async function GET(req: NextRequest) {
       });
     }
 
-    const data = await getCachedDocumentById(Number(documentId));
+    const data = bypassMetadataCache && serving('document')
+      ? await getDocumentByIdFresh(Number(documentId))
+      : await getCachedDocumentById(Number(documentId));
 
     if (!data) {
       return new NextResponse(null, {

@@ -30,6 +30,12 @@ export function managedImageHostnames(): string[] {
   return Array.from(managedHosts);
 }
 
+export function isManagedImageObjectKey(key: string): boolean {
+  return key.startsWith('images/') &&
+    !key.split('/').some((part) => !part || part === '.' || part === '..') &&
+    !/[\\\u0000-\u001f]/.test(key);
+}
+
 export function managedImageKey(src: string): string | null {
   try {
     const url = new URL(src);
@@ -42,13 +48,7 @@ export function managedImageKey(src: string): string | null {
     )
       return null;
     const key = decodeURIComponent(url.pathname.slice(1));
-    if (
-      !key.startsWith('images/') ||
-      key.split('/').some((part) => !part || part === '.' || part === '..') ||
-      /[\\\u0000-\u001f]/.test(key)
-    )
-      return null;
-    return key;
+    return isManagedImageObjectKey(key) ? key : null;
   } catch {
     return null;
   }

@@ -8,6 +8,8 @@
 // =============================================
 
 import 'server-only';
+import { serving } from './publicationConfig';
+import { publishedValue } from './publicationReader';
 
 import {
   revalidateTag,
@@ -201,6 +203,9 @@ export async function getCachedDocumentById(
     return null;
   }
 
+  if (serving('document')) {
+    return publishedValue('document', id, () => getDocumentByIdFresh(id));
+  }
   return unstable_cache(
     async () => getDocumentByIdFresh(id),
     [DOCUMENT_DETAIL_CACHE_VERSION, String(id)],

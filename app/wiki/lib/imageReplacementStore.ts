@@ -2,6 +2,12 @@ import 'server-only';
 
 import { unstable_cache, revalidateTag } from 'next/cache';
 import { runDbRead, sql, type SQL } from './db';
+import { createHash } from 'node:crypto';
+import { getInitialPreviewImageManifest, getPreviewImageManifest } from './previewImageManifest';
+import { publicationTarget, serving } from './publicationConfig';
+import { schedulePublication } from './publicationSchedule';
+import { publishedImageParts } from './publicationReader';
+import { readImagePart } from './publicationSources';
 import type { AdditionalImageStyle, ImageAliases, ImageManifest } from './imageReplacements';
 
 export const IMAGE_REPLACEMENTS_TAG = 'image:replacements:v1';
@@ -43,8 +49,40 @@ export function getCachedImageManifest(): Promise<ImageManifest> {
   return request;
 }
 
-export async function getImageManifest(): Promise<ImageManifest> {
-  try { return await getCachedImageManifest(); }
+export async function getPublishedImageManifest() {
+  if (!serving('images')) {
+    const manual = publicationTarget() ? null : await getPreviewImageManifest();
+    return manual ? { ...manual, source: 'cloudfront' } : null;
+  }
+  const { parts, fromSnapshot } = await publishedImageParts(readImagePart).catch(async () => {
+    // Broken configuration must not drop all aliases or serve an old manual preview.
+    console.error('[publication] falling back to the original image registry');
+    return { parts: [await getCachedImageManifest()], fromSnapshot: false };
+  });
+  const manifest: ImageManifest = { aliases: {}, variants: {} };
+  for (const part of parts) {
+    Object.assign(manifest.aliases, part.aliases);
+    Object.assign(manifest.variants, part.variants);
+  }
+  const digest = createHash('sha256').update(JSON.stringify(manifest)).digest('hex');
+  return { manifest, etag: '"' + digest + '"', source: fromSnapshot ? 'snapshot' : 'fallback' };
+}
+
+export async function getImageManifest(): Promise<ImageManifest & { etag?: string }> {
+  try {
+    if (serving('images')) {
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      try {
+        const ready = await Promise.race([
+          getPublishedImageManifest(),
+          new Promise<null>(resolve => { timer = setTimeout(() => resolve(null), 900); }),
+        ]);
+        return ready ? { ...ready.manifest, etag: ready.etag } : { aliases: {}, variants: {} };
+      } finally { clearTimeout(timer); }
+    }
+    if (publicationTarget()) return await getCachedImageManifest();
+    return await getInitialPreviewImageManifest() ?? await getCachedImageManifest();
+  }
   catch (error) {
     // Allows a reviewed code deployment before the additive schema is installed.
     console.error('[image:aliases] registry unavailable', error);
@@ -55,6 +93,7 @@ export async function getImageManifest(): Promise<ImageManifest> {
 export function invalidateImageAliases() {
   // A post-write refresh must not join a pre-write in-flight read.
   pendingManifest = undefined;
+  schedulePublication('images');
   revalidateTag(IMAGE_REPLACEMENTS_TAG);
 }
 
