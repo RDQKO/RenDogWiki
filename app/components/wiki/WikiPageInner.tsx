@@ -33,20 +33,13 @@ import MobileWikiNav from './MobileWikiNav';
 import WikiCategoryDrawer from './WikiCategoryDrawer';
 import WikiCategoryEdgeToggle from './WikiCategoryEdgeToggle';
 import {
-  hasDocFavorite,
-  readDocFavorites,
-  removeDocFavorite,
-  upsertDocFavorite,
-  writeDocFavorites,
-} from '@/wiki/lib/docFavorites';
-import {
   consumeNextDocViewSource,
   markNextDocViewSource,
 } from '@/wiki/lib/viewSource';
 import '@/wiki/css/wiki-final-polish.css';
 import '@/wiki/css/wiki-responsive.css';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCheck, faLink, faStar } from '@fortawesome/free-solid-svg-icons';
+import { faCheck, faLink } from '@fortawesome/free-solid-svg-icons';
 import {
   DEFAULT_WIKI_DOCUMENT_ID,
   DEFAULT_WIKI_DOCUMENT_PATH_ID,
@@ -289,7 +282,6 @@ function parseSpecial(raw?: string | null): SpecialMeta {
 export default function WikiPageInner({ user: initialUser }: Props) {
   const auth = useAuth();
   const user = auth.user ?? initialUser;
-  const [docFavorites, setDocFavorites] = useState(readDocFavorites);
 
   const [categories, setCategories] = useState<CategoryNode[]>([]);
   const [categoryIdToPathMap, setCategoryIdToPathMap] = useState<
@@ -1191,27 +1183,6 @@ export default function WikiPageInner({ user: initialUser }: Props) {
 
     window.addEventListener('pagehide', onPageHide);
     return () => window.removeEventListener('pagehide', onPageHide);
-  }, []);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-
-    setDocFavorites(readDocFavorites());
-
-    const syncFavorites = () => setDocFavorites(readDocFavorites());
-
-    const onStorage = (e: StorageEvent) => {
-      if (!e.key) return;
-      if (e.key === 'wiki:doc-favorites') syncFavorites();
-    };
-
-    window.addEventListener('storage', onStorage);
-    window.addEventListener('wiki-doc-favorites-change', syncFavorites as EventListener);
-
-    return () => {
-      window.removeEventListener('storage', onStorage);
-      window.removeEventListener('wiki-doc-favorites-change', syncFavorites as EventListener);
-    };
   }, []);
 
   const docReqIdRef = useRef(0);
@@ -2282,38 +2253,6 @@ export default function WikiPageInner({ user: initialUser }: Props) {
     [allDocuments, selectedDocId],
   );
 
-  const currentDocFavorited = useMemo(() => {
-    if (!selectedDocId) return false;
-    return hasDocFavorite(docFavorites, selectedDocId);
-  }, [docFavorites, selectedDocId]);
-
-  const handleToggleCurrentDocFavorite = () => {
-    if (!selectedDocId || !selectedDocTitle) return;
-
-    const href = createWikiDocumentHref(selectedDocId);
-
-    const nextFavorites = currentDocFavorited
-      ? removeDocFavorite(docFavorites, selectedDocId)
-      : upsertDocFavorite(docFavorites, {
-          id: selectedDocId,
-          title: selectedDocTitle,
-          href,
-          emoji: '⭐',
-          icon: currentDoc?.icon ?? null,
-          updatedAt: currentDoc?.updated_at ?? null,
-        });
-
-    setDocFavorites(nextFavorites);
-    writeDocFavorites(nextFavorites);
-
-    if (typeof document !== 'undefined') {
-      const activeEl = document.activeElement;
-      if (activeEl instanceof HTMLElement) {
-        activeEl.blur();
-      }
-    }
-  };
-
   const isFaq = specialMeta?.kind === 'faq';
 
   type WikiRefKind = 'quest' | 'npc' | 'qna';
@@ -2783,7 +2722,7 @@ export default function WikiPageInner({ user: initialUser }: Props) {
                       <button
                         type="button"
                         className={
-                          'wiki-doc-title-action-btn wiki-doc-link-btn' +
+                          'wiki-doc-link-btn' +
                           (copiedDocLink ? ' wiki-doc-link-btn--copied' : '')
                         }
                         onClick={handleCopyDocLink}
@@ -2791,20 +2730,6 @@ export default function WikiPageInner({ user: initialUser }: Props) {
                         aria-label="문서 링크 복사"
                       >
                         <FontAwesomeIcon icon={copiedDocLink ? faCheck : faLink} />
-                      </button>
-
-                      <button
-                        type="button"
-                        className={
-                          'wiki-doc-title-action-btn wiki-doc-favorite-btn' +
-                          (currentDocFavorited ? ' wiki-doc-favorite-btn--active' : '')
-                        }
-                        onClick={handleToggleCurrentDocFavorite}
-                        title={currentDocFavorited ? '즐겨찾기 해제' : '즐겨찾기 추가'}
-                        aria-label={currentDocFavorited ? '즐겨찾기 해제' : '즐겨찾기 추가'}
-                        aria-pressed={currentDocFavorited}
-                      >
-                        <FontAwesomeIcon icon={faStar} />
                       </button>
                     </h2>
                   </div>
@@ -3079,54 +3004,6 @@ export default function WikiPageInner({ user: initialUser }: Props) {
           width: 24px;
           height: 24px;
           image-rendering: pixelated;
-        }
-
-        .wiki-doc-title-action-btn {
-          width: 22px;
-          height: 22px;
-          margin-left: 6px;
-          display: grid;
-          place-items: center;
-          border: none;
-          border-radius: 50%;
-          background: transparent;
-          color: #9ca3af;
-          font-size: 13px;
-          opacity: 0.6;
-          cursor: pointer;
-          transition: all 0.15s ease;
-        }
-
-        .wiki-doc-title-wrap:hover .wiki-doc-title-action-btn,
-        .wiki-doc-title-wrap:focus-within .wiki-doc-title-action-btn {
-          opacity: 1;
-          pointer-events: auto;
-        }
-
-        .wiki-doc-link-btn:hover {
-          background: #eef2ff;
-          color: #4f46e5;
-        }
-
-        .wiki-doc-link-btn--copied {
-          background: #dcfce7;
-          color: #16a34a;
-          opacity: 1;
-          pointer-events: auto;
-        }
-
-        .wiki-doc-favorite-btn {
-          font-size: 14px;
-        }
-
-        .wiki-doc-favorite-btn:hover {
-          background: #fff7ed;
-          color: #f59e0b;
-        }
-
-        .wiki-doc-favorite-btn--active {
-          background: #fff7ed;
-          color: #f59e0b;
         }
 
         .wiki-paged-section {

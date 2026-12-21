@@ -6,7 +6,7 @@
  * - 문서 최상단 제목 영역
  * - 문서 제목 텍스트
  * - 문서 제목 이미지/이모지 아이콘
- * - 제목 옆 링크 복사/즐겨찾기 버튼
+ * - 제목 옆 링크 복사 버튼
  *
  * 본문 Heading과 오른쪽 목차에는 적용하지 않는다.
  * ============================================= */
@@ -30,10 +30,10 @@
   min-width: 0;
   min-height: 68px !important;
   align-items: center !important;
-  gap: 12px !important;
+  gap: 8px !important;
   box-sizing: border-box;
   margin: 12px 0 26px !important;
-  padding: 10px 14px 10px 11px !important;
+  padding: 10px 6px 10px 11px !important;
   overflow: visible;
   color: var(--wiki-chrome-text, #18231b) !important;
   background:
@@ -176,17 +176,15 @@
   filter: none !important;
 }
 
-/* ===== 제목 옆 기존 기능 버튼 ===== */
+/* ===== 문서 링크 복사 ===== */
 :is(#rdwiki-page, #wiki-scroll-root)
   .wiki-content-title.wiki-content-title-row
-  > button,
-:is(#rdwiki-page, #wiki-scroll-root)
-  .wiki-content-title.wiki-content-title-row
-  > [role='button'] {
+  > .wiki-doc-link-btn {
   display: inline-grid;
-  flex: 0 0 30px;
-  width: 30px;
+  flex: 0 0 26px;
+  width: 26px;
   height: 30px;
+  font-size: 13px;
   margin: 0 !important;
   padding: 0 !important;
   place-items: center;
@@ -199,18 +197,25 @@
   box-shadow: none !important;
   cursor: pointer;
   transition:
+    opacity 0.15s ease,
     color 0.15s ease,
     background-color 0.15s ease,
     border-color 0.15s ease,
     transform 0.15s ease;
 }
 
+/* 버튼 자리를 유지하고 터치 화면에서는 항상 표시한다. */
+@media (hover: hover) and (pointer: fine) {
+  .wiki-content-title-row:not(:hover)
+    > .wiki-doc-link-btn:not(:focus-visible):not(.wiki-doc-link-btn--copied) {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
 :is(#rdwiki-page, #wiki-scroll-root)
   .wiki-content-title.wiki-content-title-row
-  > button:hover,
-:is(#rdwiki-page, #wiki-scroll-root)
-  .wiki-content-title.wiki-content-title-row
-  > [role='button']:hover {
+  > .wiki-doc-link-btn:is(:hover, .wiki-doc-link-btn--copied) {
   color: var(--wiki-chrome-accent-strong, #327b42) !important;
   background: var(--wiki-chrome-hover, #f0f8ed) !important;
   border-color:
@@ -220,10 +225,7 @@
 
 :is(#rdwiki-page, #wiki-scroll-root)
   .wiki-content-title.wiki-content-title-row
-  > button:focus-visible,
-:is(#rdwiki-page, #wiki-scroll-root)
-  .wiki-content-title.wiki-content-title-row
-  > [role='button']:focus-visible {
+  > .wiki-doc-link-btn:focus-visible {
   outline: 3px solid rgba(77, 155, 92, 0.16) !important;
   outline-offset: 1px;
 }
@@ -288,11 +290,7 @@
 :root[data-theme='dark']
   :is(#rdwiki-page, #wiki-scroll-root)
   .wiki-content-title.wiki-content-title-row
-  > button:focus-visible,
-:root[data-theme='dark']
-  :is(#rdwiki-page, #wiki-scroll-root)
-  .wiki-content-title.wiki-content-title-row
-  > [role='button']:focus-visible {
+  > .wiki-doc-link-btn:focus-visible {
   outline-color:
     color-mix(
       in srgb,
@@ -333,7 +331,7 @@
     border-radius: 9px !important;
   }
   :is(#rdwiki-page, #wiki-scroll-root) .wiki-content-title-row .wiki-doc-icon-emoji { font-size: 28px !important; }
-  :is(#rdwiki-page, #wiki-scroll-root) .wiki-content-title.wiki-content-title-row > button {
+  :is(#rdwiki-page, #wiki-scroll-root) .wiki-content-title.wiki-content-title-row > .wiki-doc-link-btn {
     flex-basis: 28px;
     width: 28px;
     height: 32px;
