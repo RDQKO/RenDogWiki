@@ -444,6 +444,22 @@ export default function HamburgerMenu({
               </div>
             </section>
 
+            <div className={styles.menuSection}>
+              <Link href="/calc" prefetch={false} className={styles.menuItem} onClick={onClose}>
+                <span className={styles.menuIcon} aria-hidden="true">
+                  <svg viewBox="0 0 24 24">
+                    <rect x="4" y="2" width="16" height="20" rx="3" />
+                    <path d="M8 6h8v3H8zM8 13h1m3 0h1m3 0v5m-8 0h1m3 0h1" />
+                  </svg>
+                </span>
+                <span className={styles.menuText}>
+                  <strong>렌독 계산기</strong>
+                  <span>강화석 환산, 초월 비용, 사냥 효율 등</span>
+                </span>
+                <span className={styles.menuArrow} aria-hidden="true"><ArrowIcon /></span>
+              </Link>
+            </div>
+
             {effectiveLoggedIn && canManage && roleLoaded && (
               <section className={styles.menuSection} aria-labelledby="manage-menu-heading">
                 <div className={styles.sectionHeading}>

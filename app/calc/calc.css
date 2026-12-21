@@ -1,0 +1,693 @@
+.rdc {
+  min-height: 100dvh;
+  color: var(--rd-ink);
+  background: var(--background);
+  font:
+    16px/1.55 'NanumSquareRound',
+    system-ui,
+    sans-serif;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.rdc :where(h1, h2, h3, .rc-brand) {
+  font-family: 'RDWikiDisplay', 'NanumSquareNeo', sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1.3;
+}
+.rdc :where(button, select, input) {
+  font: inherit;
+  color: inherit;
+  min-width: 0;
+}
+.rdc button:disabled {
+  opacity: 0.47;
+  cursor: default;
+}
+.rdc :where(button:not(:disabled), select) {
+  cursor: pointer;
+}
+.rdc :where(button, a) {
+  transition:
+    color 0.16s,
+    background-color 0.16s,
+    border-color 0.16s;
+}
+.rc-header {
+  background: var(--rd-panel);
+  border-bottom: 1px solid var(--rd-line);
+}
+.rc-nav,
+.rc-line,
+.rc-tools,
+.rc-brand,
+.rc-nav nav,
+.rc-step,
+.rc-check,
+.rc-tabs,
+.rc-editname,
+.rc-edits,
+.rc-picture {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.rc-nav,
+.rc-main {
+  width: min(1060px, calc(100% - 56px));
+  margin: auto;
+}
+.rc-nav {
+  justify-content: space-between;
+  min-height: 70px;
+  font-weight: 800;
+  font-size: 15px;
+}
+.rc-brand {
+  color: var(--rd-brand-strong);
+  font-size: 24px;
+  gap: 8px;
+  letter-spacing: -1px;
+}
+.rc-nav nav {
+  gap: clamp(14px, 1.7vw, 27px);
+}
+.rc-nav nav a {
+  display: block;
+  position: relative;
+  padding: 24px 0 22px;
+  white-space: nowrap;
+}
+.rc-nav nav a[aria-current]:after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--rd-brand);
+}
+.rc-nav nav a[aria-current],
+.rc-nav a:hover,
+.rc-actions button:hover,
+.rc-main .rc-line a:hover {
+  color: var(--rd-brand-strong);
+}
+.rc-tools,
+.rc-line a,
+.rc-actions {
+  font-size: 14px;
+  color: var(--rd-ink-2);
+  font-weight: 700;
+}
+.rc-tools select {
+  background: var(--rd-panel-soft);
+  padding: 5px;
+  border: 1px solid var(--rd-line);
+  border-radius: 8px;
+}
+.rc-tools .wiki-theme-switch {
+  font-size: 12px;
+}
+.rc-main {
+  padding: 30px 0 64px;
+}
+.rc-banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 18px;
+  aspect-ratio: 3.9;
+  background: url('/calc/workshop.webp') center 57% / cover;
+  color: #13361e;
+}
+.rc-banner:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, #eff9ffde, rgba(240, 250, 255, 0.79) 22%, transparent 57%);
+}
+.rc-banner > div {
+  padding: 0 5.5%;
+}
+.rc-banner h1 {
+  font-size: clamp(36px, 4.2vw, 53px);
+  letter-spacing: -0.055em;
+}
+.rc-banner p {
+  margin-top: 12px;
+  font-size: 18px;
+  line-height: 1.55;
+  font-weight: 800;
+}
+:root[data-theme='dark'] .rc-banner {
+  color: #fff;
+}
+:root[data-theme='dark'] .rc-banner:before {
+  background: linear-gradient(90deg, #111f23ed, rgba(15, 31, 36, 0.63) 33%, rgba(15, 31, 36, 0.2) 72%);
+}
+.rc-line {
+  justify-content: space-between;
+}
+.rc-heading {
+  margin: 34px 0 16px;
+}
+.rdc h2 {
+  font-size: 21px;
+}
+.rc-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+}
+.rc-cards > a,
+.rc-panel {
+  border: 1px solid var(--rd-line);
+  background: var(--rd-panel);
+  border-radius: 15px;
+  box-shadow: 0 2px 5px #182e1c08;
+}
+.rc-cards > a {
+  overflow: hidden;
+  transition:
+    box-shadow 0.2s,
+    border-color 0.2s;
+}
+.rc-art {
+  aspect-ratio: 3;
+  background-position: center;
+  background-size: cover;
+}
+.rc-cards > a:hover {
+  border-color: var(--rd-brand);
+  box-shadow: var(--rd-shadow-card);
+}
+.rc-cardtext {
+  padding: 17px 19px 20px;
+}
+.rc-cardtext h3 {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 19px;
+}
+.rc-cardtext h3 span {
+  font-family: system-ui;
+  color: var(--rd-brand-strong);
+  font-size: 19px;
+}
+.rc-cardtext p,
+.rc-note,
+.rc-actions,
+.rc-number p,
+.rc-row small {
+  font-size: 14px;
+  color: var(--rd-ink-3);
+  font-weight: 700;
+}
+.rc-cardtext p {
+  margin-top: 6px;
+  line-height: 1.6;
+}
+.rc-title,
+.rc-body {
+  max-width: 950px;
+  margin: auto;
+}
+.rc-title {
+  margin: 12px auto 10px;
+}
+.rc-title h1 {
+  font-size: 30px;
+}
+.rc-actions {
+  margin-bottom: 17px;
+}
+.rc-grid,
+.rc-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1.53fr) minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+.rc-panel {
+  padding: 23px;
+  min-width: 0;
+}
+.rc-panel > .rc-line:first-child {
+  min-height: 36px;
+  margin-bottom: 14px;
+}
+.rc-panel h2 {
+  font-size: 19px;
+}
+.rc-result {
+  position: sticky;
+  top: 16px;
+}
+.rc-result .rc-panel {
+  border-color: var(--rd-brand-border);
+  background: var(--rd-panel-soft);
+}
+.rc-number {
+  padding: 16px 0 22px;
+  text-align: center;
+  line-height: 1.4;
+}
+.rc-number strong {
+  display: block;
+  font-size: 34px;
+  letter-spacing: -0.03em;
+  color: var(--rd-brand-strong);
+  font-weight: 900;
+}
+.rc-number p {
+  margin-top: 6px;
+}
+.rc-stat,
+.rc-item,
+.rc-row,
+.rc-formula,
+.rc-editrow {
+  padding: 10px 0;
+  border-top: 1px solid var(--rd-line);
+  font-weight: 700;
+}
+.rc-stat > span,
+.rc-item > span,
+.rc-row > span {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.rc-stat b {
+  font-weight: 900;
+}
+.rc-icon {
+  height: 32px;
+  width: 32px;
+  flex: none;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.rc-main :where(input:not([type='checkbox']), select) {
+  width: 100%;
+  border: 1px solid var(--rd-line-strong);
+  border-radius: 8px;
+  background: var(--rd-panel);
+  color: var(--rd-ink);
+  height: 40px;
+  padding: 6px 10px;
+  font-size: 15px;
+  font-weight: 700;
+}
+.rc-main input[type='number'] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+.rc-main input::-webkit-inner-spin-button {
+  appearance: none;
+}
+.rc-main input[aria-invalid='true'] {
+  border-color: var(--rd-danger);
+}
+.rc-item > input,
+.rc-row > input {
+  max-width: 125px;
+  text-align: right;
+}
+.rc-main input::placeholder {
+  color: var(--muted-2);
+  font-weight: 500;
+}
+.rc-step,
+.rc-tabs {
+  gap: 3px;
+  border: 1px solid var(--rd-line);
+  border-radius: 10px;
+  background: var(--rd-panel-soft);
+  padding: 3px;
+}
+.rc-step input {
+  width: 87px;
+  text-align: center;
+  height: 34px;
+}
+.rc-step button,
+.rc-formula button,
+.rc-edits button {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 7px;
+  font-size: 21px;
+}
+.rc-step button:hover,
+.rc-tabs button[aria-pressed='true'],
+.rc-btn:hover,
+.rc-list button:hover,
+.rc-list button[aria-current='true'] {
+  background: var(--rd-brand-soft);
+  color: var(--rd-brand-strong);
+}
+.rc-tabs button,
+.rc-btn,
+.rc-primary {
+  padding: 7px 12px;
+  line-height: 1.3;
+  border-radius: 7px;
+  font-weight: 800;
+  font-size: 14px;
+}
+.rc-btn {
+  background: var(--rd-panel);
+  border: 1px solid var(--rd-brand-border);
+  color: var(--rd-brand-strong);
+}
+.rc-primary {
+  background: var(--rd-btn-primary-bg);
+  color: var(--rd-btn-primary-fg);
+  padding: 12px 18px;
+}
+.rc-formula,
+.rc-row,
+.rc-pair,
+.rc-stones,
+.rc-editrow {
+  display: grid;
+  gap: 10px;
+  align-items: center;
+}
+.rc-formula {
+  grid-template-columns: 1fr 1.6fr auto 1fr 30px;
+}
+.rc-row {
+  grid-template-columns: 1fr 115px;
+}
+.rc-row small {
+  display: block;
+}
+.rc-custom {
+  grid-template-columns: 1fr 72px 100px 24px;
+}
+.rc-pair {
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.rc-field,
+.rc-edits label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--rd-ink-2);
+  font-weight: 800;
+  margin: 6px 0 13px;
+  min-width: 0;
+}
+.rc-check {
+  margin: 12px 0 4px;
+  font-size: 15px;
+  gap: 7px;
+  font-weight: 700;
+}
+.rc-check input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--rd-brand);
+}
+.rc-note {
+  margin: 14px 0;
+  line-height: 1.7;
+}
+.rc-note:last-child {
+  margin-bottom: 0;
+}
+.rc-stones {
+  grid-template-columns: repeat(5, 1fr);
+  padding: 15px 4px;
+  background: var(--rd-panel-soft);
+  border-radius: 12px;
+  margin: 6px 0 16px;
+}
+.rc-stones > div {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 2px;
+}
+.rc-stones span,
+.rc-edits label {
+  font-size: 13px;
+}
+.rc-stones b {
+  font-size: 18px;
+}
+.rc-error {
+  color: var(--danger-fg);
+  font-weight: 700;
+  margin-top: 10px;
+}
+.rc-editor {
+  grid-template-columns: 255px minmax(0, 1fr);
+  min-width: 0;
+  margin-top: 20px;
+}
+.rc-list {
+  display: grid;
+  margin-top: 14px;
+  max-height: 60vh;
+  overflow: auto;
+}
+.rc-list button {
+  text-align: left;
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 800;
+}
+.rc-editrow {
+  grid-template-columns: 1fr auto;
+}
+.rc-edits {
+  gap: 6px;
+}
+.rc-edits input {
+  width: 83px;
+}
+.rc-picture {
+  gap: 3px;
+}
+.rc-picture button:first-child {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--rd-line-strong);
+  width: 43px;
+  height: 43px;
+  border-radius: 8px;
+}
+.rc-picture .rc-icon + span {
+  display: none;
+}
+.rc-save {
+  margin-top: 20px;
+}
+.rc-editor [role='status'] {
+  margin-top: 15px;
+}
+@media (max-width: 1020px) {
+  .rc-nav {
+    flex-wrap: wrap;
+    padding-top: 13px;
+    gap: 0;
+  }
+  .rc-nav nav {
+    order: 3;
+    width: 100%;
+    overflow: auto;
+    gap: 24px;
+    scrollbar-width: none;
+  }
+  .rc-nav nav a {
+    padding: 13px 0;
+  }
+  .rc-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rc-editor {
+    grid-template-columns: 1fr;
+  }
+  .rc-list {
+    max-height: 155px;
+  }
+}
+@media (max-width: 760px) {
+  .rc-main,
+  .rc-nav {
+    width: calc(100% - 32px);
+  }
+  .rc-main {
+    padding-top: 18px;
+  }
+  .rc-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .rc-panel {
+    padding: 17px;
+  }
+  .rc-title h1 {
+    font-size: 25px;
+  }
+  .rc-banner {
+    aspect-ratio: 2.6;
+  }
+  .rc-banner p {
+    font-size: 15px;
+  }
+  .rc-editrow {
+    grid-template-columns: 1fr;
+  }
+  .rc-edits {
+    justify-content: flex-end;
+  }
+  .rc-result {
+    position: static;
+  }
+}
+@media (max-width: 560px) {
+  .rc-brand {
+    font-size: 20px;
+    gap: 4px;
+  }
+  .rc-brand svg {
+    width: 21px;
+  }
+  .rc-tools {
+    gap: 8px;
+    font-size: 13px;
+  }
+  .rc-tools select {
+    padding: 3px;
+    width: 61px;
+  }
+  .rc-nav nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+    text-align: center;
+    font-size: 14px;
+    padding: 6px 0;
+  }
+  .rc-nav nav a {
+    padding: 9px 0;
+    border-radius: 8px;
+  }
+  .rc-nav nav a[aria-current] {
+    background: var(--rd-soft, rgba(72, 161, 82, 0.12));
+  }
+  .rc-nav nav a[aria-current]:after {
+    display: none;
+  }
+  .rc-banner {
+    aspect-ratio: 1.95;
+    background-position: 65% center;
+    border-radius: 13px;
+  }
+  .rc-banner:before {
+    background: linear-gradient(90deg, #f1fbffeb, rgba(240, 250, 255, 0.78) 29%, transparent 77%);
+  }
+  .rc-banner h1 {
+    font-size: 29px;
+  }
+  .rc-banner p {
+    font-size: 13px;
+    max-width: 148px;
+    margin-top: 8px;
+  }
+  .rc-heading {
+    margin: 23px 0 12px;
+  }
+  .rc-cards {
+    gap: 11px;
+  }
+  .rc-art {
+    aspect-ratio: 2;
+    background-position: 70% center;
+  }
+  .rc-cardtext {
+    padding: 11px 12px 14px;
+  }
+  .rc-cardtext h3,
+  .rc-cardtext h3 span {
+    font-size: 16px;
+  }
+  .rc-cardtext p {
+    font-size: 12.5px;
+  }
+  .rc-line,
+  .rc-formula,
+  .rc-row {
+    gap: 6px;
+  }
+  .rc-step input {
+    width: 65px;
+  }
+  .rc-step button {
+    width: 29px;
+  }
+  .rc-item > input {
+    max-width: 95px;
+  }
+  .rc-icon {
+    width: 26px;
+    height: 26px;
+  }
+  .rc-item,
+  .rc-stat,
+  .rc-row {
+    font-size: 14px;
+  }
+  .rc-formula {
+    grid-template-columns: 1fr 1.6fr auto 0.9fr 24px;
+  }
+  .rc-custom {
+    grid-template-columns: minmax(0, 1fr) 48px 75px 20px;
+  }
+  .rc-main :where(input:not([type='checkbox']), select) {
+    padding: 6px;
+    font-size: 16px;
+  }
+  .rc-tabs button {
+    font-size: 13px;
+    padding: 7px;
+  }
+  .rc-edits input {
+    width: 100%;
+  }
+}
+@media (max-width: 370px) {
+  .rc-tools {
+    flex-wrap: wrap;
+  }
+  .rc-cardtext h3 span {
+    display: none;
+  }
+  .rc-item .rc-icon {
+    display: none;
+  }
+  .rc-brand {
+    font-size: 18px;
+  }
+  .rc-panel {
+    padding: 12px;
+  }
+  .rc-nav .wiki-theme-switch {
+    transform: scale(0.86);
+  }
+}

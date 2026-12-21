@@ -1,0 +1,157 @@
+'use client';
+import { useState } from 'react';
+import {
+  type Entry,
+  periods,
+  problem,
+  fixed,
+  price,
+  chance,
+  newEntry,
+  newRow,
+  estimate,
+} from '../_lib/engine';
+import { Panel, Select, StoneInput, Icon, Note, Result, Stat, Num, fmt } from './shared';
+export default function Collection({ entries, box }: { entries: Entry[]; box: boolean }) {
+  const [period, filter] = useState('전체');
+  const visible = period === '전체' ? entries : entries.filter((e) => e.period === period);
+  const [custom, change] = useState(newEntry('package'));
+  const [index, setIndex] = useState(box || entries.length ? 0 : -1);
+  const [costs, edit] = useState<Record<string, string>>({});
+  const manual = index === -1;
+  const entry = manual ? custom : visible[index];
+  if (!entry) return <p>등록된 상자가 없습니다.</p>;
+  const { rows } = entry;
+  const names = visible.map((e) => e.name);
+  if (!box) names.unshift('직접 구성');
+  const error = problem(entry, box);
+  const values = rows.map((r, i) => fixed(r.name) ?? price(costs[i] || ''));
+  const total = !error && values.every((v) => v !== null) ? estimate(entry, values as number[], box) : null;
+  const update = (i: number, p: Partial<(typeof rows)[number]>) =>
+    change({ ...custom, rows: rows.map((r, j) => (i === j ? { ...r, ...p } : r)) });
+  return (
+    <div className="rc-grid">
+      <Panel title={box ? '개봉 보상' : '패키지 구성'} action={<Icon name={entry.name} url={entry.image} />}>
+        {!box && entries.length > 0 && (
+          <Select
+            label="구매 구분"
+            options={['전체', ...periods.filter((p) => entries.some((e) => e.period === p))]}
+            value={period}
+            onChange={(s) => {
+              filter(s);
+              setIndex(0);
+              edit({});
+            }}
+          />
+        )}
+        <Select
+          label={box ? '상자·주머니' : '패키지'}
+          options={names}
+          value={manual ? '직접 구성' : entry.name}
+          onChange={(s) => {
+            setIndex(names.indexOf(s) - (box ? 0 : 1));
+            edit({});
+          }}
+        />
+        {manual ? (
+          <label className="rc-field">
+            판매 가격 (RP)
+            <Num
+              label="판매 가격"
+              n={custom.rp || NaN}
+              max={100000000}
+              set={(rp) => change({ ...custom, rp })}
+            />
+          </label>
+        ) : (
+          !box && <Stat name={entry.period + ' · 판매 가격'} value={fmt(entry.rp!) + ' RP'} />
+        )}
+        <Note />
+        {rows.map((r, i) => {
+          const auto = fixed(r.name) !== null;
+          return (
+            <div key={i} className={'rc-row ' + (manual ? 'rc-custom' : '')}>
+              {manual ? (
+                <>
+                  <input
+                    placeholder="구성품 이름"
+                    aria-label={'구성품 ' + (i + 1)}
+                    value={r.name}
+                    onChange={(e) => update(i, { name: e.target.value })}
+                  />
+                  <Num n={r.min} label={'수량 ' + (i + 1)} set={(v) => update(i, { min: v, max: v })} />
+                </>
+              ) : (
+                <span>
+                  <Icon name={r.name} url={r.image} />
+                  <span>
+                    {r.name}
+                    <small>
+                      × {r.min}
+                      {r.max !== r.min ? '~' + r.max : ''}
+                      {box ? '　' + (entry.equal ? '균등 · ' : '') + fmt(chance(entry, r)) + '%' : ''}
+                    </small>
+                  </span>
+                </span>
+              )}
+              {auto ? (
+                <small>자동 환산</small>
+              ) : (
+                <StoneInput
+                  label={(r.name || '구성품') + ' 단가 ' + (i + 1)}
+                  value={costs[i] || ''}
+                  set={(v) => edit({ ...costs, [i]: v })}
+                />
+              )}
+              {manual && (
+                <button
+                  aria-label={'구성품 삭제 ' + (i + 1)}
+                  disabled={rows.length === 1}
+                  onClick={() => {
+                    change({ ...custom, rows: rows.filter((_, j) => i !== j) });
+                    edit(
+                      Object.fromEntries(
+                        rows
+                          .map((_, j) => costs[j])
+                          .filter((_, j) => i !== j)
+                          .map((v, j) => [j, v]),
+                      ),
+                    );
+                  }}
+                >
+                  ×
+                </button>
+              )}
+            </div>
+          );
+        })}
+        {manual && (
+          <button
+            className="rc-btn"
+            disabled={rows.length >= 100}
+            onClick={() => change({ ...custom, rows: [...rows, newRow()] })}
+          >
+            ＋ 구성품 추가
+          </button>
+        )}
+      </Panel>
+      <Result
+        total={total}
+        label={box ? '개봉 1회 기댓값' : '구성품 총가치'}
+        why={error || '미입력 또는 잘못된 단가 ' + values.filter((v) => v === null).length + '개'}
+      >
+        {!box && (
+          <Stat
+            name="1,000 RP당 1강"
+            value={total !== null ? fmt(Math.floor((total * 1000) / entry.rp!)) + '개' : '—'}
+          />
+        )}
+        <p className="rc-note">
+          {box
+            ? '수량 범위의 평균과 보상 확률을 곱해 합산한 뒤 소수점을 버립니다.'
+            : '직접 구성한 패키지는 현재 화면에서만 사용합니다.'}
+        </p>
+      </Result>
+    </div>
+  );
+}

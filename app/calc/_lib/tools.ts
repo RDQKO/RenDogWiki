@@ -1,0 +1,48 @@
+export const tools = [
+  {
+    id: 'stone',
+    name: '강화석',
+    title: '강화석 계산기',
+    desc: '여러 단계의 강화석을 합치거나 차감합니다.',
+    art: 'prices',
+  },
+  {
+    id: 'transcend',
+    name: '초월 비용',
+    title: '초월 비용',
+    desc: '무기별 초월석 수량과 시도 비용을 계산합니다.',
+    art: 'growth',
+    wiki: 188,
+  },
+  {
+    id: 'hunt',
+    name: '사냥 효율',
+    title: '사냥 효율',
+    desc: '사냥 시간에 따른 전리품과 수익을 비교합니다.',
+    art: 'content',
+    wiki: 222,
+  },
+  {
+    id: 'barter',
+    name: '거불 해제',
+    title: '거래 불가 해제',
+    desc: '최초의 정수 조합부터 해제까지 비용을 계산합니다.',
+    art: 'trading',
+    wiki: 285,
+  },
+  {
+    id: 'package',
+    name: '패키지 효율',
+    title: '패키지 효율',
+    desc: '구성품의 총가치와 1,000 RP당 효율을 확인합니다.',
+    art: 'collection',
+    wiki: 319,
+  },
+  {
+    id: 'box',
+    name: '상자·주머니',
+    title: '상자·주머니',
+    desc: '보상 확률과 수량으로 개봉 기댓값을 구합니다.',
+    art: 'items',
+  },
+] as const;

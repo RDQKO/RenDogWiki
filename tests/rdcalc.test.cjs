@@ -1,0 +1,88 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const ts = require('typescript');
+const { PGlite } = require('@electric-sql/pglite');
+const root = path.join(__dirname, '../app/calc/_lib');
+const calc = {};
+new Function(
+  'exports',
+  ts.transpileModule(fs.readFileSync(path.join(root, 'engine.ts'), 'utf8'), {
+    compilerOptions: { target: ts.ScriptTarget.ES2017, module: ts.ModuleKind.CommonJS },
+  }).outputText,
+)(calc);
+const mob = require('../app/calc/_lib/mob.json');
+const weapons = require('../app/calc/_lib/weapon.json');
+const boxes = require('../app/calc/_lib/box.json');
+
+test('RDCalc stone roundtrip including two-digit and large top levels', () => {
+  for (const n of [0, 1, 4, 69, 35840, 262144, 2621440, 3245678, 51234568, Number.MAX_SAFE_INTEGER])
+    assert.equal(calc.price(calc.compact(n)), n);
+  assert.equal(calc.price('7162'), 6144);
+  assert.equal(calc.price('10:129312'), 12 * 4 ** 9 + 3 * 4 ** 8 + 2);
+  assert.equal(calc.price('71~7161'), null);
+  assert.equal(calc.price(''), null);
+  assert.equal(calc.fixed('7강 강화석'), 4096);
+  assert.equal(calc.fixed('7강 강화석 주머니'), null);
+});
+test('RDCalc consumption, two success rolls and hunt floor rules', () => {
+  const w = weapons.find((x) => x.name === '가디언');
+  assert.deepEqual(w.stones, [0, 1, 3, 0, 1]);
+  assert.equal(
+    calc.compact(
+      calc.price('7162') +
+        w.stones.reduce((s, n, i) => s + n * calc.price(['71', '71', '7163', '7163', '71'][i]), 0),
+    ),
+    '8263',
+  );
+  assert.deepEqual(calc.barter(32, 96, 5), { recipe: 448, essence: 1493, attempt: 7465, expected: 24883 });
+  assert.equal(calc.hunt(mob[0], 60, 1, 2).total, 450);
+  for (const m of mob) assert.ok(calc.price(String(m.item)) && calc.price(String(m.rare)) !== null);
+});
+test('RDCalc retains original box rows and flags invalid probability, including missing valuations', () => {
+  assert.equal(boxes.length, 19);
+  assert.equal(boxes.flatMap((x) => x.rows).length, 197);
+  assert.deepEqual(
+    boxes.filter((e) => calc.problem(e, true)).map((e) => e.name),
+    ['공허의 혼'],
+  );
+  assert.equal(calc.chanceTotal(boxes.find((e) => e.name === '공허의 혼')), 105.5);
+  const e = boxes.find((e) => e.name === '황금 강화석 주머니');
+  assert.equal(
+    calc.estimate(
+      e,
+      e.rows.map((r) => calc.fixed(r.name)),
+      true,
+    ),
+    1264,
+  );
+  assert.equal(calc.estimate({ rows: [{ min: 3, max: 3 }] }, [1024], false), 3072);
+});
+test('RDCalc isolated migration matches static backups and has no legacy records', async () => {
+  const db = await PGlite.create();
+  try {
+    await db.exec(fs.readFileSync(path.join(__dirname, '../docs/rdcalc/20261222_init.sql'), 'utf8'));
+    assert.equal(weapons.length, 60);
+    assert.equal(mob.length, 36);
+    assert.deepEqual(
+      (
+        await db.query(
+          'select id,name,grade,array[red,yellow,green,blue,purple] as stones from rdcalc.weapon order by id',
+        )
+      ).rows,
+      weapons,
+    );
+    assert.deepEqual(
+      (
+        await db.query(
+          'select id,name,area,stack,item,rare,pocket::float8 as pocket from rdcalc.mob order by id',
+        )
+      ).rows,
+      mob,
+    );
+    assert.equal((await db.query('select * from rdcalc.catalog')).rows.length, 0);
+  } finally {
+    await db.close();
+  }
+});
