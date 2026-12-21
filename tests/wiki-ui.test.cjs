@@ -110,11 +110,10 @@ function button(text) { return [...document.querySelectorAll('button')].find(el 
 function drop(target, files) { const event = new Event('drop', { bubbles: true, cancelable: true }); Object.defineProperty(event, 'dataTransfer', { value: { files } }); target.dispatchEvent(event); }
 after(async () => { await cleanup(); dom.window.close(); });
 
-test('legacy reader URLs become ID-only and body links, heading copies and favorites retain their targets', async () => {
+test('legacy reader URLs become ID-only and the title offers only link copy, preserving heading targets', async () => {
   await cleanup();
   window.history.replaceState({}, '', '/wiki?path=34&title=미니보스&mode=마인팜');
   window.localStorage.setItem('wiki:mode', '마인팜');
-  window.localStorage.removeItem('wiki:doc-favorites');
   let params = new URLSearchParams(window.location.search), rerender;
   let copied = '';
   Object.defineProperty(window.navigator, 'clipboard', { configurable: true, value: { writeText: async value => { copied = value; } } });
@@ -172,15 +171,12 @@ test('legacy reader URLs become ID-only and body links, heading copies and favor
     assert.equal(window.location.hash, '#heading-target--0');
     await click(document.querySelector('[aria-label="문서 링크 복사"]'));
     assert.equal(copied, 'https://wiki.test/wiki?id=342#heading-target--0');
-    await click(document.querySelector('[aria-label="즐겨찾기 추가"]'));
-    const favorite = JSON.parse(window.localStorage.getItem('wiki:doc-favorites'))[0];
-    assert.equal(favorite.id, 342); assert.equal(favorite.href, '/wiki?id=342');
-    assert.equal(favorite.title, '미니보스');
+    const titleActions = document.querySelectorAll('.wiki-content-title-row button');
+    assert.deepEqual(Array.from(titleActions, button => button.getAttribute('aria-label')), ['문서 링크 복사']);
     assert.equal(window.localStorage.getItem('wiki:mode'), '마인팜', 'reader leaves saved mode preferences alone');
   } finally {
     await cleanup();
     window.HTMLElement.prototype.scrollTo = oldScroll;
-    window.localStorage.removeItem('wiki:doc-favorites');
     window.history.replaceState({}, '', '/wiki?id=74');
   }
 });
