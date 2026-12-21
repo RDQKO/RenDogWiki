@@ -86,3 +86,35 @@ test('RDCalc isolated migration matches static backups and has no legacy records
     await db.close();
   }
 });
+test('RDCalc keeps original tier colors, boundaries and copyable digits', () => {
+  assert.deepEqual(calc.segments(757760), [
+    { level: 10, text: '102' },
+    { level: 9, text: '93' },
+    { level: 8, text: '82' },
+    { level: 7, text: '71' },
+  ]);
+  assert.equal(calc.compact(757760), '102938271');
+  assert.deepEqual(calc.palette, [
+    '#5E2569',
+    '#B746F8',
+    '#F39C12',
+    '#E74C3C',
+    '#3498DB',
+    '#1ABC9C',
+    '#309C49',
+    '#F1C40F',
+    '#DDB89E',
+    '#34495E',
+  ]);
+  for (const n of [0, 1, 6144, 757760, 4 ** 9 * 100, 4 ** 9 * 101 + 17]) {
+    assert.equal(
+      calc.price(
+        calc
+          .segments(n)
+          .map((s) => s.text)
+          .join(''),
+      ),
+      n,
+    );
+  }
+});

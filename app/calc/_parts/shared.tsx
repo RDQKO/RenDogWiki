@@ -3,7 +3,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import ManagedImage from '@/components/common/ManagedImage';
 import { cdn } from '@lib/cdn';
 import assets from '../_lib/images.json';
-import { compact, price, split, levels } from '../_lib/engine';
+import { compact, price, split, levels, palette, segments, unit } from '../_lib/engine';
 const icons: Record<string, string> = assets;
 export function Icon({ name, url }: { name: string; url?: string }) {
   const key = icons[name.replace(/^\[봉인\][ _]*/, '').replace(/[ _\[\]]/g, '')];
@@ -33,6 +33,70 @@ export function Panel({
   );
 }
 export const fmt = (n: number) => n.toLocaleString('ko-KR', { maximumFractionDigits: 2 });
+export function Slot({ name, count, url }: { name: string; count?: number | string; url?: string }) {
+  return (
+    <span className="rc-slot" title={name}>
+      <Icon name={name} url={url} />
+      <span aria-hidden="true" className="rc-missing">
+        {name.trim().slice(0, 1)}
+      </span>
+      {count !== undefined && (
+        <b className="rc-count" data-long={String(count).length >= 4} aria-label={count + '개'}>
+          {count}
+        </b>
+      )}
+    </span>
+  );
+}
+export function Amount({ total }: { total: number | null }) {
+  if (total === null || !Number.isSafeInteger(total) || total < 0) return <>—</>;
+  return (
+    <>
+      {segments(total).map(({ level, text }) => (
+        <span key={level} className="rc-token" data-level={level} style={{ color: palette[10 - level] }}>
+          {text}
+        </span>
+      ))}
+    </>
+  );
+}
+function useCopy(total: number | null) {
+  const value = total === null ? '' : compact(total);
+  const [status, set] = useState('');
+  useEffect(() => {
+    if (!status) return;
+    const t = setTimeout(() => set(''), 1500);
+    return () => clearTimeout(t);
+  }, [status]);
+  async function copy() {
+    if (!value) return;
+    try {
+      await navigator.clipboard.writeText(value);
+      set('복사됨');
+    } catch {
+      set('직접 복사');
+    }
+  }
+  return { copy, status, value };
+}
+export function Extra({ name, total }: { name: string; total: number | null }) {
+  const { copy, status, value } = useCopy(total);
+  return (
+    <div className="rc-line rc-stat rc-extra">
+      <span>{name}</span>
+      <button
+        type="button"
+        disabled={!value}
+        onClick={copy}
+        title={name + ' 복사'}
+        aria-label={name + ' ' + value + ' 복사'}
+      >
+        <Amount total={total} />
+        <small>{status || '복사'}</small>
+      </button>
+    </div>
+  );
+}
 export function Result({
   total,
   label = '합계',
@@ -46,52 +110,91 @@ export function Result({
   why?: string;
   detail?: boolean;
 }) {
-  const [copy, setCopy] = useState('');
-  const ok = total !== null && Number.isSafeInteger(total) && total >= 0;
-  const value = ok ? compact(total) : '';
-  useEffect(() => {
-    if (copy) {
-      const timer = setTimeout(() => setCopy(''), 1700);
-      return () => clearTimeout(timer);
-    }
-  }, [copy]);
+  const { copy, status, value } = useCopy(total);
+  const counts = split(value ? total! : 0);
+  const copyButton = (
+    <button className="rc-btn" disabled={!value} onClick={copy}>
+      {status || '복사'}
+    </button>
+  );
   return (
-    <aside className="rc-result">
-      <Panel
-        title={label}
-        action={
-          <button
-            className="rc-btn"
-            disabled={!ok}
-            onClick={async () => {
-              try {
-                await navigator.clipboard.writeText(value);
-                setCopy('복사됨');
-              } catch {
-                setCopy('직접 복사');
-              }
-            }}
-          >
-            {copy || '복사'}
-          </button>
-        }
-      >
-        <div className="rc-number" aria-live="polite">
-          <strong>{value || '—'}</strong>
-          <p>
-            {ok
-              ? '1강 강화석 ' + fmt(total) + '개'
-              : why || (total === null ? '필요한 값을 모두 입력하세요.' : '계산 범위를 확인하세요.')}
-          </p>
+    <aside className={'rc-result' + (detail ? ' rc-detail' : '')}>
+      <Panel title={label} action={detail ? undefined : copyButton}>
+        {detail && (
+          <>
+            <div className="rc-breakdown rc-columns">
+              <span>강화석</span>
+              <span>보유량</span>
+              <span title="전체를 해당 단계로 환산한 수량">전량 환산</span>
+            </div>
+            {levels.map((level, i) => (
+              <div key={level} className="rc-breakdown" data-empty={!counts[i]}>
+                <span>
+                  <Slot name={level + '강 강화석'} />
+                  {level}강
+                </span>
+                <b>{value ? fmt(counts[i]) : '—'}</b>
+                <span>{value ? fmt(total! / unit(level)) : '—'}</span>
+              </div>
+            ))}
+          </>
+        )}
+        <div className="rc-number" id="rdcalc-total" tabIndex={-1} aria-live="polite">
+          <div>
+            <button type="button" title="결과 복사" onClick={copy} disabled={!value}>
+              <strong>
+                <Amount total={total} />
+              </strong>
+            </button>
+            <p>
+              {value
+                ? '1강 강화석 ' + fmt(total!) + '개'
+                : why || (total === null ? '입력 대기 중' : '계산 범위를 확인하세요.')}
+            </p>
+          </div>
+          {detail && copyButton}
         </div>
-        {detail &&
-          ok &&
-          split(total).map((n, i) =>
-            n > 0 ? <Stat key={i} name={levels[i] + '강 강화석'} icon value={fmt(n) + '개'} /> : null,
-          )}
         {children}
       </Panel>
     </aside>
+  );
+}
+export function Stepper({
+  label,
+  n,
+  set,
+  min = 1,
+  max = 1000000,
+  jump = 10,
+}: {
+  label: string;
+  n: number;
+  set: (value: number) => void;
+  min?: number;
+  max?: number;
+  jump?: number;
+}) {
+  const change = (delta: number) => set(Math.max(min, Math.min(max, (n || 0) + delta)));
+  const button = (dir: number) => (
+    <button
+      type="button"
+      aria-label={label + (dir > 0 ? ' 증가' : ' 감소')}
+      title={'클릭 1개 · 우클릭 ' + jump + '개'}
+      onClick={() => change(dir)}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        change(dir * jump);
+      }}
+    >
+      {dir > 0 ? '+' : '−'}
+    </button>
+  );
+  return (
+    <span className="rc-step">
+      {button(-1)}
+      <Num label={label} n={n} set={set} min={min} max={max} />
+      {button(1)}
+    </span>
   );
 }
 export function Stat({ name, value, icon = false }: { name: string; value: ReactNode; icon?: boolean }) {
@@ -151,6 +254,7 @@ export function Num({
       step={step}
       value={Number.isFinite(n) ? n : ''}
       aria-label={label}
+      onFocus={(e) => e.currentTarget.select()}
       onChange={(e) => set(e.target.valueAsNumber)}
     />
   );
@@ -159,31 +263,49 @@ export function StoneInput({
   label,
   value,
   set,
-  placeholder = '단가',
+  signed = false,
 }: {
   label: string;
   value: string;
   set: (v: string) => void;
-  placeholder?: string;
+  signed?: boolean;
 }) {
+  const negative = signed && value.startsWith('-');
+  const raw = negative ? value.slice(1) : value;
+  const parsed = price(raw);
+  const display = parsed !== null && raw === compact(parsed) && value.length <= 10;
   return (
-    <input
-      aria-label={label}
-      autoComplete="off"
-      inputMode="text"
-      placeholder={placeholder}
-      maxLength={36}
-      value={value}
-      aria-invalid={!!value && price(value) === null}
-      onChange={(e) => set(e.target.value)}
-    />
+    <span className="rc-price">
+      <input
+        aria-label={label}
+        autoComplete="off"
+        inputMode="text"
+        maxLength={36}
+        value={value}
+        aria-invalid={!!value && parsed === null}
+        onChange={(e) => set(e.target.value)}
+      />
+      {display && (
+        <span aria-hidden="true">
+          {negative ? '−' : ''}
+          <Amount total={parsed} />
+        </span>
+      )}
+    </span>
   );
 }
 export function Note() {
   return (
-    <p className="rc-note">
-      강화석 단가를 직접 입력하세요. 7강 1개와 6강 2개는 <b>7162</b>, 비용이 없으면 <b>0</b>입니다.
-    </p>
+    <div className="rc-line rc-columns">
+      <span>아이템</span>
+      <details>
+        <summary>개당 가격</summary>
+        <p>
+          7강 1개와 6강 2개는 <Amount total={6144} />
+          로, 무료는 0으로 입력하세요.
+        </p>
+      </details>
+    </div>
   );
 }
 export function Data<T>({ kind, children }: { kind: string; children: (data: T) => ReactNode }) {

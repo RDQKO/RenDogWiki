@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { categoryImages } from '@/components/home/homeImages';
 import Link from 'next/link';
 import { tools } from '../_lib/tools';
 import Calculator from '../_parts/Calculator';
@@ -14,7 +15,10 @@ export default async function Tool({ params }: Props) {
   if (!item) notFound();
   return (
     <>
-      <div className="rc-line rc-title">
+      <div
+        className="rc-line rc-title rc-scene"
+        style={{ backgroundImage: 'url(' + categoryImages[item.art].src + ')' }}
+      >
         <h1>{item.title}</h1>
         {'wiki' in item ? (
           <Link href={'/wiki?id=' + item.wiki}>관련 문서 ↗</Link>

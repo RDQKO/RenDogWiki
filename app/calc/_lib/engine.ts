@@ -22,15 +22,33 @@ export const unit = (level: number) => 4 ** (level - 1);
 export function split(total: number) {
   return levels.map((l) => Math.floor(total / unit(l)) % (l === 10 ? Infinity : 4));
 }
-export function compact(total: number): string {
-  if (!Number.isSafeInteger(total) || total < 0) return '';
-  const ten = Math.floor(total / unit(10));
-  if (ten >= 100) return '10:' + ten + '/' + compact(total % unit(10));
-  return (
-    split(total)
-      .map((c, i) => (!c ? '' : i === 0 && c >= 10 ? '10:' + c : String(levels[i]) + c))
-      .join('') || '0'
-  );
+// RDCalc colors in descending order, 10강 to 1강.
+export const palette = [
+  '#5E2569',
+  '#B746F8',
+  '#F39C12',
+  '#E74C3C',
+  '#3498DB',
+  '#1ABC9C',
+  '#309C49',
+  '#F1C40F',
+  '#DDB89E',
+  '#34495E',
+];
+export function segments(total: number): { level: number; text: string }[] {
+  if (!Number.isSafeInteger(total) || total < 0) return [];
+  const parts = split(total).flatMap((n, i) => {
+    if (!n) return [];
+    const token = i === 0 && n >= 10 ? '10:' + n + (n >= 100 ? '/' : '') : String(levels[i]) + n;
+    return [{ level: levels[i], text: token }];
+  });
+  if (!parts.length || parts[parts.length - 1].text.endsWith('/')) parts.push({ level: 0, text: '0' });
+  return parts;
+}
+export function compact(total: number) {
+  return segments(total)
+    .map((part) => part.text)
+    .join('');
 }
 // A lone 0 is an explicit zero. Missing or invalid input must never count as free.
 export function parseStone(text: string): number | null {

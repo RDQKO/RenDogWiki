@@ -11,7 +11,7 @@ import {
   newRow,
   estimate,
 } from '../_lib/engine';
-import { Panel, Select, StoneInput, Icon, Note, Result, Stat, Num, fmt } from './shared';
+import { Panel, Select, StoneInput, Slot, Extra, Note, Result, Stat, Num, fmt } from './shared';
 export default function Collection({ entries, box }: { entries: Entry[]; box: boolean }) {
   const [period, filter] = useState('전체');
   const visible = period === '전체' ? entries : entries.filter((e) => e.period === period);
@@ -31,7 +31,10 @@ export default function Collection({ entries, box }: { entries: Entry[]; box: bo
     change({ ...custom, rows: rows.map((r, j) => (i === j ? { ...r, ...p } : r)) });
   return (
     <div className="rc-grid">
-      <Panel title={box ? '개봉 보상' : '패키지 구성'} action={<Icon name={entry.name} url={entry.image} />}>
+      <Panel
+        title={box ? '개봉 보상' : '패키지 구성'}
+        action={manual ? undefined : <Slot name={entry.name} url={entry.image} />}
+      >
         {!box && entries.length > 0 && (
           <Select
             label="구매 구분"
@@ -66,7 +69,15 @@ export default function Collection({ entries, box }: { entries: Entry[]; box: bo
         ) : (
           !box && <Stat name={entry.period + ' · 판매 가격'} value={fmt(entry.rp!) + ' RP'} />
         )}
-        <Note />
+        {manual ? (
+          <div className="rc-row rc-custom rc-columns">
+            <span>구성품</span>
+            <span>수량</span>
+            <span>개당 가격</span>
+          </div>
+        ) : (
+          <Note />
+        )}
         {rows.map((r, i) => {
           const auto = fixed(r.name) !== null;
           return (
@@ -74,7 +85,6 @@ export default function Collection({ entries, box }: { entries: Entry[]; box: bo
               {manual ? (
                 <>
                   <input
-                    placeholder="구성품 이름"
                     aria-label={'구성품 ' + (i + 1)}
                     value={r.name}
                     onChange={(e) => update(i, { name: e.target.value })}
@@ -83,14 +93,15 @@ export default function Collection({ entries, box }: { entries: Entry[]; box: bo
                 </>
               ) : (
                 <span>
-                  <Icon name={r.name} url={r.image} />
+                  <Slot name={r.name} url={r.image} count={r.min === r.max ? r.min : r.min + '~' + r.max} />
                   <span>
                     {r.name}
-                    <small>
-                      × {r.min}
-                      {r.max !== r.min ? '~' + r.max : ''}
-                      {box ? '　' + (entry.equal ? '균등 · ' : '') + fmt(chance(entry, r)) + '%' : ''}
-                    </small>
+                    {box && (
+                      <small>
+                        {entry.equal ? '균등 · ' : ''}
+                        {fmt(chance(entry, r))}%
+                      </small>
+                    )}
                   </span>
                 </span>
               )}
@@ -141,9 +152,9 @@ export default function Collection({ entries, box }: { entries: Entry[]; box: bo
         why={error || '미입력 또는 잘못된 단가 ' + values.filter((v) => v === null).length + '개'}
       >
         {!box && (
-          <Stat
-            name="1,000 RP당 1강"
-            value={total !== null ? fmt(Math.floor((total * 1000) / entry.rp!)) + '개' : '—'}
+          <Extra
+            name="1,000 RP당 효율"
+            total={total === null ? null : Math.floor((total * 1000) / entry.rp!)}
           />
         )}
         <p className="rc-note">
