@@ -18,7 +18,9 @@ export async function POST(req: Request) {
   if (!auth.ok) return reply({}, auth.status);
   try {
     const { version } = await priceSnapshot();
-    revalidatePath('/calc/data/price');
+    for (const kind of ['price', 'weapon', 'box', 'package']) {
+      revalidatePath('/calc/data/' + kind);
+    }
     return reply({ version });
   } catch {
     return reply({ error: '시세를 조회하지 못했습니다.' }, 503);
