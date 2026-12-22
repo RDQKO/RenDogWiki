@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import Prices from './Prices';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import {
@@ -131,6 +132,7 @@ export default function Editor() {
         <h1>계산기 관리</h1>
         <Link href="/manage/image">위키 이미지 관리 ↗</Link>
       </div>
+      <Prices />
       <fieldset disabled={busy} className="rc-editor">
         <Panel title="목록">
           <div className="rc-tabs">

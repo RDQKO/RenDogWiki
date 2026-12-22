@@ -8,6 +8,12 @@ export async function catalog(kind: Kind): Promise<Catalog> {
   return row ?? { entries: kind === 'box' ? boxes : [], revision: 0 };
 }
 export async function source(kind: string) {
+  if (kind === 'price') {
+    const rows = await sql`select id,name,weapon_id as "weaponId",quote,valuation,
+        to_char(quoted_at at time zone 'Asia/Seoul','YYYY-MM-DD') as date
+        from rdcalc.item where not fixed order by id`;
+    return Object.fromEntries(rows.map((r) => [r.id, r]));
+  }
   if (kind === 'weapon')
     return await sql<
       Weapon[]

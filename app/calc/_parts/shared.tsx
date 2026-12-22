@@ -6,7 +6,13 @@ import assets from '../_lib/images.json';
 import { compact, price, split, levels, palette, segments, unit } from '../_lib/engine';
 const icons: Record<string, string> = assets;
 export function Icon({ name, url }: { name: string; url?: string }) {
-  const key = icons[name.replace(/^\[봉인\][ _]*/, '').replace(/[ _\[\]]/g, '')];
+  const key =
+    icons[
+      name
+        .replace(/ \(거래 (가능|불가)\)$/, '')
+        .replace(/^\[봉인\][ _]*/, '')
+        .replace(/[ _\[\]]/g, '')
+    ];
   const src = url || (key ? 'https://rdwiki.s3.ap-southeast-2.amazonaws.com/' + key : '');
   const [error, setError] = useState('');
   return src && error !== src ? (
@@ -351,5 +357,18 @@ export function Data<T>({ kind, children }: { kind: string; children: (data: T) 
     </>
   ) : (
     <p role="status">계산 정보를 불러오는 중입니다.</p>
+  );
+}
+export function PriceDate({ item, edited }: { item?: import('../_lib/engine').ItemPrice; edited: boolean }) {
+  if (edited) return <small className="rc-date">직접 입력</small>;
+  if (!item) return null;
+  return (
+    <small className="rc-date">
+      {item.valuation !== null
+        ? '관리자 평가액'
+        : item.quote && item.date
+          ? '시세 ' + item.date
+          : '시세 없음'}
+    </small>
   );
 }

@@ -3,8 +3,8 @@ export const colors = ['빨강', '노랑', '초록', '파랑', '보라'];
 export const scrolls = [
   '지불 안 함',
   '7강 1개 지불',
-  '프레폴레의 보급형 주문서',
-  '프레폴레의 하급 주문서',
+  '프레폴레 보급형 주문서',
+  '프레폴레 하급 주문서',
   '프레폴레의 주문서',
   '프레폴레의 최상급 주문서',
   '프레폴레의 황금 고서',
@@ -108,7 +108,7 @@ export function barter(crystal: number, voidPrice: number, required: number) {
   const attempt = essence * required;
   return { recipe, essence, attempt, expected: Math.floor((attempt * 10) / 3) };
 }
-export type Row = { name: string; image?: string; min: number; max: number; chance: number };
+export type Row = { itemId?: number; name: string; image?: string; min: number; max: number; chance: number };
 export const periods = ['주간', '월간', '1회', '한정'] as const;
 export type Entry = {
   legacyId?: number;
@@ -155,4 +155,27 @@ export function problem(e: Entry, box: boolean, allowEmptyPackage = false) {
   if (box && chanceTotal(e) !== 100)
     return '확률 합계가 ' + chanceTotal(e) + '%입니다. 합계가 100%일 때 기댓값을 계산합니다.';
   return '';
+}
+
+export type ItemPrice = {
+  id: number;
+  name: string;
+  weaponId: number | null;
+  quote: string | null;
+  date: string | null;
+  valuation: string | null;
+};
+export type Prices = Record<number, ItemPrice>;
+export function validRange(text: string) {
+  const parts = text.split('~');
+  const low = price(parts[0]),
+    high = price(parts[1] ?? parts[0]);
+  return parts.length <= 2 && low !== null && high !== null && low <= high;
+}
+export function defaultPrice(item?: ItemPrice, box = false) {
+  if (!item) return '';
+  if (item.valuation !== null) return item.valuation;
+  if (!item.quote || !validRange(item.quote)) return '';
+  const parts = item.quote.split('~');
+  return parts[box ? 0 : parts.length - 1];
 }

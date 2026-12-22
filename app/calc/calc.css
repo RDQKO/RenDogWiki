@@ -1213,3 +1213,32 @@ body:has(.rc-drawer[open]) {
     transform: scale(0.86);
   }
 }
+.rdc .rc-date {
+  display: block;
+  font-size: 12px;
+  color: var(--mute);
+  font-weight: 400;
+  line-height: 1.45;
+}
+.rc-market {
+  margin-bottom: 18px;
+}
+.rc-market summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.rc-market fieldset {
+  border: 0;
+  min-width: 0;
+  padding: 12px 0 0;
+}
+.rc-market .rc-line {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.rc-market .rc-field {
+  margin-top: 18px;
+}
+.rc-market .rc-price {
+  width: 140px;
+}

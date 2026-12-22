@@ -4,6 +4,8 @@ import type { tools } from '../_lib/tools';
 
 import {
   barter,
+  Prices,
+  defaultPrice,
   hunt,
   unit,
   integer,
@@ -31,6 +33,7 @@ import {
   StoneInput,
   fmt,
 } from './shared';
+import { PriceDate } from './shared';
 import Collection from './Collection';
 export default function Calculator({ item }: { item: (typeof tools)[number] }) {
   const [key, reset] = useState(0);
@@ -56,14 +59,22 @@ export default function Calculator({ item }: { item: (typeof tools)[number] }) {
       <div key={key} className="rc-body">
         {tool === 'stone' ? (
           <Stones />
-        ) : tool === 'barter' ? (
-          <Barter />
         ) : tool === 'hunt' ? (
           <Data<Mob[]> kind="mob">{(m) => <Hunt mobs={m} />}</Data>
-        ) : tool === 'transcend' ? (
-          <Data<Weapon[]> kind="weapon">{(w) => <Transcend weapons={w} />}</Data>
         ) : (
-          <Data<Catalog> kind={tool}>{(c) => <Collection entries={c.entries} box={tool === 'box'} />}</Data>
+          <Data<Prices> kind="price">
+            {(prices) =>
+              tool === 'barter' ? (
+                <Barter prices={prices} />
+              ) : tool === 'transcend' ? (
+                <Data<Weapon[]> kind="weapon">{(w) => <Transcend prices={prices} weapons={w} />}</Data>
+              ) : (
+                <Data<Catalog> kind={tool}>
+                  {(c) => <Collection prices={prices} entries={c.entries} box={tool === 'box'} />}
+                </Data>
+              )
+            }
+          </Data>
         )}
       </div>
     </>
@@ -175,7 +186,7 @@ function Stones() {
     </div>
   );
 }
-function Transcend({ weapons }: { weapons: Weapon[] }) {
+function Transcend({ weapons, prices }: { weapons: Weapon[]; prices: Prices }) {
   const [w, choose] = useState(weapons[0]),
     [scroll, pick] = useState(scrolls[0]),
     [trials, count] = useState(1);
@@ -183,12 +194,20 @@ function Transcend({ weapons }: { weapons: Weapon[] }) {
   const [keep, toggle] = useState(false);
   if (!w) return <p>등록된 무기가 없습니다.</p>;
   const group = weapons.filter((a) => a.grade === w.grade);
+  const market = Object.values(prices).find((p) => p.weaponId === w.id);
   const rows = [
-    { name: w.name, n: 1, key: 'MAX:' + w.name },
-    ...colors.map((c, i) => ({ name: c + ' 초월석', key: c, n: w.stones[i] })),
+    { name: market?.name ?? w.name, n: 1, key: 'MAX:' + w.id, item: market },
+    ...colors.map((c, i) => ({ name: c + ' 초월석', key: c, n: w.stones[i], item: prices[6 + i] })),
   ];
-  if (scrolls.indexOf(scroll) > 1) rows.push({ name: scroll, key: scroll, n: 1 });
-  const values = rows.map((r) => (r.n ? price(costs[r.key] || '') : 0));
+  if (scrolls.indexOf(scroll) > 1)
+    rows.push({
+      name: scroll,
+      key: scroll,
+      n: 1,
+      item: prices[[18, 17, 19, 20, 21, 22][scrolls.indexOf(scroll) - 2]],
+    });
+  const input = (r: (typeof rows)[number]) => costs[r.key] ?? defaultPrice(r.item);
+  const values = rows.map((r) => (r.n ? price(input(r)) : 0));
   const ok = values.every((v) => v !== null) && integer(trials);
   const equipment = values[0] ?? 0;
   const materials = rows.reduce(
@@ -218,13 +237,16 @@ function Transcend({ weapons }: { weapons: Weapon[] }) {
           <div className="rc-line rc-item" key={r.key} data-unused={!r.n}>
             <span>
               <Slot name={r.name} count={i === 0 ? undefined : r.n} />
-              {r.name}
-              {i === 0 ? ' MAX' : ''}
+              <span>
+                {r.name}
+                {i === 0 ? ' MAX' : ''}
+                {!!r.n && <PriceDate item={r.item} edited={r.key in costs} />}
+              </span>
             </span>
             {r.n ? (
               <StoneInput
                 label={r.name + ' 단가'}
-                value={costs[r.key] || ''}
+                value={input(r)}
                 set={(v) => edit({ ...costs, [r.key]: v })}
               />
             ) : (
@@ -256,13 +278,14 @@ function Transcend({ weapons }: { weapons: Weapon[] }) {
     </div>
   );
 }
-function Barter() {
+function Barter({ prices }: { prices: Prices }) {
   const [kind, set] = useState(Object.keys(requirements)[0]),
-    [a, editA] = useState(''),
-    [b, editB] = useState('');
+    [a, editA] = useState<string>(),
+    [b, editB] = useState<string>();
+  const inputs = [a ?? defaultPrice(prices[103]), b ?? defaultPrice(prices[104])];
   const n = requirements[kind as keyof typeof requirements];
-  const x = price(a),
-    y = price(b),
+  const x = price(inputs[0]),
+    y = price(inputs[1]),
     r = x === null || y === null ? null : barter(x, y, n);
   return (
     <div className="rc-grid">
@@ -273,9 +296,12 @@ function Barter() {
           <div className="rc-line rc-item" key={s}>
             <span>
               <Slot name={s} count={i ? 3 : 5} />
-              {s}
+              <span>
+                {s}
+                <PriceDate item={prices[103 + i]} edited={(i ? b : a) !== undefined} />
+              </span>
             </span>
-            <StoneInput label={s} value={i ? b : a} set={i ? editB : editA} />
+            <StoneInput label={s} value={inputs[i]} set={i ? editB : editA} />
           </div>
         ))}
         <Stat name="최초의 정수" icon value={'시도당 ' + n + '개'} />

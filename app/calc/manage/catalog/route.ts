@@ -68,6 +68,13 @@ export async function PUT(req: Request) {
     const original = current.entries[index];
     const pending = kind === 'package' && !!original?.legacyId && !original.rows.length;
     if (value && original?.legacyId) value.legacyId = original.legacyId;
+    if (value?.rows.length) {
+      // Only exact, state-qualified names can bind to an approved item.
+      const items = await sql`select id,name from rdcalc.item`;
+      const links = new Map(items.map((i) => [i.name, i.id]));
+      if (kind === 'package') links.set('황금 열쇠 (거래 불가)', 222);
+      for (const row of value.rows) row.itemId = links.get(row.name);
+    }
     if (
       !value ||
       problem(value, kind === 'box', pending) ||

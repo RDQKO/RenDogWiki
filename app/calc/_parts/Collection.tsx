@@ -2,6 +2,8 @@
 import { useState } from 'react';
 import {
   type Entry,
+  type Prices,
+  defaultPrice,
   periods,
   problem,
   fixed,
@@ -11,8 +13,16 @@ import {
   newRow,
   estimate,
 } from '../_lib/engine';
-import { Panel, Select, StoneInput, Slot, Extra, Note, Result, Stat, Num, fmt } from './shared';
-export default function Collection({ entries, box }: { entries: Entry[]; box: boolean }) {
+import { Panel, PriceDate, Select, StoneInput, Slot, Extra, Note, Result, Stat, Num, fmt } from './shared';
+export default function Collection({
+  entries,
+  box,
+  prices,
+}: {
+  entries: Entry[];
+  box: boolean;
+  prices: Prices;
+}) {
   const [period, filter] = useState('전체');
   const active = entries.filter((e) => !e.ended);
   const ended = entries.filter((e) => e.ended);
@@ -29,7 +39,9 @@ export default function Collection({ entries, box }: { entries: Entry[]; box: bo
   if (!box) names.unshift('직접 구성');
   const pending = !box && !manual && !rows.length;
   const error = problem(entry, box);
-  const values = rows.map((r, i) => fixed(r.name) ?? price(costs[i] || ''));
+  const items = rows.map((r) => (r.itemId ? prices[r.itemId] : undefined));
+  const input = (i: number) => costs[i] ?? defaultPrice(items[i], box);
+  const values = rows.map((r, i) => fixed(r.name) ?? price(input(i)));
   const total = !error && values.every((v) => v !== null) ? estimate(entry, values as number[], box) : null;
   const update = (i: number, p: Partial<(typeof rows)[number]>) =>
     change({ ...custom, rows: rows.map((r, j) => (i === j ? { ...r, ...p } : r)) });
@@ -104,6 +116,7 @@ export default function Collection({ entries, box }: { entries: Entry[]; box: bo
                   <Slot name={r.name} url={r.image} count={r.min === r.max ? r.min : r.min + '~' + r.max} />
                   <span>
                     {r.name}
+                    {!auto && <PriceDate item={items[i]} edited={i in costs} />}
                     {box && (
                       <small>
                         {entry.equal ? '균등 · ' : ''}
@@ -118,7 +131,7 @@ export default function Collection({ entries, box }: { entries: Entry[]; box: bo
               ) : (
                 <StoneInput
                   label={(r.name || '구성품') + ' 단가 ' + (i + 1)}
-                  value={costs[i] || ''}
+                  value={input(i)}
                   set={(v) => edit({ ...costs, [i]: v })}
                 />
               )}

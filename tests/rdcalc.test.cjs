@@ -40,9 +40,9 @@ test('RDCalc consumption, two success rolls and hunt floor rules', () => {
   assert.equal(calc.hunt(mob[0], 60, 1, 2).total, 450);
   for (const m of mob) assert.ok(calc.price(String(m.item)) && calc.price(String(m.rare)) !== null);
 });
-test('RDCalc retains original box rows and flags invalid probability, including missing valuations', () => {
-  assert.equal(boxes.length, 19);
-  assert.equal(boxes.flatMap((x) => x.rows).length, 197);
+test('RDCalc retains active box rows and flags invalid probability, including missing valuations', () => {
+  assert.equal(boxes.length, 17);
+  assert.equal(boxes.flatMap((x) => x.rows).length, 164);
   assert.deepEqual(
     boxes.filter((e) => calc.problem(e, true)).map((e) => e.name),
     ['공허의 혼'],
@@ -126,4 +126,21 @@ test('Unreviewed package metadata can be edited without valuing empty contents',
   assert.ok(calc.problem(pending, true, true));
   assert.ok(calc.problem({ ...pending, rp: 0 }, false, true));
   assert.ok(calc.problem({ ...pending, rows: [{ min: 0, max: 1 }] }, false, true));
+});
+
+test('RDCalc keeps trade valuations separate from wiki bounds and explicit zero', () => {
+  const ticket = { quote: '51~5142', valuation: null };
+  assert.equal(calc.defaultPrice(ticket), '5142');
+  assert.equal(calc.defaultPrice(ticket, true), '51');
+  for (const valuation of ['51', '5141', '0']) {
+    for (const box of [true, false])
+      assert.equal(calc.defaultPrice({ ...ticket, valuation }, box), valuation);
+  }
+  assert.equal(calc.defaultPrice({ quote: null, valuation: null }), '');
+  assert.equal(calc.defaultPrice({ quote: '72~71', valuation: null }), '');
+  assert.equal(calc.defaultPrice(undefined), '');
+  const reward = (box, id) => boxes.find((b) => b.name === box).rows.find((r) => r.itemId === id).name;
+  assert.equal(reward('황금 낚싯대', 81), '최초의 정수 (거래 가능)');
+  assert.equal(reward('데일리 접속 상자', 82), '최초의 정수 (거래 불가)');
+  assert.equal(reward('무거운 원석', 1), '빨강 초월석 결정 (거래 불가)');
 });
