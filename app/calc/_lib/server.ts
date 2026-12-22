@@ -1,4 +1,5 @@
 import 'server-only';
+import { createHash } from 'node:crypto';
 import { sql, withTx } from '@lib/db';
 import type { Catalog, Kind, Weapon, Mob, Entry } from './engine';
 
@@ -27,6 +28,12 @@ export async function source(kind: string) {
     >`select id,name,area,stack,item,rare,coalesce(pocket,0)::float8 as pocket from rdcalc.mob order by id`;
   if (kind === 'box' || kind === 'package') return catalog(kind);
   return null;
+}
+
+// Include a stable fingerprint so the admin can confirm the regenerated cache.
+export async function priceSnapshot() {
+  const data = await source('price');
+  return { data, version: createHash('sha256').update(JSON.stringify(data)).digest('hex') };
 }
 
 // Lock the collection revision, then edit just one parent and its own components.

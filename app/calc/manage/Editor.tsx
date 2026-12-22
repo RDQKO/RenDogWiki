@@ -24,6 +24,8 @@ export default function Editor() {
   const [busy, lock] = useState(false);
   const [msg, notify] = useState('');
   const [picker, pick] = useState<number | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const [priceMessage, setPriceMessage] = useState('');
   const box = kind === 'box';
   const change = (p: Partial<Entry>) => {
     mark(true);
@@ -102,6 +104,32 @@ export default function Editor() {
       lock(false);
     }
   }
+  async function refreshPrices() {
+    if (refreshing) return;
+    setRefreshing(true);
+    setPriceMessage('');
+    try {
+      const response = await fetch('/calc/manage/prices', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{}',
+        cache: 'no-store',
+      });
+      if (!response.ok) throw Error();
+      const { version } = await response.json();
+      // The next visit regenerates the invalidated price cache.
+      const latest = await fetch('/calc/data/price', { cache: 'no-store' });
+      if (!latest.ok) throw Error();
+      const snapshot = await latest.json();
+      setPriceMessage(!snapshot.fallback && snapshot.version === version
+        ? '시세 갱신 완료'
+        : '갱신 요청됨 · 잠시 후 다시 확인');
+    } catch {
+      setPriceMessage('시세 갱신에 실패했습니다.');
+    } finally {
+      setRefreshing(false);
+    }
+  }
   function picture(v: Entry | Row, i: number) {
     return (
       <div className="rc-picture">
@@ -129,7 +157,12 @@ export default function Editor() {
     <>
       <div className="rc-line rc-title">
         <h1>계산기 관리</h1>
-        <Link href="/manage/image">위키 이미지 관리 ↗</Link>
+        <div className="rc-actions rc-price-refresh">
+          <span role="status" aria-live="polite">{priceMessage}</span>
+          <button type="button" className="rc-btn" disabled={refreshing} onClick={refreshPrices}>
+            {refreshing ? '갱신 중…' : '시세 갱신'}
+          </button>
+        </div>
       </div>
       <fieldset disabled={busy} className="rc-editor">
         <Panel title="목록">

@@ -3,12 +3,27 @@ import { sql, withTx } from '@lib/db';
 import { requireRole } from '@lib/requireRole';
 import { jsonOriginError, PRIVATE_HEADERS } from '@lib/requestSecurity';
 import { integer, price } from '../../_lib/engine';
+import { priceSnapshot } from '../../_lib/server';
 
 const reply = (data: unknown, status = 200) => Response.json(data, { status, headers: PRIVATE_HEADERS });
 const review = () => sql`
   select i.id,i.name,p.prices[i.slot] as quote,i.valuation,i.revision,i.wiki_id is not null as linked
   from rdcalc.item i left join public.price_items p on p.id=i.wiki_id
   where not i.fixed order by i.id`;
+// Re-read prices directly from the database and invalidate the shared ISR route.
+export async function POST(req: Request) {
+  const err = jsonOriginError(req);
+  if (err) return err;
+  const auth = await requireRole(['admin']);
+  if (!auth.ok) return reply({}, auth.status);
+  try {
+    const { version } = await priceSnapshot();
+    revalidatePath('/calc/data/price');
+    return reply({ version });
+  } catch {
+    return reply({ error: '시세를 조회하지 못했습니다.' }, 503);
+  }
+}
 export async function GET() {
   const auth = await requireRole(['admin']);
   if (!auth.ok) return reply({}, auth.status);

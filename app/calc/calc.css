@@ -1376,3 +1376,7 @@ body:has(.rc-drawer[open]) {
 @media (prefers-reduced-motion: reduce) {
   .rdc *, .rdc *::before, .rdc *::after { animation: none !important; transition: none !important; }
 }
+
+.rc-price-refresh { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+.rc-price-refresh .rc-btn { min-width: 7em; white-space: nowrap; }
+.rc-price-refresh [role='status'] { font-size: 12px; text-align: right; }
