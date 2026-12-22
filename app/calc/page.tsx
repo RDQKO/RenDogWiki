@@ -1,30 +1,10 @@
 import Link from 'next/link';
-import { Icon, Amount } from './_parts/shared';
-import { unit } from './_lib/engine';
 import { tools } from './_lib/tools';
 export default function Home() {
   return (
     <>
       <div className="rc-banner">
-        <div>
-          <h1>렌독 계산기</h1>
-          <p>강화석 축약식 예시</p>
-          <div className="rc-example">
-            <span>
-              <Icon name="7강 강화석" />
-              7강 1개
-            </span>
-            <span>+</span>
-            <span>
-              <Icon name="6강 강화석" />
-              6강 2개
-            </span>
-            <span>→</span>
-            <strong>
-              <Amount total={unit(7) + 2 * unit(6)} />
-            </strong>
-          </div>
-        </div>
+        <h1>렌독 계산기</h1>
       </div>
       <div className="rc-line rc-heading">
         <h2>계산기 모음</h2>

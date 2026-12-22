@@ -253,65 +253,25 @@ body:has(.rc-drawer[open]) {
   padding: 22px 0 64px;
 }
 .rc-banner {
-  position: relative;
   display: flex;
   align-items: center;
-  isolation: isolate;
-  overflow: hidden;
   border-radius: 5px;
   box-shadow: 0 3px var(--wood);
-  aspect-ratio: 3.9;
-  background: url('/calc/workshop.webp') center 57% / cover;
-  color: #13361e;
-}
-.rc-banner:before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(90deg, #eff9ffde, rgba(240, 250, 255, 0.79) 22%, transparent 57%);
-}
-.rc-banner > div {
-  padding: 0 5.5%;
+  aspect-ratio: 3.65;
+  background: #73c8fb url('/calc/square.webp') center 62% / cover;
 }
 .rc-banner h1 {
-  font-size: clamp(36px, 4.2vw, 53px);
-  letter-spacing: -0.055em;
-}
-.rc-banner p {
-  margin-top: 14px;
-  font-size: 15px;
-  line-height: 1.55;
-  font-weight: 800;
-}
-.rc-example,
-.rc-example > span {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.rc-example {
-  margin-top: 5px;
-  gap: 10px;
-  font-weight: 700;
-  width: fit-content;
-  background: #fffef2e8;
-  color: #342f21;
-  padding: 5px 11px;
-  border-radius: 4px;
-}
-.rc-example .rc-icon {
-  width: 24px;
-  height: 24px;
-}
-.rc-example strong {
-  font-size: 21px;
+  margin-left: 6%;
+  font-size: clamp(32px, 5.4vw, 62px);
+  color: #fffce2;
+  letter-spacing: -0.045em;
+  -webkit-text-stroke: 0.095em #174734;
+  paint-order: stroke fill;
+  text-shadow: 0 0.075em #174734, 0 0.12em #174734;
 }
 :root[data-theme='dark'] .rc-banner {
-  color: #fff;
-}
-:root[data-theme='dark'] .rc-banner:before {
-  background: linear-gradient(90deg, #111f23ed, rgba(15, 31, 36, 0.63) 33%, rgba(15, 31, 36, 0.2) 72%);
+  background-color: #a3b7cd;
+  background-blend-mode: multiply;
 }
 .rc-line {
   justify-content: space-between;
@@ -1085,10 +1045,7 @@ body:has(.rc-drawer[open]) {
     scroll-margin-bottom: 30px;
   }
   .rc-banner {
-    aspect-ratio: 2.6;
-  }
-  .rc-banner p {
-    font-size: 15px;
+    aspect-ratio: 3;
   }
   .rc-editrow {
     grid-template-columns: 1fr;
@@ -1129,21 +1086,6 @@ body:has(.rc-drawer[open]) {
   }
 }
 @media (max-width: 560px) {
-  .rc-example {
-    font-size: 12px;
-    gap: 5px;
-    padding: 4px 6px;
-  }
-  .rc-example > span {
-    gap: 2px;
-  }
-  .rc-example .rc-icon {
-    width: 16px;
-    height: 16px;
-  }
-  .rc-example strong {
-    font-size: 16px;
-  }
   .rc-brand {
     font-size: 20px;
     gap: 4px;
@@ -1156,20 +1098,12 @@ body:has(.rc-drawer[open]) {
     font-size: 13px;
   }
   .rc-banner {
-    aspect-ratio: 1.95;
-    background-position: 65% center;
-    border-radius: 13px;
-  }
-  .rc-banner:before {
-    background: linear-gradient(90deg, #f1fbffeb, rgba(240, 250, 255, 0.78) 29%, transparent 77%);
+    aspect-ratio: 2.65;
+    background-position: 38% center;
   }
   .rc-banner h1 {
-    font-size: 29px;
-  }
-  .rc-banner p {
-    font-size: 13px;
-    max-width: 148px;
-    margin-top: 8px;
+    margin-left: 4%;
+    font-size: 6vw;
   }
   .rc-heading {
     margin: 23px 0 12px;
