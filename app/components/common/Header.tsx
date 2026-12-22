@@ -107,6 +107,22 @@ export default function WikiHeader({
               </Link> : <span key={link.key} className={`${styles.navLink} ${styles.unavailable}`} aria-disabled="true">
                 <CategoryIcon kind={link.key} size={25} /><span>{link.title}</span>
               </span>)}
+              <a href="/calc" target="_blank" rel="noopener noreferrer" className={styles.navLink}
+                aria-label="계산기 (새 탭에서 열기)" title="RDCalc · 새 탭에서 열기">
+                <svg data-category-icon="calculator" width="25" height="25" viewBox="0 0 24 28" aria-hidden="true">
+                  <path fill="#286840" d="M3 0h18v2h2v24h-2v2H3v-2H1V2h2z" />
+                  <path fill="#5ab36a" d="M3 2h18v22H3z" />
+                  <path fill="#e9f7c0" d="M5 4h14v6H5z" />
+                  <path fill="#fff" d="M5 13h3v3H5zm5 0h3v3h-3zm-5 5h3v3H5zm5 0h3v3h-3z" />
+                  <path fill="#ffe691" d="M15 13h4v8h-4z" />
+                </svg>
+                <span className={styles.externalLabel}>계산기
+                  <svg className={styles.externalIcon} width="13" height="13" viewBox="0 0 16 16"
+                    fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+                    <path d="M9 2h5v5M14 2 7 9M7 3H2v11h11V9" />
+                  </svg>
+                </span>
+              </a>
             </nav>
             <button ref={searchButtonRef} type="button" className={`${styles.iconButton} ${styles.searchButton}`}
               onClick={() => setSearchOpen(true)} aria-label="검색 열기" aria-expanded="false">
