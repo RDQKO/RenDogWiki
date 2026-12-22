@@ -143,28 +143,29 @@ export function Result({
       {status || '복사'}
     </button>
   );
+  const breakdown = detail && (
+    <>
+      <div className="rc-breakdown rc-columns">
+        <span>강화석</span>
+        <span>개수</span>
+        <span title="전체를 해당 단계로 환산한 수량">환산</span>
+      </div>
+      {levels.map((level, i) => (
+        <div key={level} className="rc-breakdown" data-empty={!counts[i]}>
+          <span>
+            <Slot name={level + '강 강화석'} />
+            {level}강
+          </span>
+          <b>{value ? fmt(counts[i]) : '—'}</b>
+          <span>{value ? fmt(total! / unit(level)) : '—'}</span>
+        </div>
+      ))}
+    </>
+  );
   const content = (
     <aside className={'rc-result' + (detail ? ' rc-detail' : '')}>
       <Panel title={label} action={detail && !mobile ? undefined : copyButton}>
-        {detail && (
-          <>
-            <div className="rc-breakdown rc-columns">
-              <span>강화석</span>
-              <span>개수</span>
-              <span title="전체를 해당 단계로 환산한 수량">환산</span>
-            </div>
-            {levels.map((level, i) => (
-              <div key={level} className="rc-breakdown" data-empty={!counts[i]}>
-                <span>
-                  <Slot name={level + '강 강화석'} />
-                  {level}강
-                </span>
-                <b>{value ? fmt(counts[i]) : '—'}</b>
-                <span>{value ? fmt(total! / unit(level)) : '—'}</span>
-              </div>
-            ))}
-          </>
-        )}
+        {!mobile && breakdown}
         <div className="rc-number" aria-live="polite">
           <div>
             <button
@@ -191,6 +192,7 @@ export function Result({
           </div>
         </div>
         {children}
+        {mobile && breakdown}
       </Panel>
     </aside>
   );
