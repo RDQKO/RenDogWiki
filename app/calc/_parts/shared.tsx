@@ -92,7 +92,9 @@ export function Extra({ name, total }: { name: string; total: number | null }) {
         aria-label={name + ' ' + value + ' 복사'}
       >
         <Amount total={total} />
-        <small>{status || '복사'}</small>
+        <small className="rc-copy" aria-live="polite">
+          {status || '복사'}
+        </small>
       </button>
     </div>
   );
@@ -113,7 +115,7 @@ export function Result({
   const { copy, status, value } = useCopy(total);
   const counts = split(value ? total! : 0);
   const copyButton = (
-    <button className="rc-btn" disabled={!value} onClick={copy}>
+    <button type="button" className="rc-btn rc-copy" disabled={!value} onClick={copy} aria-live="polite">
       {status || '복사'}
     </button>
   );
@@ -139,7 +141,7 @@ export function Result({
             ))}
           </>
         )}
-        <div className="rc-number" id="rdcalc-total" tabIndex={-1} aria-live="polite">
+        <div className="rc-number" aria-live="polite">
           <div>
             <button type="button" title="결과 복사" onClick={copy} disabled={!value}>
               <strong>

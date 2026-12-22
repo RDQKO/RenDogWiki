@@ -363,44 +363,31 @@ body:has(.rc-drawer[open]) {
 .rc-scene {
   position: relative;
   isolation: isolate;
-  min-height: 112px;
-  background-size: cover;
-  background-position: 50% 55%;
-  padding: 16px 120px 16px 28px;
+  overflow: hidden;
+  min-height: 140px;
+  padding: 16px 18px 16px 28px;
+  background: var(--paper);
   border-radius: 5px;
   box-shadow: 0 3px var(--wood);
 }
-.rc-scene:before {
-  content: '';
+.rc-scene-art {
   position: absolute;
-  inset: 0;
+  inset: 0 0 0 auto;
+  width: min(66%, 535px);
+  background-position: center;
+  background-size: cover;
+  mask-image: linear-gradient(90deg, transparent, black 22%);
   z-index: -1;
-  background: linear-gradient(
-    90deg,
-    var(--paper) 0%,
-    color-mix(in srgb, var(--paper) 82%, transparent) 23%,
-    transparent 58%
-  );
-  border-radius: inherit;
 }
 .rc-scene h1 {
   color: var(--leaf-ink);
   font-size: 32px;
 }
 .rc-scene a {
-  position: absolute;
-  left: 28px;
-  bottom: 10px;
-  font-size: 12px;
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 13px;
   line-height: 1.5;
-}
-.rc-body {
-  position: relative;
-}
-.rc-actions {
-  position: absolute;
-  right: 22px;
-  top: -95px;
 }
 .rc-grid,
 .rc-editor {
@@ -410,7 +397,7 @@ body:has(.rc-drawer[open]) {
   align-items: start;
 }
 .rc-stonegrid {
-  grid-template-columns: minmax(0, 1fr) 72px minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
 }
 .rc-panel {
@@ -466,7 +453,6 @@ body:has(.rc-drawer[open]) {
   background: var(--field);
   box-shadow: inset 0 2px var(--rule);
   border: 2px solid var(--slot-edge);
-  scroll-margin: 20px;
 }
 .rc-number strong {
   display: block;
@@ -533,6 +519,16 @@ body:has(.rc-drawer[open]) {
 .rc-item[data-unused='true'] > span:last-child {
   width: 140px;
   justify-content: center;
+}
+/* Keep the same space for 복사, 복사됨 and the clipboard fallback. */
+.rc-copy {
+  flex: none;
+  min-inline-size: 4.6em;
+  white-space: nowrap;
+  text-align: center;
+}
+.rc-btn.rc-copy {
+  min-inline-size: calc(4.6em + 32px);
 }
 .rc-extra button {
   display: flex;
@@ -731,16 +727,7 @@ body:has(.rc-drawer[open]) {
   width: 100px;
   height: 36px;
 }
-.rdc
-  :is(
-    .rc-btn,
-    .rc-step button,
-    .rc-tabs button,
-    .rc-primary,
-    .rc-craft,
-    .rc-formula button,
-    .rc-edits button
-  ) {
+.rdc :is(.rc-btn, .rc-step button, .rc-tabs button, .rc-primary, .rc-formula button, .rc-edits button) {
   background: var(--leaf);
   border: 2px solid var(--leaf-edge);
   box-shadow: var(--bevel);
@@ -780,36 +767,15 @@ body:has(.rc-drawer[open]) {
     .rc-tabs button,
     .rc-btn,
     .rc-primary,
-    .rc-craft,
     .rc-formula button,
     .rc-edits button
   ):enabled:hover {
   filter: brightness(1.07);
 }
 .rdc
-  :is(
-    .rc-step button,
-    .rc-tabs button,
-    .rc-btn,
-    .rc-primary,
-    .rc-craft,
-    .rc-formula button,
-    .rc-edits button
-  ):active {
+  :is(.rc-step button, .rc-tabs button, .rc-btn, .rc-primary, .rc-formula button, .rc-edits button):active {
   transform: translateY(2px);
   box-shadow: inset 2px 2px #54370040;
-}
-.rdc .rc-craft {
-  align-self: center;
-  padding: 9px 0;
-  display: grid;
-  gap: 4px;
-  justify-items: center;
-}
-.rc-craft svg {
-  width: 30px;
-  color: #446530;
-  filter: drop-shadow(0 2px #dafa9f);
 }
 .rc-formula,
 .rc-row,
@@ -1023,42 +989,21 @@ body:has(.rc-drawer[open]) {
     padding: 17px;
   }
   .rc-scene {
-    min-height: 94px;
-    padding: 12px 86px 12px 14px;
-    background-position: 63% center;
+    min-height: 98px;
+    padding: 12px 14px;
   }
-  .rc-scene:before {
-    background: linear-gradient(
-      90deg,
-      var(--paper),
-      color-mix(in srgb, var(--paper) 85%, transparent) 31%,
-      transparent 92%
-    );
+  .rc-scene-art {
+    width: min(60%, 350px);
   }
   .rc-scene h1 {
     font-size: 22px;
   }
   .rc-scene a {
-    left: 14px;
-    bottom: 6px;
-    font-size: 11px;
+    margin-top: 3px;
+    font-size: 12px;
   }
-  .rc-actions {
-    right: 10px;
-    top: -85px;
-  }
-  .rdc .rc-craft {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 10px;
-  }
-  .rc-craft svg {
-    transform: rotate(90deg);
-    width: 20px;
-  }
-  .rc-number {
-    scroll-margin-bottom: 30px;
+  .rdc .rc-actions button {
+    padding: 5px 10px;
   }
   .rc-banner {
     aspect-ratio: 3;
@@ -1099,6 +1044,24 @@ body:has(.rc-drawer[open]) {
   }
   .rc-nav nav a[aria-current]:after {
     display: none;
+  }
+  .rc-scene {
+    padding: 0;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: 68px auto;
+    gap: 0;
+  }
+  .rc-scene > div {
+    padding-inline: 14px;
+  }
+  .rc-scene .rc-scene-art {
+    position: static;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+    aspect-ratio: 3.72;
+    mask-image: none;
   }
 }
 @media (max-width: 560px) {

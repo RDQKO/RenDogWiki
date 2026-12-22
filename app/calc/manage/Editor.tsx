@@ -66,7 +66,9 @@ export default function Editor() {
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
   }, [dirty]);
-  const error = problem(draft, box);
+  const original = catalog?.entries[index];
+  const pending = !box && !!original?.legacyId && !original.rows.length;
+  const error = problem(draft, box, pending);
   async function save(del = false) {
     if (!catalog || busy) return;
     if (del && !window.confirm(draft.name + ' 항목을 목록에서 삭제할까요?')) return;
@@ -160,6 +162,7 @@ export default function Editor() {
                   aria-current={index === i}
                   onClick={() => allow() && select(catalog, i, kind)}
                 >
+                  {e.ended && '[판매 종료] '}
                   {e.name}
                 </button>
               ))}
@@ -206,10 +209,22 @@ export default function Editor() {
                 </label>
               </div>
             )}
+            {!box && (
+              <label className="rc-check">
+                <input
+                  type="checkbox"
+                  checked={!!draft.ended}
+                  onChange={(e) => change({ ended: e.target.checked })}
+                />
+                판매 종료
+              </label>
+            )}
             <p className="rc-note">
               {box
                 ? '보상마다 최소·최대 수량을 입력하세요. 고정 수량은 두 값을 동일하게 설정하세요.'
-                : '구성품 이름과 수량을 입력하세요.'}{' '}
+                : pending && !draft.rows.length
+                  ? '구성품 검수 중입니다. 확인한 뒤 구성품을 추가하세요.'
+                  : '구성품 이름과 수량을 입력하세요.'}{' '}
               왼쪽 버튼에서 위키 이미지를 선택할 수 있습니다.
             </p>
             {draft.rows.map((r, i) => (
@@ -256,7 +271,7 @@ export default function Editor() {
                   )}
                   <button
                     aria-label="행 삭제"
-                    disabled={draft.rows.length === 1}
+                    disabled={!pending && draft.rows.length === 1}
                     onClick={() => change({ rows: draft.rows.filter((_, j) => i !== j) })}
                   >
                     ×

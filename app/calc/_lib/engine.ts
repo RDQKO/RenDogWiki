@@ -111,6 +111,8 @@ export function barter(crystal: number, voidPrice: number, required: number) {
 export type Row = { name: string; image?: string; min: number; max: number; chance: number };
 export const periods = ['주간', '월간', '1회', '한정'] as const;
 export type Entry = {
+  legacyId?: number;
+  ended?: boolean;
   period?: string;
   name: string;
   image?: string;
@@ -140,8 +142,9 @@ export function estimate(e: Entry, values: number[], box: boolean) {
 }
 export const isKind = (s: string): s is Kind => s === 'box' || s === 'package';
 export const integer = (n: number, min = 1, max = 1000000) => Number.isSafeInteger(n) && n >= min && n <= max;
-export function problem(e: Entry, box: boolean) {
+export function problem(e: Entry, box: boolean, allowEmptyPackage = false) {
   if (!box && !integer(e.rp!, 1, 100000000)) return '판매 가격을 1 RP 이상 입력하세요.';
+  if (allowEmptyPackage && !box && !e.rows.length) return '';
   if (!e.rows.length || e.rows.length > 100) return '구성품을 1~100개 등록하세요.';
   for (const r of e.rows) {
     if (!integer(r.min) || !integer(r.max, r.min) || (!box && r.min !== r.max))

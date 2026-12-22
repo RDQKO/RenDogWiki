@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import type { tools } from '../_lib/tools';
 
 import {
   barter,
@@ -31,27 +32,41 @@ import {
   fmt,
 } from './shared';
 import Collection from './Collection';
-export default function Calculator({ tool }: { tool: string }) {
+export default function Calculator({ item }: { item: (typeof tools)[number] }) {
   const [key, reset] = useState(0);
+  const tool = item.id;
   return (
-    <div key={key} className="rc-body">
-      <div className="rc-actions">
-        <button className="rc-btn" onClick={() => reset(key + 1)}>
-          초기화
-        </button>
+    <>
+      <div className="rc-line rc-title rc-scene">
+        <div className="rc-scene-art" style={{ backgroundImage: 'url(' + item.banner + ')' }} />
+        <div>
+          <h1>{item.title}</h1>
+          {'wiki' in item && (
+            <a href={'/wiki?id=' + item.wiki} target="_blank" rel="noopener noreferrer">
+              관련 문서 ↗
+            </a>
+          )}
+        </div>
+        <div className="rc-actions">
+          <button className="rc-btn" onClick={() => reset(key + 1)}>
+            초기화
+          </button>
+        </div>
       </div>
-      {tool === 'stone' ? (
-        <Stones />
-      ) : tool === 'barter' ? (
-        <Barter />
-      ) : tool === 'hunt' ? (
-        <Data<Mob[]> kind="mob">{(m) => <Hunt mobs={m} />}</Data>
-      ) : tool === 'transcend' ? (
-        <Data<Weapon[]> kind="weapon">{(w) => <Transcend weapons={w} />}</Data>
-      ) : (
-        <Data<Catalog> kind={tool}>{(c) => <Collection entries={c.entries} box={tool === 'box'} />}</Data>
-      )}
-    </div>
+      <div key={key} className="rc-body">
+        {tool === 'stone' ? (
+          <Stones />
+        ) : tool === 'barter' ? (
+          <Barter />
+        ) : tool === 'hunt' ? (
+          <Data<Mob[]> kind="mob">{(m) => <Hunt mobs={m} />}</Data>
+        ) : tool === 'transcend' ? (
+          <Data<Weapon[]> kind="weapon">{(w) => <Transcend weapons={w} />}</Data>
+        ) : (
+          <Data<Catalog> kind={tool}>{(c) => <Collection entries={c.entries} box={tool === 'box'} />}</Data>
+        )}
+      </div>
+    </>
   );
 }
 const replace = <T,>(a: T[], i: number, x: T) => a.map((v, j) => (i === j ? x : v));
@@ -144,23 +159,11 @@ function Stones() {
           })
         )}
         <p className="rc-note">
-          {mode ? '7162는 7강 1개와 6강 2개입니다. 차감할 값 앞에는 -를 붙이세요.' : '좌클릭 ±1　우클릭 ±4'}
+          {mode
+            ? '7강 1개와 6강 2개는 7162로 표기합니다. 차감할 값 앞에는 -를 붙이세요.'
+            : '좌클릭 ±1　우클릭 ±4'}
         </p>
       </Panel>
-      <button
-        type="button"
-        className="rc-craft"
-        onClick={() => {
-          const el = document.getElementById('rdcalc-total');
-          el?.focus({ preventScroll: true });
-          el?.scrollIntoView({ block: 'nearest' });
-        }}
-      >
-        <svg viewBox="0 0 22 14" aria-hidden="true">
-          <path d="M0 4h12V0h2v2h3v2h2v2h3v2h-3v2h-2v2h-3v2h-2v-4H0z" fill="currentColor" />
-        </svg>
-        계산
-      </button>
       <Result
         label="계산 후"
         detail

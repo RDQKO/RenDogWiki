@@ -118,3 +118,12 @@ test('RDCalc keeps original tier colors, boundaries and copyable digits', () => 
     );
   }
 });
+
+test('Unreviewed package metadata can be edited without valuing empty contents', () => {
+  const pending = { legacyId: 1, name: '패키지', rows: [], rp: 9900, period: '월간', equal: false };
+  assert.ok(calc.problem(pending, false));
+  assert.equal(calc.problem(pending, false, true), '');
+  assert.ok(calc.problem(pending, true, true));
+  assert.ok(calc.problem({ ...pending, rp: 0 }, false, true));
+  assert.ok(calc.problem({ ...pending, rows: [{ min: 0, max: 1 }] }, false, true));
+});

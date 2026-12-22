@@ -14,9 +14,12 @@ import {
 import { Panel, Select, StoneInput, Slot, Extra, Note, Result, Stat, Num, fmt } from './shared';
 export default function Collection({ entries, box }: { entries: Entry[]; box: boolean }) {
   const [period, filter] = useState('전체');
-  const visible = period === '전체' ? entries : entries.filter((e) => e.period === period);
+  const active = entries.filter((e) => !e.ended);
+  const ended = entries.filter((e) => e.ended);
+  const visible =
+    period === '판매 종료' ? ended : period === '전체' ? active : active.filter((e) => e.period === period);
   const [custom, change] = useState(newEntry('package'));
-  const [index, setIndex] = useState(box || entries.length ? 0 : -1);
+  const [index, setIndex] = useState(box ? 0 : active.findIndex((e) => e.rows.length > 0));
   const [costs, edit] = useState<Record<string, string>>({});
   const manual = index === -1;
   const entry = manual ? custom : visible[index];
@@ -24,6 +27,7 @@ export default function Collection({ entries, box }: { entries: Entry[]; box: bo
   const { rows } = entry;
   const names = visible.map((e) => e.name);
   if (!box) names.unshift('직접 구성');
+  const pending = !box && !manual && !rows.length;
   const error = problem(entry, box);
   const values = rows.map((r, i) => fixed(r.name) ?? price(costs[i] || ''));
   const total = !error && values.every((v) => v !== null) ? estimate(entry, values as number[], box) : null;
@@ -38,11 +42,15 @@ export default function Collection({ entries, box }: { entries: Entry[]; box: bo
         {!box && entries.length > 0 && (
           <Select
             label="구매 구분"
-            options={['전체', ...periods.filter((p) => entries.some((e) => e.period === p))]}
+            options={[
+              '전체',
+              ...periods.filter((p) => active.some((e) => e.period === p)),
+              ...(ended.length ? ['판매 종료'] : []),
+            ]}
             value={period}
             onChange={(s) => {
               filter(s);
-              setIndex(0);
+              setIndex(s === '전체' && !active.length ? -1 : 0);
               edit({});
             }}
           />
@@ -76,7 +84,7 @@ export default function Collection({ entries, box }: { entries: Entry[]; box: bo
             <span>개당 가격</span>
           </div>
         ) : (
-          <Note />
+          !pending && <Note />
         )}
         {rows.map((r, i) => {
           const auto = fixed(r.name) !== null;
@@ -149,19 +157,25 @@ export default function Collection({ entries, box }: { entries: Entry[]; box: bo
       <Result
         total={total}
         label={box ? '개봉 1회 기댓값' : '구성품 총가치'}
-        why={error || '미입력 또는 잘못된 단가 ' + values.filter((v) => v === null).length + '개'}
+        why={
+          pending
+            ? '구성품 검수 중'
+            : error || '미입력 또는 잘못된 단가 ' + values.filter((v) => v === null).length + '개'
+        }
       >
-        {!box && (
+        {!box && !pending && (
           <Extra
             name="1,000 RP당 효율"
             total={total === null ? null : Math.floor((total * 1000) / entry.rp!)}
           />
         )}
-        <p className="rc-note">
-          {box
-            ? '수량 범위의 평균과 보상 확률을 곱해 합산한 뒤 소수점을 버립니다.'
-            : '직접 구성한 패키지는 현재 화면에서만 사용합니다.'}
-        </p>
+        {(box || manual) && (
+          <p className="rc-note">
+            {box
+              ? '수량 범위의 평균과 보상 확률을 곱해 합산한 뒤 소수점을 버립니다.'
+              : '직접 구성한 패키지는 현재 화면에서만 사용합니다.'}
+          </p>
+        )}
       </Result>
     </div>
   );

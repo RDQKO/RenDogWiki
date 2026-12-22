@@ -39,7 +39,7 @@ function clean(e: Entry, box: boolean): Entry | null {
     image: e.image,
     rows,
     equal: box && e.equal,
-    ...(!box ? { rp: e.rp, period: e.period } : {}),
+    ...(!box ? { rp: e.rp, period: e.period, ended: e.ended === true } : {}),
   };
 }
 export async function PUT(req: Request) {
@@ -65,9 +65,12 @@ export async function PUT(req: Request) {
     entries.splice(index, 1);
   } else {
     const value = clean(entry, kind === 'box');
+    const original = current.entries[index];
+    const pending = kind === 'package' && !!original?.legacyId && !original.rows.length;
+    if (value && original?.legacyId) value.legacyId = original.legacyId;
     if (
       !value ||
-      problem(value, kind === 'box') ||
+      problem(value, kind === 'box', pending) ||
       entries.some((e, i) => i !== index && e.name === value.name)
     )
       return reply({}, 400);
