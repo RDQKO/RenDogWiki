@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { price, validRange } from '../_lib/engine';
+import { price } from '../_lib/engine';
 import { StoneInput } from '../_parts/shared';
 
 type Item = {
@@ -9,26 +9,22 @@ type Item = {
   revision: number;
   linked: boolean;
   quote: string | null;
-  candidate: string | null;
-  date: string | null;
   valuation: string | null;
 };
 const url = '/calc/manage/prices';
 export default function Prices() {
   const [items, load] = useState<Item[]>([]);
-  const [selected, select] = useState<number[]>([]);
   const [busy, setBusy] = useState(false);
   const [message, tell] = useState('');
   const [id, pick] = useState(0);
   const [value, edit] = useState('');
   const chosen = items.find((i) => i.id === id);
-  const changes = items.filter((i) => i.linked && i.candidate !== i.quote);
-  async function sync(mode?: 'wiki' | 'valuation') {
+  async function sync(mode?: 'valuation') {
     if (busy) return;
     setBusy(true);
     tell('');
     try {
-      const rows = mode === 'valuation' && chosen ? [chosen] : changes.filter((i) => selected.includes(i.id));
+      const rows = mode === 'valuation' && chosen ? [chosen] : [];
       const r = await fetch(
         url,
         mode
@@ -40,7 +36,7 @@ export default function Prices() {
                 changes: rows.map((i) => ({
                   id: i.id,
                   revision: i.revision,
-                  value: mode === 'wiki' ? i.candidate : value.trim() || null,
+                  value: value.trim() || null,
                 })),
               }),
             }
@@ -52,7 +48,6 @@ export default function Prices() {
         );
       const next: Item[] = await r.json();
       load(next);
-      select([]);
       pick(0);
       edit('');
       if (mode) tell(rows.length + '건을 반영했습니다.');
@@ -69,35 +64,14 @@ export default function Prices() {
         if (e.currentTarget.open && !items.length) void sync();
       }}
     >
-      <summary>시세 검수 · 평가액 관리</summary>
+      <summary>아이템 평가액 관리</summary>
       <fieldset disabled={busy}>
         <div className="rc-line">
-          <strong>변경된 시세 {changes.length}건</strong>
+          <strong>위키 시세 자동 연동</strong>
           <button className="rc-btn" onClick={() => sync()}>
             다시 조회
           </button>
         </div>
-        {changes.map((i) => (
-          <label className="rc-check" key={i.id}>
-            <input
-              type="checkbox"
-              disabled={i.candidate !== null && !validRange(i.candidate)}
-              checked={selected.includes(i.id)}
-              onChange={(e) =>
-                select(e.target.checked ? [...selected, i.id] : selected.filter((x) => x !== i.id))
-              }
-            />
-            <span>
-              {i.name} · {i.quote ?? '미등록'} → {i.candidate ?? '시세 없음'}
-              {i.valuation !== null ? ' (평가액 ' + i.valuation + ' 우선)' : ''}
-            </span>
-          </label>
-        ))}
-        {changes.length > 0 && (
-          <button disabled={!selected.length} className="rc-btn" onClick={() => sync('wiki')}>
-            선택한 {selected.length}건 반영
-          </button>
-        )}
         <label className="rc-field">
           아이템별 평가액
           <select
@@ -120,7 +94,7 @@ export default function Prices() {
         {chosen && (
           <>
             <div className="rc-line">
-              <span>반영된 시세 {chosen.quote ?? '없음'}</span>
+              <span>위키 시세 {chosen.quote ?? '없음'}</span>
               <StoneInput label="관리자 평가액" value={value} set={edit} />
               <button
                 disabled={
@@ -134,7 +108,8 @@ export default function Prices() {
               </button>
             </div>
             <p className="rc-note">
-              평가액이 시세보다 우선합니다. 0은 무료로 계산하며, 평가액을 비우면 시세를 사용합니다.
+              거래 상태별 가격이나 시세가 없는 아이템의 평가액을 지정할 수 있습니다. 0은 무료로 계산하며,
+              평가액을 비우면 시세를 사용합니다.
             </p>
           </>
         )}

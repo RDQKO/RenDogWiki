@@ -172,7 +172,6 @@ export type ItemPrice = {
   name: string;
   weaponId: number | null;
   quote: string | null;
-  date: string | null;
   valuation: string | null;
 };
 export type Prices = Record<number, ItemPrice>;

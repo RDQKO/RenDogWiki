@@ -4,7 +4,7 @@ import { requireRole } from '@lib/requireRole';
 import { jsonOriginError, PRIVATE_HEADERS } from '@lib/requestSecurity';
 import { managedImageKey } from '@lib/imageReplacements';
 import { type Entry, type Row, problem, periods, isKind, integer } from '../../_lib/engine';
-import { catalog } from '../../_lib/server';
+import { catalog, saveCatalog } from '../../_lib/server';
 const reply = (data: unknown, status = 200) => Response.json(data, { status, headers: PRIVATE_HEADERS });
 export async function GET(req: Request) {
   const auth = await requireRole(['admin']);
@@ -85,11 +85,8 @@ export async function PUT(req: Request) {
   }
   const json = JSON.stringify(entries);
   if (Buffer.byteLength(json) > 350000) return reply({}, 413);
-  const rows =
-    revision === 0
-      ? await sql`insert into rdcalc.catalog(kind,revision,entries) values(${kind},1,${json}::text::jsonb) on conflict(kind) do nothing returning revision`
-      : await sql`update rdcalc.catalog set entries=${json}::text::jsonb, revision=revision+1,updated_at=now() where kind=${kind} and revision=${revision} returning revision`;
-  if (!rows.length) return reply({}, 409);
+  const saved = await saveCatalog(kind, revision, index, entry === null ? null : entries[index]);
+  if (!saved) return reply({}, 409);
   revalidatePath('/calc/data/' + kind);
-  return reply({ entries, revision: revision + 1 });
+  return reply(await catalog(kind));
 }
