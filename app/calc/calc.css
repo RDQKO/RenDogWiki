@@ -1380,3 +1380,231 @@ body:has(.rc-drawer[open]) {
 .rc-price-refresh { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
 .rc-price-refresh .rc-btn { min-width: 7em; white-space: nowrap; }
 .rc-price-refresh [role='status'] { font-size: 12px; text-align: right; }
+
+
+/* Mobile calculators: keep the inputs visible and open the live result on demand. */
+.rc-mobile-nav,
+.rc-result-bar {
+  display: none;
+}
+@media (max-width: 760px) {
+  .rc-nav,
+  .rc-main {
+    width: calc(100% - 24px);
+  }
+  .rc-nav {
+    min-height: 58px;
+    padding: 0;
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .rc-nav nav {
+    display: none;
+  }
+  .rc-mobile-nav {
+    display: block;
+  }
+  .rc-mobile-nav .rc-drawer-link[aria-current='page'] {
+    color: var(--leaf-ink);
+    background: color-mix(in srgb, var(--leaf) 25%, var(--paper));
+  }
+  .rc-tools {
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+  .rc-main {
+    padding-top: 14px;
+  }
+  .rc-banner,
+  .rc-scene .rc-scene-art,
+  .rc-desktop-hint,
+  .rc-body .rc-item[data-unused='true'],
+  .rc-body .rc-panel > .rc-line:first-child > .rc-slot {
+    display: none;
+  }
+  .rc-heading {
+    margin: 4px 0 14px;
+  }
+  .rc-scene {
+    display: flex;
+    min-height: 0;
+    padding: 12px 14px;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .rc-scene > div {
+    padding-inline: 0;
+    min-width: 0;
+  }
+  .rc-scene .rc-actions {
+    flex: none;
+  }
+  .rc-scene h1 {
+    font-size: clamp(18px, 5vw, 24px);
+  }
+  .rdc .rc-actions button {
+    min-height: 42px;
+  }
+  .rc-body {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+  .rc-body .rc-panel {
+    padding: 14px;
+  }
+  .rc-body .rc-panel > .rc-line:first-child {
+    margin: -8px -8px 10px;
+    padding: 8px;
+  }
+  .rc-body .rc-pair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .rc-body .rc-field {
+    margin: 4px 0 12px;
+  }
+  .rc-body .rc-select-trigger,
+  .rc-body input:not([type='checkbox']),
+  .rc-body .rc-step button,
+  .rc-body .rc-formula button {
+    min-height: 44px;
+  }
+  .rc-body .rc-step button,
+  .rc-body .rc-formula button {
+    width: 40px;
+  }
+  .rc-body .rc-step input {
+    width: clamp(48px, 16vw, 100px);
+  }
+  .rc-body .rc-item > span:first-child,
+  .rc-body .rc-row > span:first-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .rc-body .rc-item > .rc-price,
+  .rc-body .rc-row > .rc-price {
+    width: 100%;
+    min-width: 0;
+  }
+  .rc-body .rc-item:has(> .rc-price) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(98px, 36%);
+  }
+  .rc-body .rc-row {
+    grid-template-columns: minmax(0, 1fr) minmax(98px, 36%);
+  }
+  .rc-body .rc-formula {
+    grid-template-columns: 16px minmax(0, 1fr) auto 54px 40px;
+  }
+  .rc-body .rc-select-list [role='option'] {
+    min-height: 44px;
+  }
+  /* The inline desktop result stays hidden before the media query hook runs. */
+  .rc-grid > .rc-result {
+    display: none;
+  }
+  .rc-result-bar {
+    display: flex;
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 6;
+    justify-content: center;
+    padding: 10px 12px calc(12px + env(safe-area-inset-bottom));
+    background: var(--paper);
+    border-top: 2px solid var(--wood);
+    box-shadow: 0 -4px 16px #18130d20;
+  }
+  .rdc .rc-result-bar .rc-btn {
+    width: min(100%, 520px);
+    min-height: 46px;
+    font-size: 16px;
+  }
+  body:has(.rc-result-modal[open]) {
+    overflow: hidden;
+  }
+  .rc-result-modal {
+    position: fixed;
+    inset: auto 0 0;
+    margin: 0 auto;
+    padding: 0;
+    width: min(100%, 600px);
+    max-width: 100%;
+    max-height: 88dvh;
+    border: 2px solid var(--wood);
+    border-radius: 12px 12px 0 0;
+    color: var(--ink);
+    background: var(--paper);
+    font: inherit;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .rc-result-modal::backdrop {
+    background: #101a17a1;
+  }
+  .rc-result-modal-body {
+    padding: 0 10px calc(18px + env(safe-area-inset-bottom));
+  }
+  .rc-result-modal-head {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--paper);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 52px;
+    padding-inline: 6px;
+    font-weight: 700;
+  }
+  .rc-result-modal-head .rc-menu-trigger {
+    width: auto;
+    min-height: 44px;
+    padding-inline: 10px;
+    font-size: 14px;
+  }
+  .rc-result-modal .rc-result {
+    position: static;
+  }
+  .rc-result-modal .rc-breakdown {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.3fr);
+  }
+  .rc-result-modal .rc-extra button {
+    max-width: 62%;
+  }
+  .rc-result-modal .rc-result-value {
+    min-height: 44px;
+  }
+  .rc-result-modal .rc-copy-hint {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  .rc-cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .rc-cards > a {
+    display: grid;
+    grid-template-columns: 100px minmax(0, 1fr);
+    align-items: stretch;
+  }
+  .rc-art {
+    aspect-ratio: auto;
+    min-height: 65px;
+    border-bottom: 0;
+    border-right: 2px solid var(--wood);
+  }
+  .rc-cardtext {
+    align-self: center;
+    padding: 12px;
+  }
+  .rc-cardtext p {
+    display: none;
+  }
+  .rc-cardtext h3 span {
+    display: inline;
+    flex: none;
+  }
+  .rc-body .rc-item {
+    font-size: 13px;
+  }
+}
