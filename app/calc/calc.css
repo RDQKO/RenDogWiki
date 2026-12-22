@@ -253,25 +253,41 @@ body:has(.rc-drawer[open]) {
   padding: 22px 0 64px;
 }
 .rc-banner {
-  display: flex;
-  align-items: center;
-  border-radius: 5px;
-  box-shadow: 0 3px var(--wood);
-  aspect-ratio: 3.65;
-  background: #73c8fb url('/calc/square.webp') center 62% / cover;
+  --square: url('/calc/square.webp');
+  --veil: 255 255 248;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 3.95;
+  border-radius: clamp(14px, 2vw, 24px);
+  background:
+    linear-gradient(90deg, transparent 5%, rgb(var(--veil) / 0.76) 36% 64%, transparent 95%),
+    var(--square) center 48% / cover,
+    var(--paper);
 }
 .rc-banner h1 {
-  margin-left: 6%;
-  font-size: clamp(32px, 5.4vw, 62px);
-  color: #fffce2;
+  display: flex;
+  align-items: center;
+  gap: 0.24em;
+  margin: 0;
+  font-size: clamp(26px, 5vw, 56px);
   letter-spacing: -0.045em;
-  -webkit-text-stroke: 0.095em #174734;
-  paint-order: stroke fill;
-  text-shadow: 0 0.075em #174734, 0 0.12em #174734;
+  color: #205b1b;
+}
+.rc-banner h1 svg {
+  width: 0.65em;
+  height: 0.65em;
+  color: #91b34e;
+}
+.rc-banner h1 svg:last-child {
+  transform: scaleX(-1);
 }
 :root[data-theme='dark'] .rc-banner {
-  background-color: #a3b7cd;
-  background-blend-mode: multiply;
+  --square: url('/calc/square-night.webp');
+  --veil: 14 32 32;
+  background-position: center 16%;
+}
+:root[data-theme='dark'] .rc-banner h1 {
+  color: #c4e2a1;
 }
 .rc-line {
   justify-content: space-between;
@@ -1099,11 +1115,9 @@ body:has(.rc-drawer[open]) {
   }
   .rc-banner {
     aspect-ratio: 2.65;
-    background-position: 38% center;
   }
   .rc-banner h1 {
-    margin-left: 4%;
-    font-size: 6vw;
+    font-size: clamp(23px, 6.7vw, 32px);
   }
   .rc-heading {
     margin: 23px 0 12px;
@@ -1112,7 +1126,7 @@ body:has(.rc-drawer[open]) {
     gap: 11px;
   }
   .rc-art {
-    aspect-ratio: 2.35;
+    aspect-ratio: 2.75;
   }
   .rc-cardtext {
     padding: 11px 12px 14px;
