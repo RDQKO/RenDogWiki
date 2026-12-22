@@ -228,7 +228,6 @@ function Transcend({ weapons, prices }: { weapons: Weapon[]; prices: Prices }) {
           />
         </div>
         <Select label="주문서" options={scrolls} value={scroll} onChange={pick} />
-        {scroll === scrolls[1] && <p className="rc-note">성공 20% · 실패 80%</p>}
         <Note />
         {rows.map((r, i) => (
           <div className="rc-line rc-item" key={r.key} data-unused={!r.n}>

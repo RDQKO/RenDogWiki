@@ -1290,3 +1290,89 @@ body:has(.rc-drawer[open]) {
 .rc-price input[readonly] {
   cursor: default;
 }
+
+/* A wooden inventory-style selection menu, shared by every calculator. */
+.rc-select { position: relative; }
+.rc-select:has([aria-expanded='true']) { z-index: 4; }
+.rc-select-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 2px solid var(--slot-edge);
+  border-bottom-color: var(--wood);
+  border-radius: 3px;
+  background: var(--field);
+  box-shadow: inset 2px 2px var(--rule);
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 400;
+  text-align: left;
+}
+.rc-select-trigger > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rc-select-trigger:hover, .rc-select-trigger[aria-expanded='true'] { border-color: var(--leaf-shade); }
+.rc-select-arrow {
+  width: 9px;
+  height: 9px;
+  flex: none;
+  margin: 0 3px 4px;
+  border-right: 2px solid var(--mute);
+  border-bottom: 2px solid var(--mute);
+  transform: rotate(45deg);
+  transition: transform .16s ease;
+}
+.rc-select-trigger[aria-expanded='true'] .rc-select-arrow { transform: rotate(225deg) translate(-2px,-2px); }
+.rc-select-list {
+  position: absolute;
+  inset: calc(100% + 4px) 0 auto;
+  max-height: min(320px, 44vh);
+  overflow-y: auto;
+  padding: 4px;
+  border: 2px solid var(--edge);
+  border-radius: 4px;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--wood), 0 4px 0 var(--shade), 0 7px 14px #221a1626;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 400;
+  transform-origin: top;
+  animation: rc-menu-in .14s ease-out;
+}
+.rc-select-list[data-above='true'] { inset: auto 0 46px; transform-origin: bottom; }
+.rc-select-list [role='option'] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 37px;
+  padding: 6px 9px;
+  border-radius: 2px;
+  cursor: pointer;
+}
+.rc-select-list [aria-selected='true'] { background: color-mix(in srgb, var(--leaf) 40%, var(--paper)); color: var(--leaf-ink); font-weight: 700; }
+.rc-select-list [data-active='true'] { background: color-mix(in srgb, var(--leaf) 27%, var(--paper)); outline: 1px solid var(--leaf-shade); outline-offset: -1px; }
+@keyframes rc-menu-in { from { opacity: 0; transform: scaleY(.96); } to { opacity: 1; transform: scaleY(1); } }
+@keyframes rc-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes rc-drawer-in { from { transform: translateX(100%); } to { transform: translateX(0); } }
+.rc-cards > a { transition: transform .18s ease, box-shadow .18s, border-color .18s; }
+.rc-art { transition: background-size .25s; }
+.rc-cardtext h3 span { transition: transform .18s ease; }
+.rc-cards > a:hover .rc-cardtext h3 span { transform: translateX(3px); }
+.rc-cards > a:focus-visible { transform: translateY(-2px); }
+.rc-banner h1, .rc-scene h1 { animation: rc-in .32s ease-out; }
+.rc-cards > a { animation: rc-in .28s ease-out backwards; }
+.rc-cards > a:nth-child(2n) { animation-delay: .035s; }
+.rc-cards > a:nth-child(3n) { animation-delay: .07s; }
+.rc-body > .rc-grid, .rc-editor { animation: rc-in .22s ease-out; }
+.rc-drawer[open] { animation: rc-drawer-in .2s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .rdc *, .rdc *::before, .rdc *::after { animation: none !important; transition: none !important; }
+}

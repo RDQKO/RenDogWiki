@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useState, useRef, useId, type ReactNode, type KeyboardEvent } from 'react';
 import ManagedImage from '@/components/common/ManagedImage';
 import { cdn } from '@lib/cdn';
 import assets from '../_lib/images.json';
@@ -237,17 +237,89 @@ export function Select({
   value: string;
   onChange: (v: string) => void;
 }) {
+  const id = useId();
+  const root = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const list = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  const [above, setAbove] = useState(false);
+  const [active, setActive] = useState(0);
+  const selected = Math.max(0, options.indexOf(value));
+  function show(index = selected) {
+    const rect = trigger.current?.getBoundingClientRect();
+    setAbove(!!rect && window.innerHeight - rect.bottom < Math.min(300, options.length * 39 + 12) &&
+      rect.top > window.innerHeight - rect.bottom);
+    setActive(index);
+    setOpen(true);
+  }
+  function choose(index: number) {
+    if (options[index] !== undefined) onChange(options[index]);
+    setOpen(false);
+    trigger.current?.focus();
+  }
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: PointerEvent) => {
+      if (!root.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener('pointerdown', close);
+    return () => document.removeEventListener('pointerdown', close);
+  }, [open]);
+  useEffect(() => {
+    const menu = list.current;
+    const option = menu?.children[active] as HTMLElement | undefined;
+    if (!open || !menu || !option) return;
+    if (option.offsetTop < menu.scrollTop) menu.scrollTop = option.offsetTop;
+    else if (option.offsetTop + option.offsetHeight > menu.scrollTop + menu.clientHeight)
+      menu.scrollTop = option.offsetTop + option.offsetHeight - menu.clientHeight;
+  }, [open, active]);
+  function keys(e: KeyboardEvent<HTMLButtonElement>) {
+    if (e.key === 'Tab') { setOpen(false); return; }
+    if (e.key === 'Escape') { if (open) { e.preventDefault(); e.stopPropagation(); setOpen(false); } return; }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Home' || e.key === 'End') {
+      e.preventDefault();
+      const n = e.key === 'Home' ? 0 : e.key === 'End' ? options.length - 1 :
+        Math.max(0, Math.min(options.length - 1, (open ? active : selected) + (e.key === 'ArrowDown' ? 1 : -1)));
+      if (open) setActive(n); else show(n);
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      if (open) choose(active); else show();
+    } else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      const n = options.findIndex((s) => s.toLowerCase().startsWith(e.key.toLowerCase()));
+      if (n >= 0) { e.preventDefault(); if (open) setActive(n); else show(n); }
+    }
+  }
   return (
-    <label className="rc-field">
-      {label}
-      <select aria-label={label} value={value} onChange={(e) => onChange(e.target.value)}>
-        {options.map((s, i) => (
-          <option key={i}>{s}</option>
-        ))}
-      </select>
-    </label>
+    <div className="rc-field rc-select" ref={root} onBlur={(e) => {
+      if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+    }}>
+      <span id={id + '-label'}>{label}</span>
+      <button
+        ref={trigger} type="button" role="combobox" className="rc-select-trigger"
+        aria-labelledby={id + '-label'} aria-expanded={open} aria-haspopup="listbox"
+        aria-controls={open ? id + '-list' : undefined}
+        aria-activedescendant={open ? id + '-option-' + active : undefined}
+        disabled={!options.length}
+        onClick={() => open ? setOpen(false) : show()} onKeyDown={keys}
+      >
+        <span>{value || '선택'}</span><span className="rc-select-arrow" aria-hidden="true" />
+      </button>
+      {open && (
+        <div ref={list} id={id + '-list'} role="listbox" aria-labelledby={id + '-label'}
+          className="rc-select-list" data-above={above}>
+          {options.map((s, i) => (
+            <div role="option" key={i} id={id + '-option-' + i} aria-selected={s === value}
+              data-active={active === i} onPointerMove={() => setActive(i)}
+              onMouseDown={(e) => e.preventDefault()} onClick={() => choose(i)}>
+              <span>{s}</span>{s === value && <span aria-hidden="true">✓</span>}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }
+
 export function Num({
   label,
   n,
