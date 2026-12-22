@@ -1,0 +1,326 @@
+[
+  {
+    "id": 1,
+    "name": "목장 돼지",
+    "area": "슬라임 빌리지",
+    "stack": 16,
+    "item": 11,
+    "rare": 0,
+    "pocket": 0
+  },
+  {
+    "id": 2,
+    "name": "슬라임",
+    "area": "슬라임 빌리지",
+    "stack": 10,
+    "item": 11,
+    "rare": 0,
+    "pocket": 0
+  },
+  {
+    "id": 3,
+    "name": "숲의 수호자",
+    "area": "슬라임 빌리지",
+    "stack": 12,
+    "item": 11,
+    "rare": 0,
+    "pocket": 0
+  },
+  {
+    "id": 4,
+    "name": "초원 라마",
+    "area": "데저트 빌리지",
+    "stack": 11,
+    "item": 11,
+    "rare": 0,
+    "pocket": 0
+  },
+  {
+    "id": 5,
+    "name": "스켈레톤 검사",
+    "area": "데저트 빌리지",
+    "stack": 9,
+    "item": 11,
+    "rare": 0,
+    "pocket": 0
+  },
+  {
+    "id": 6,
+    "name": "광산 좀비",
+    "area": "데저트 빌리지",
+    "stack": 6,
+    "item": 11,
+    "rare": 0,
+    "pocket": 0
+  },
+  {
+    "id": 7,
+    "name": "하이에나",
+    "area": "데저트 빌리지",
+    "stack": 8,
+    "item": 11,
+    "rare": 0,
+    "pocket": 0
+  },
+  {
+    "id": 8,
+    "name": "설인",
+    "area": "프로스트 타운",
+    "stack": 16,
+    "item": 12,
+    "rare": 21,
+    "pocket": 0.09
+  },
+  {
+    "id": 9,
+    "name": "스트레이",
+    "area": "프로스트 타운",
+    "stack": 10,
+    "item": 12,
+    "rare": 31,
+    "pocket": 0.1
+  },
+  {
+    "id": 10,
+    "name": "아이스베어",
+    "area": "프로스트 타운",
+    "stack": 14,
+    "item": 21,
+    "rare": 23,
+    "pocket": 0.22
+  },
+  {
+    "id": 11,
+    "name": "해적선원",
+    "area": "프로스트 타운",
+    "stack": 10,
+    "item": 11,
+    "rare": 22,
+    "pocket": 0.09
+  },
+  {
+    "id": 12,
+    "name": "사원 골렘",
+    "area": "언더빌리지",
+    "stack": 8,
+    "item": 21,
+    "rare": 31,
+    "pocket": 0.1
+  },
+  {
+    "id": 13,
+    "name": "좀벌레",
+    "area": "언더빌리지",
+    "stack": 22,
+    "item": 21,
+    "rare": 21,
+    "pocket": 0.08
+  },
+  {
+    "id": 14,
+    "name": "동굴 거미",
+    "area": "언더빌리지",
+    "stack": 12,
+    "item": 21,
+    "rare": 31,
+    "pocket": 0.09
+  },
+  {
+    "id": 15,
+    "name": "흡혈 박쥐",
+    "area": "언더빌리지",
+    "stack": 16,
+    "item": 21,
+    "rare": 31,
+    "pocket": 0.08
+  },
+  {
+    "id": 16,
+    "name": "물의 수호자",
+    "area": "아틀란티스",
+    "stack": 17,
+    "item": 22,
+    "rare": 31,
+    "pocket": 0.2
+  },
+  {
+    "id": 17,
+    "name": "네임리스",
+    "area": "아틀란티스",
+    "stack": 22,
+    "item": 22,
+    "rare": 22,
+    "pocket": 0.16
+  },
+  {
+    "id": 18,
+    "name": "수정 괴물",
+    "area": "아틀란티스",
+    "stack": 12,
+    "item": 22,
+    "rare": 31,
+    "pocket": 0.2
+  },
+  {
+    "id": 19,
+    "name": "수정 벌레",
+    "area": "아틀란티스",
+    "stack": 15,
+    "item": 22,
+    "rare": 23,
+    "pocket": 0.16
+  },
+  {
+    "id": 20,
+    "name": "에리언트",
+    "area": "크레토라",
+    "stack": 26,
+    "item": 22,
+    "rare": 23,
+    "pocket": 0.17
+  },
+  {
+    "id": 21,
+    "name": "에리언트 슬라임",
+    "area": "크레토라",
+    "stack": 20,
+    "item": 31,
+    "rare": 31,
+    "pocket": 0.32
+  },
+  {
+    "id": 22,
+    "name": "관조자",
+    "area": "크레토라",
+    "stack": 30,
+    "item": 23,
+    "rare": 32,
+    "pocket": 0.2
+  },
+  {
+    "id": 23,
+    "name": "모르테르",
+    "area": "크레토라",
+    "stack": 27,
+    "item": 23,
+    "rare": 23,
+    "pocket": 0.25
+  },
+  {
+    "id": 24,
+    "name": "용암 괴수",
+    "area": "헬 스토니아",
+    "stack": 14,
+    "item": 21,
+    "rare": 31,
+    "pocket": 0.13
+  },
+  {
+    "id": 25,
+    "name": "마그마 리치",
+    "area": "헬 스토니아",
+    "stack": 30,
+    "item": 31,
+    "rare": 31,
+    "pocket": 0.15
+  },
+  {
+    "id": 26,
+    "name": "불의 요정",
+    "area": "헬 스토니아",
+    "stack": 10,
+    "item": 31,
+    "rare": 32,
+    "pocket": 0.22
+  },
+  {
+    "id": 27,
+    "name": "타락한 망령",
+    "area": "헬 스토니아",
+    "stack": 24,
+    "item": 22,
+    "rare": 31,
+    "pocket": 0.2
+  },
+  {
+    "id": 28,
+    "name": "괴생명체",
+    "area": "피날리스",
+    "stack": 20,
+    "item": 31,
+    "rare": 31,
+    "pocket": 0.15
+  },
+  {
+    "id": 29,
+    "name": "스켈레톤 궁수",
+    "area": "피날리스",
+    "stack": 25,
+    "item": 31,
+    "rare": 32,
+    "pocket": 0.2
+  },
+  {
+    "id": 30,
+    "name": "스켈레톤 주술사",
+    "area": "피날리스",
+    "stack": 12,
+    "item": 31,
+    "rare": 32,
+    "pocket": 0.4
+  },
+  {
+    "id": 31,
+    "name": "공허 악령",
+    "area": "피날리스",
+    "stack": 31,
+    "item": 31,
+    "rare": 26,
+    "pocket": 0.25
+  },
+  {
+    "id": 32,
+    "name": "프랜틱 스켈레톤",
+    "area": "피날리스",
+    "stack": 12,
+    "item": 33,
+    "rare": 41,
+    "pocket": 0.9
+  },
+  {
+    "id": 33,
+    "name": "원주민 전사",
+    "area": "셀로테레인",
+    "stack": 21,
+    "item": 21,
+    "rare": 21,
+    "pocket": 0.1
+  },
+  {
+    "id": 34,
+    "name": "킁킁이",
+    "area": "셀로테레인",
+    "stack": 20,
+    "item": 22,
+    "rare": 22,
+    "pocket": 0.1
+  },
+  {
+    "id": 35,
+    "name": "바위 염소",
+    "area": "셀로테레인",
+    "stack": 9,
+    "item": 22,
+    "rare": 31,
+    "pocket": 0.1
+  },
+  {
+    "id": 36,
+    "name": "산의 파수꾼",
+    "area": "셀로테레인",
+    "stack": 16,
+    "item": 32,
+    "rare": 26,
+    "pocket": 0.1
+  }
+]

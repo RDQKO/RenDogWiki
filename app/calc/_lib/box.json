@@ -1,0 +1,1252 @@
+[
+  {
+    "name": "심연의 혼",
+    "equal": false,
+    "rows": [
+      {
+        "itemId": 184,
+        "name": "2강 강화석",
+        "min": 1,
+        "max": 1,
+        "chance": 25.0
+      },
+      {
+        "itemId": 185,
+        "name": "3강 강화석",
+        "min": 1,
+        "max": 1,
+        "chance": 20.0
+      },
+      {
+        "itemId": 129,
+        "name": "바이올렛 크리스탈",
+        "min": 1,
+        "max": 1,
+        "chance": 15.0
+      },
+      {
+        "itemId": 103,
+        "name": "정수 결정",
+        "min": 1,
+        "max": 1,
+        "chance": 14.0
+      },
+      {
+        "itemId": 15,
+        "name": "주문서 조각",
+        "min": 1,
+        "max": 1,
+        "chance": 10.0
+      },
+      {
+        "itemId": 14,
+        "name": "완전체 정수",
+        "min": 1,
+        "max": 1,
+        "chance": 5.0
+      },
+      {
+        "itemId": 190,
+        "name": "미지의 기운",
+        "min": 1,
+        "max": 1,
+        "chance": 5.0
+      },
+      {
+        "itemId": 133,
+        "name": "광산 입장권 (거래 불가)",
+        "min": 1,
+        "max": 1,
+        "chance": 2.5
+      },
+      {
+        "itemId": 104,
+        "name": "공허의 기운",
+        "min": 1,
+        "max": 1,
+        "chance": 2.0
+      },
+      {
+        "itemId": 13,
+        "name": "무거운 원석",
+        "min": 1,
+        "max": 1,
+        "chance": 1.0
+      },
+      {
+        "itemId": 222,
+        "name": "황금 열쇠",
+        "min": 1,
+        "max": 1,
+        "chance": 0.5
+      }
+    ]
+  },
+  {
+    "name": "외계의 혼",
+    "equal": false,
+    "rows": [
+      {
+        "itemId": 184,
+        "name": "2강 강화석",
+        "min": 2,
+        "max": 2,
+        "chance": 35.0
+      },
+      {
+        "itemId": 185,
+        "name": "3강 강화석",
+        "min": 2,
+        "max": 2,
+        "chance": 25.0
+      },
+      {
+        "itemId": 103,
+        "name": "정수 결정",
+        "min": 1,
+        "max": 1,
+        "chance": 13.0
+      },
+      {
+        "itemId": 15,
+        "name": "주문서 조각",
+        "min": 3,
+        "max": 3,
+        "chance": 8.0
+      },
+      {
+        "itemId": 104,
+        "name": "공허의 기운",
+        "min": 1,
+        "max": 1,
+        "chance": 5.0
+      },
+      {
+        "itemId": 1,
+        "name": "빨강 초월석 결정 (거래 불가)",
+        "min": 1,
+        "max": 1,
+        "chance": 1.2
+      },
+      {
+        "itemId": 2,
+        "name": "노랑 초월석 결정 (거래 불가)",
+        "min": 1,
+        "max": 1,
+        "chance": 1.2
+      },
+      {
+        "itemId": 3,
+        "name": "초록 초월석 결정 (거래 불가)",
+        "min": 1,
+        "max": 1,
+        "chance": 1.2
+      },
+      {
+        "itemId": 4,
+        "name": "파랑 초월석 결정 (거래 불가)",
+        "min": 1,
+        "max": 1,
+        "chance": 1.2
+      },
+      {
+        "itemId": 5,
+        "name": "보라 초월석 결정 (거래 불가)",
+        "min": 1,
+        "max": 1,
+        "chance": 1.2
+      },
+      {
+        "itemId": 133,
+        "name": "광산 입장권 (거래 불가)",
+        "min": 1,
+        "max": 1,
+        "chance": 4.0
+      },
+      {
+        "itemId": 13,
+        "name": "무거운 원석",
+        "min": 1,
+        "max": 1,
+        "chance": 3.0
+      },
+      {
+        "itemId": 222,
+        "name": "황금 열쇠",
+        "min": 1,
+        "max": 1,
+        "chance": 1.0
+      }
+    ]
+  },
+  {
+    "name": "강화된 외계의 혼",
+    "equal": false,
+    "rows": [
+      {
+        "itemId": 185,
+        "name": "3강 강화석",
+        "min": 1,
+        "max": 1,
+        "chance": 35.0
+      },
+      {
+        "itemId": 185,
+        "name": "3강 강화석",
+        "min": 3,
+        "max": 3,
+        "chance": 16.0
+      },
+      {
+        "itemId": 190,
+        "name": "미지의 기운",
+        "min": 1,
+        "max": 10,
+        "chance": 12.5
+      },
+      {
+        "itemId": 186,
+        "name": "체력의 정수",
+        "min": 1,
+        "max": 1,
+        "chance": 3.125
+      },
+      {
+        "itemId": 187,
+        "name": "힘의 정수",
+        "min": 1,
+        "max": 1,
+        "chance": 3.125
+      },
+      {
+        "itemId": 188,
+        "name": "혈마법의 정수",
+        "min": 1,
+        "max": 1,
+        "chance": 3.125
+      },
+      {
+        "itemId": 189,
+        "name": "탐욕의 정수",
+        "min": 1,
+        "max": 1,
+        "chance": 3.125
+      },
+      {
+        "itemId": 1,
+        "name": "빨강 초월석 결정 (거래 불가)",
+        "min": 1,
+        "max": 1,
+        "chance": 2.5
+      },
+      {
+        "itemId": 2,
+        "name": "노랑 초월석 결정 (거래 불가)",
+        "min": 1,
+        "max": 1,
+        "chance": 2.5
+      },
+      {
+        "itemId": 3,
+        "name": "초록 초월석 결정 (거래 불가)",
+        "min": 1,
+        "max": 1,
+        "chance": 2.5
+      },
+      {
+        "itemId": 4,
+        "name": "파랑 초월석 결정 (거래 불가)",
+        "min": 1,
+        "max": 1,
+        "chance": 2.5
+      },
+      {
+        "itemId": 5,
+        "name": "보라 초월석 결정 (거래 불가)",
+        "min": 1,
+        "max": 1,
+        "chance": 2.5
+      },
+      {
+        "itemId": 180,
+        "name": "하급 룬 조각",
+        "min": 3,
+        "max": 3,
+        "chance": 10.0
+      },
+      {
+        "itemId": 12,
+        "name": "무색 초월석 결정 (거래 불가)",
+        "min": 1,
+        "max": 1,
+        "chance": 1.0
+      },
+      {
+        "itemId": 191,
+        "name": "페르켈레의 혼",
+        "min": 1,
+        "max": 1,
+        "chance": 0.5
+      }
+    ]
+  },
+  {
+    "name": "지옥의 혼",
+    "equal": false,
+    "rows": [
+      {
+        "itemId": 184,
+        "name": "2강 강화석",
+        "min": 2,
+        "max": 2,
+        "chance": 35.0
+      },
+      {
+        "itemId": 185,
+        "name": "3강 강화석",
+        "min": 2,
+        "max": 2,
+        "chance": 30.0
+      },
+      {
+        "itemId": 103,
+        "name": "정수 결정",
+        "min": 1,
+        "max": 1,
+        "chance": 11.0
+      },
+      {
+        "itemId": 14,
+        "name": "완전체 정수",
+        "min": 1,
+        "max": 1,
+        "chance": 9.5
+      },
+      {
+        "itemId": 1,
+        "name": "빨강 초월석 결정 (거래 불가)",
+        "min": 1,
+        "max": 1,
+        "chance": 1.8
+      },
+      {
+        "itemId": 2,
+        "name": "노랑 초월석 결정 (거래 불가)",
+        "min": 1,
+        "max": 1,
+        "chance": 1.8
+      },
+      {
+        "itemId": 3,
+        "name": "초록 초월석 결정 (거래 불가)",
+        "min": 1,
+        "max": 1,
+        "chance": 1.8
+      },
+      {
+        "itemId": 4,
+        "name": "파랑 초월석 결정 (거래 불가)",
+        "min": 1,
+        "max": 1,
+        "chance": 1.8
+      },
+      {
+        "itemId": 5,
+        "name": "보라 초월석 결정 (거래 불가)",
+        "min": 1,
+        "max": 1,
+        "chance": 1.8
+      },
+      {
+        "itemId": 13,
+        "name": "무거운 원석",
+        "min": 1,
+        "max": 1,
+        "chance": 5.0
+      },
+      {
+        "itemId": 222,
+        "name": "황금 열쇠",
+        "min": 1,
+        "max": 1,
+        "chance": 0.5
+      }
+    ]
+  },
+  {
+    "name": "공허의 혼",
+    "equal": false,
+    "rows": [
+      {
+        "itemId": 185,
+        "name": "3강 강화석",
+        "min": 1,
+        "max": 1,
+        "chance": 33.0
+      },
+      {
+        "itemId": 1,
+        "name": "빨강 초월석 결정 (거래 불가)",
+        "min": 1,
+        "max": 1,
+        "chance": 5.5
+      },
+      {
+        "itemId": 2,
+        "name": "노랑 초월석 결정 (거래 불가)",
+        "min": 1,
+        "max": 1,
+        "chance": 5.5
+      },
+      {
+        "itemId": 3,
+        "name": "초록 초월석 결정 (거래 불가)",
+        "min": 1,
+        "max": 1,
+        "chance": 5.5
+      },
+      {
+        "itemId": 4,
+        "name": "파랑 초월석 결정 (거래 불가)",
+        "min": 1,
+        "max": 1,
+        "chance": 5.5
+      },
+      {
+        "itemId": 5,
+        "name": "보라 초월석 결정 (거래 불가)",
+        "min": 1,
+        "max": 1,
+        "chance": 5.5
+      },
+      {
+        "itemId": 103,
+        "name": "정수 결정",
+        "min": 1,
+        "max": 1,
+        "chance": 15.0
+      },
+      {
+        "itemId": 190,
+        "name": "미지의 기운",
+        "min": 1,
+        "max": 7,
+        "chance": 10.0
+      },
+      {
+        "itemId": 104,
+        "name": "공허의 기운",
+        "min": 1,
+        "max": 1,
+        "chance": 9.0
+      },
+      {
+        "itemId": 13,
+        "name": "무거운 원석",
+        "min": 1,
+        "max": 1,
+        "chance": 7.0
+      },
+      {
+        "itemId": 12,
+        "name": "무색 초월석 결정 (거래 불가)",
+        "min": 1,
+        "max": 1,
+        "chance": 3.0
+      },
+      {
+        "itemId": 191,
+        "name": "페르켈레의 혼",
+        "min": 1,
+        "max": 1,
+        "chance": 1.0
+      }
+    ]
+  },
+  {
+    "name": "페르켈레의 혼",
+    "equal": false,
+    "rows": [
+      {
+        "itemId": 222,
+        "name": "황금 열쇠",
+        "min": 1,
+        "max": 1,
+        "chance": 25.0
+      },
+      {
+        "itemId": 192,
+        "name": "공허의 혼",
+        "min": 5,
+        "max": 5,
+        "chance": 20.0
+      },
+      {
+        "itemId": 1,
+        "name": "빨강 초월석 결정 (거래 불가)",
+        "min": 2,
+        "max": 2,
+        "chance": 3.0
+      },
+      {
+        "itemId": 2,
+        "name": "노랑 초월석 결정 (거래 불가)",
+        "min": 2,
+        "max": 2,
+        "chance": 3.0
+      },
+      {
+        "itemId": 3,
+        "name": "초록 초월석 결정 (거래 불가)",
+        "min": 2,
+        "max": 2,
+        "chance": 3.0
+      },
+      {
+        "itemId": 4,
+        "name": "파랑 초월석 결정 (거래 불가)",
+        "min": 2,
+        "max": 2,
+        "chance": 3.0
+      },
+      {
+        "itemId": 5,
+        "name": "보라 초월석 결정 (거래 불가)",
+        "min": 2,
+        "max": 2,
+        "chance": 3.0
+      },
+      {
+        "itemId": 18,
+        "name": "프레폴레 보급형 주문서",
+        "min": 1,
+        "max": 1,
+        "chance": 10.0
+      },
+      {
+        "itemId": 12,
+        "name": "무색 초월석 결정 (거래 불가)",
+        "min": 2,
+        "max": 2,
+        "chance": 10.0
+      },
+      {
+        "itemId": 11,
+        "name": "초월석 꾸러미",
+        "min": 1,
+        "max": 1,
+        "chance": 10.0
+      },
+      {
+        "itemId": 17,
+        "name": "프레폴레 하급 주문서",
+        "min": 1,
+        "max": 1,
+        "chance": 5.0
+      },
+      {
+        "itemId": 19,
+        "name": "프레폴레의 주문서",
+        "min": 1,
+        "max": 1,
+        "chance": 5.0
+      }
+    ]
+  },
+  {
+    "name": "강화석 주머니",
+    "equal": false,
+    "rows": [
+      {
+        "itemId": 193,
+        "name": "1강 강화석",
+        "min": 1,
+        "max": 1,
+        "chance": 30.0
+      },
+      {
+        "itemId": 184,
+        "name": "2강 강화석",
+        "min": 1,
+        "max": 1,
+        "chance": 25.0
+      },
+      {
+        "itemId": 185,
+        "name": "3강 강화석",
+        "min": 1,
+        "max": 1,
+        "chance": 25.0
+      },
+      {
+        "itemId": 105,
+        "name": "4강 강화석",
+        "min": 1,
+        "max": 1,
+        "chance": 10.0
+      },
+      {
+        "itemId": 106,
+        "name": "5강 강화석",
+        "min": 1,
+        "max": 1,
+        "chance": 6.0
+      },
+      {
+        "itemId": 80,
+        "name": "6강 강화석",
+        "min": 1,
+        "max": 1,
+        "chance": 3.0
+      },
+      {
+        "itemId": 74,
+        "name": "7강 강화석",
+        "min": 1,
+        "max": 1,
+        "chance": 1.0
+      }
+    ]
+  },
+  {
+    "name": "황금 강화석 주머니",
+    "equal": false,
+    "rows": [
+      {
+        "itemId": 106,
+        "name": "5강 강화석",
+        "min": 1,
+        "max": 1,
+        "chance": 30.0
+      },
+      {
+        "itemId": 106,
+        "name": "5강 강화석",
+        "min": 2,
+        "max": 2,
+        "chance": 30.0
+      },
+      {
+        "itemId": 80,
+        "name": "6강 강화석",
+        "min": 1,
+        "max": 1,
+        "chance": 20.0
+      },
+      {
+        "itemId": 80,
+        "name": "6강 강화석",
+        "min": 2,
+        "max": 2,
+        "chance": 9.5
+      },
+      {
+        "itemId": 74,
+        "name": "7강 강화석",
+        "min": 1,
+        "max": 1,
+        "chance": 8.5
+      },
+      {
+        "itemId": 74,
+        "name": "7강 강화석",
+        "min": 2,
+        "max": 2,
+        "chance": 1.5
+      },
+      {
+        "itemId": 75,
+        "name": "8강 강화석",
+        "min": 2,
+        "max": 2,
+        "chance": 0.5
+      }
+    ]
+  },
+  {
+    "name": "추천자를 위한 보물상자",
+    "equal": false,
+    "rows": [
+      {
+        "itemId": 105,
+        "name": "4강 강화석",
+        "min": 1,
+        "max": 1,
+        "chance": 20.0
+      },
+      {
+        "itemId": 106,
+        "name": "5강 강화석",
+        "min": 1,
+        "max": 1,
+        "chance": 15.0
+      },
+      {
+        "itemId": 14,
+        "name": "완전체 정수",
+        "min": 5,
+        "max": 5,
+        "chance": 15.0
+      },
+      {
+        "itemId": 80,
+        "name": "6강 강화석",
+        "min": 2,
+        "max": 2,
+        "chance": 10.0
+      },
+      {
+        "itemId": 195,
+        "name": "추천 코인",
+        "min": 2,
+        "max": 2,
+        "chance": 10.0
+      },
+      {
+        "itemId": 194,
+        "name": "각성 유픽 무기 선택권",
+        "min": 1,
+        "max": 1,
+        "chance": 7.0
+      },
+      {
+        "itemId": 107,
+        "name": "랜덤박스",
+        "min": 1,
+        "max": 1,
+        "chance": 6.0
+      },
+      {
+        "itemId": 74,
+        "name": "7강 강화석",
+        "min": 1,
+        "max": 1,
+        "chance": 5.0
+      },
+      {
+        "itemId": 195,
+        "name": "추천 코인",
+        "min": 5,
+        "max": 5,
+        "chance": 4.0
+      },
+      {
+        "itemId": 104,
+        "name": "공허의 기운",
+        "min": 32,
+        "max": 32,
+        "chance": 3.0
+      },
+      {
+        "itemId": 111,
+        "name": "레전드 랜덤박스",
+        "min": 1,
+        "max": 1,
+        "chance": 2.0
+      },
+      {
+        "itemId": 196,
+        "name": "칠흑 파편",
+        "min": 1,
+        "max": 1,
+        "chance": 2.0
+      },
+      {
+        "itemId": 75,
+        "name": "8강 강화석",
+        "min": 1,
+        "max": 1,
+        "chance": 1.0
+      }
+    ]
+  },
+  {
+    "name": "데일리 접속 상자",
+    "equal": false,
+    "rows": [
+      {
+        "itemId": 106,
+        "name": "5강 강화석",
+        "min": 1,
+        "max": 1,
+        "chance": 25.0
+      },
+      {
+        "itemId": 80,
+        "name": "6강 강화석",
+        "min": 1,
+        "max": 1,
+        "chance": 25.0
+      },
+      {
+        "itemId": 80,
+        "name": "6강 강화석",
+        "min": 2,
+        "max": 2,
+        "chance": 15.0
+      },
+      {
+        "itemId": 14,
+        "name": "완전체 정수",
+        "min": 5,
+        "max": 5,
+        "chance": 10.0
+      },
+      {
+        "itemId": 104,
+        "name": "공허의 기운",
+        "min": 5,
+        "max": 5,
+        "chance": 9.0
+      },
+      {
+        "itemId": 74,
+        "name": "7강 강화석",
+        "min": 1,
+        "max": 1,
+        "chance": 7.0
+      },
+      {
+        "itemId": 14,
+        "name": "완전체 정수",
+        "min": 10,
+        "max": 10,
+        "chance": 5.0
+      },
+      {
+        "itemId": 82,
+        "name": "최초의 정수 (거래 불가)",
+        "min": 1,
+        "max": 1,
+        "chance": 3.0
+      },
+      {
+        "itemId": 197,
+        "name": "붉은 강화석 주머니",
+        "min": 1,
+        "max": 1,
+        "chance": 1.0
+      }
+    ]
+  },
+  {
+    "name": "황금 낚싯대",
+    "equal": false,
+    "rows": [
+      {
+        "itemId": 193,
+        "name": "1강 강화석",
+        "min": 1,
+        "max": 6,
+        "chance": 7.8
+      },
+      {
+        "itemId": 184,
+        "name": "2강 강화석",
+        "min": 1,
+        "max": 6,
+        "chance": 7.8
+      },
+      {
+        "itemId": 185,
+        "name": "3강 강화석",
+        "min": 1,
+        "max": 6,
+        "chance": 7.8
+      },
+      {
+        "itemId": 105,
+        "name": "4강 강화석",
+        "min": 1,
+        "max": 6,
+        "chance": 7.8
+      },
+      {
+        "itemId": 106,
+        "name": "5강 강화석",
+        "min": 1,
+        "max": 6,
+        "chance": 7.8
+      },
+      {
+        "itemId": 14,
+        "name": "완전체 정수",
+        "min": 1,
+        "max": 9,
+        "chance": 20.0
+      },
+      {
+        "itemId": 104,
+        "name": "공허의 기운",
+        "min": 1,
+        "max": 9,
+        "chance": 13.0
+      },
+      {
+        "itemId": 13,
+        "name": "무거운 원석",
+        "min": 1,
+        "max": 2,
+        "chance": 12.0
+      },
+      {
+        "itemId": 81,
+        "name": "최초의 정수 (거래 가능)",
+        "min": 1,
+        "max": 3,
+        "chance": 10.0
+      },
+      {
+        "itemId": 198,
+        "name": "강태공 칭호북",
+        "min": 1,
+        "max": 1,
+        "chance": 3.0
+      },
+      {
+        "itemId": 11,
+        "name": "초월석 꾸러미",
+        "min": 1,
+        "max": 1,
+        "chance": 3.0
+      }
+    ]
+  },
+  {
+    "name": "무거운 원석",
+    "equal": false,
+    "rows": [
+      {
+        "itemId": 14,
+        "name": "완전체 정수",
+        "min": 5,
+        "max": 15,
+        "chance": 25.0
+      },
+      {
+        "itemId": 104,
+        "name": "공허의 기운",
+        "min": 1,
+        "max": 5,
+        "chance": 25.0
+      },
+      {
+        "itemId": 129,
+        "name": "바이올렛 크리스탈",
+        "min": 10,
+        "max": 30,
+        "chance": 25.0
+      },
+      {
+        "itemId": 1,
+        "name": "빨강 초월석 결정 (거래 불가)",
+        "min": 1,
+        "max": 1,
+        "chance": 4.6
+      },
+      {
+        "itemId": 2,
+        "name": "노랑 초월석 결정 (거래 불가)",
+        "min": 1,
+        "max": 1,
+        "chance": 4.6
+      },
+      {
+        "itemId": 3,
+        "name": "초록 초월석 결정 (거래 불가)",
+        "min": 1,
+        "max": 1,
+        "chance": 4.6
+      },
+      {
+        "itemId": 4,
+        "name": "파랑 초월석 결정 (거래 불가)",
+        "min": 1,
+        "max": 1,
+        "chance": 4.6
+      },
+      {
+        "itemId": 5,
+        "name": "보라 초월석 결정 (거래 불가)",
+        "min": 1,
+        "max": 1,
+        "chance": 4.6
+      },
+      {
+        "itemId": 12,
+        "name": "무색 초월석 결정 (거래 불가)",
+        "min": 1,
+        "max": 1,
+        "chance": 2.0
+      }
+    ]
+  },
+  {
+    "name": "초월석 꾸러미",
+    "equal": true,
+    "rows": [
+      {
+        "itemId": 6,
+        "name": "빨강 초월석",
+        "min": 1,
+        "max": 1,
+        "chance": 0
+      },
+      {
+        "itemId": 7,
+        "name": "노랑 초월석",
+        "min": 1,
+        "max": 1,
+        "chance": 0
+      },
+      {
+        "itemId": 8,
+        "name": "초록 초월석",
+        "min": 1,
+        "max": 1,
+        "chance": 0
+      },
+      {
+        "itemId": 9,
+        "name": "파랑 초월석",
+        "min": 1,
+        "max": 1,
+        "chance": 0
+      },
+      {
+        "itemId": 10,
+        "name": "보라 초월석",
+        "min": 1,
+        "max": 1,
+        "chance": 0
+      }
+    ]
+  },
+  {
+    "name": "RANDOM BOX",
+    "equal": false,
+    "rows": [
+      {
+        "itemId": 108,
+        "name": "블럭 랜덤박스",
+        "min": 1,
+        "max": 1,
+        "chance": 31.5
+      },
+      {
+        "itemId": 109,
+        "name": "에픽 랜덤박스",
+        "min": 1,
+        "max": 1,
+        "chance": 31.5
+      },
+      {
+        "itemId": 110,
+        "name": "유니크 랜덤박스",
+        "min": 1,
+        "max": 1,
+        "chance": 31.5
+      },
+      {
+        "itemId": 111,
+        "name": "레전드 랜덤박스",
+        "min": 1,
+        "max": 1,
+        "chance": 4.2
+      },
+      {
+        "itemId": 112,
+        "name": "디바인 랜덤박스",
+        "min": 1,
+        "max": 1,
+        "chance": 1.0
+      },
+      {
+        "itemId": 113,
+        "name": "슈페리얼 랜덤박스",
+        "min": 1,
+        "max": 1,
+        "chance": 0.3
+      }
+    ]
+  },
+  {
+    "name": "SUPERIOR RANDOM BOX",
+    "equal": true,
+    "rows": [
+      {
+        "itemId": 199,
+        "name": "[봉인] 디바우어",
+        "min": 1,
+        "max": 1,
+        "chance": 0
+      },
+      {
+        "itemId": 200,
+        "name": "[봉인] 레이네드",
+        "min": 1,
+        "max": 1,
+        "chance": 0
+      },
+      {
+        "itemId": 201,
+        "name": "[봉인] 르나데산",
+        "min": 1,
+        "max": 1,
+        "chance": 0
+      },
+      {
+        "itemId": 202,
+        "name": "[봉인] 잔월효성",
+        "min": 1,
+        "max": 1,
+        "chance": 0
+      },
+      {
+        "itemId": 203,
+        "name": "[봉인] 타라시스",
+        "min": 1,
+        "max": 1,
+        "chance": 0
+      }
+    ]
+  },
+  {
+    "name": "DIVINE RANDOM BOX",
+    "equal": true,
+    "rows": [
+      {
+        "itemId": 204,
+        "name": "[봉인] 다크로즈",
+        "min": 1,
+        "max": 1,
+        "chance": 0
+      },
+      {
+        "itemId": 205,
+        "name": "[봉인] 문라이트",
+        "min": 1,
+        "max": 1,
+        "chance": 0
+      },
+      {
+        "itemId": 206,
+        "name": "[봉인] 주벌청선",
+        "min": 1,
+        "max": 1,
+        "chance": 0
+      },
+      {
+        "itemId": 207,
+        "name": "[봉인] 트리아이나",
+        "min": 1,
+        "max": 1,
+        "chance": 0
+      },
+      {
+        "itemId": 208,
+        "name": "[봉인] 퍼니스보",
+        "min": 1,
+        "max": 1,
+        "chance": 0
+      },
+      {
+        "itemId": 209,
+        "name": "[봉인] 황금책형",
+        "min": 1,
+        "max": 1,
+        "chance": 0
+      },
+      {
+        "itemId": 210,
+        "name": "[봉인] 흡혈귀",
+        "min": 1,
+        "max": 1,
+        "chance": 0
+      },
+      {
+        "itemId": 225,
+        "name": "[봉인] 제피로스",
+        "min": 1,
+        "max": 1,
+        "chance": 0
+      },
+      {
+        "itemId": 226,
+        "name": "[봉인] 리안에겐",
+        "min": 1,
+        "max": 1,
+        "chance": 0
+      }
+    ]
+  },
+  {
+    "name": "LEGENDARY RANDOM BOX",
+    "equal": true,
+    "rows": [
+      {
+        "itemId": 211,
+        "name": "[봉인] 데모니오",
+        "min": 1,
+        "max": 1,
+        "chance": 0
+      },
+      {
+        "itemId": 212,
+        "name": "[봉인] 브이미르",
+        "min": 1,
+        "max": 1,
+        "chance": 0
+      },
+      {
+        "itemId": 213,
+        "name": "[봉인] 블레이드 브랜디쉬",
+        "min": 1,
+        "max": 1,
+        "chance": 0
+      },
+      {
+        "itemId": 214,
+        "name": "[봉인] 세크리트",
+        "min": 1,
+        "max": 1,
+        "chance": 0
+      },
+      {
+        "itemId": 215,
+        "name": "[봉인] 티지트",
+        "min": 1,
+        "max": 1,
+        "chance": 0
+      },
+      {
+        "itemId": 216,
+        "name": "[봉인] 하데스",
+        "min": 1,
+        "max": 1,
+        "chance": 0
+      },
+      {
+        "itemId": 217,
+        "name": "[봉인] 트론",
+        "min": 1,
+        "max": 1,
+        "chance": 0
+      },
+      {
+        "itemId": 218,
+        "name": "[봉인] 혈계심판",
+        "min": 1,
+        "max": 1,
+        "chance": 0
+      },
+      {
+        "itemId": 219,
+        "name": "[봉인] 흑월참",
+        "min": 1,
+        "max": 1,
+        "chance": 0
+      }
+    ]
+  }
+]

@@ -147,7 +147,7 @@ export default function LoginPage() {
       else await refreshAuth({ force: true });
       const next = new URLSearchParams(window.location.search).get('next');
       const safeNext =
-        next && /^\/(?:wiki|mypage)(?:[/?]|$)/.test(next) && !/[\\\u0000-\u001f]/.test(next);
+        next && /^\/(?:wiki|mypage|calc)(?:[/?]|$)/.test(next) && !/[\\\u0000-\u001f]/.test(next);
       router.replace(safeNext ? next : DEFAULT_WIKI_DOCUMENT_URL);
       router.refresh();
     } catch {
