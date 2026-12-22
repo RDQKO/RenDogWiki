@@ -168,7 +168,7 @@ function Stones() {
             );
           })
         )}
-        <p className="rc-note">
+        <p className={mode ? "rc-note" : "rc-note rc-desktop-hint"}>
           {mode
             ? '7강 1개와 6강 2개는 7162로 표기합니다. 차감할 값 앞에는 -를 붙이세요.'
             : '좌클릭 ±1　우클릭 ±4'}

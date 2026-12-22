@@ -120,33 +120,52 @@ export function Result({
 }) {
   const { copy, status, value } = useCopy(total);
   const counts = split(value ? total! : 0);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const resultId = useId();
+  const [mobile, setMobile] = useState(false);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    const query = window.matchMedia('(max-width: 760px)');
+    const sync = () => {
+      if (!query.matches) {
+        dialog.current?.close();
+        setOpen(false);
+      }
+      setMobile(query.matches);
+    };
+    sync();
+    query.addEventListener('change', sync);
+    return () => query.removeEventListener('change', sync);
+  }, []);
+  const closeResult = () => dialog.current?.close();
   const copyButton = (
     <button type="button" className="rc-btn rc-copy" disabled={!value} onClick={copy} aria-live="polite">
       {status || '복사'}
     </button>
   );
-  return (
+  const breakdown = detail && (
+    <>
+      <div className="rc-breakdown rc-columns">
+        <span>강화석</span>
+        <span>개수</span>
+        <span title="전체를 해당 단계로 환산한 수량">환산</span>
+      </div>
+      {levels.map((level, i) => (
+        <div key={level} className="rc-breakdown" data-empty={!counts[i]}>
+          <span>
+            <Slot name={level + '강 강화석'} />
+            {level}강
+          </span>
+          <b>{value ? fmt(counts[i]) : '—'}</b>
+          <span>{value ? fmt(total! / unit(level)) : '—'}</span>
+        </div>
+      ))}
+    </>
+  );
+  const content = (
     <aside className={'rc-result' + (detail ? ' rc-detail' : '')}>
-      <Panel title={label} action={detail ? undefined : copyButton}>
-        {detail && (
-          <>
-            <div className="rc-breakdown rc-columns">
-              <span>강화석</span>
-              <span>개수</span>
-              <span title="전체를 해당 단계로 환산한 수량">환산</span>
-            </div>
-            {levels.map((level, i) => (
-              <div key={level} className="rc-breakdown" data-empty={!counts[i]}>
-                <span>
-                  <Slot name={level + '강 강화석'} />
-                  {level}강
-                </span>
-                <b>{value ? fmt(counts[i]) : '—'}</b>
-                <span>{value ? fmt(total! / unit(level)) : '—'}</span>
-              </div>
-            ))}
-          </>
-        )}
+      <Panel title={label} action={detail && !mobile ? undefined : copyButton}>
+        {!mobile && breakdown}
         <div className="rc-number" aria-live="polite">
           <div>
             <button
@@ -173,8 +192,49 @@ export function Result({
           </div>
         </div>
         {children}
+        {mobile && breakdown}
       </Panel>
     </aside>
+  );
+  if (!mobile) return content;
+  return (
+    <>
+      <div className="rc-result-bar">
+        <button
+          type="button"
+          className="rc-btn"
+          aria-haspopup="dialog"
+          aria-controls={resultId}
+          aria-expanded={open}
+          onClick={() => {
+            dialog.current?.showModal();
+            setOpen(true);
+          }}
+        >
+          결과 보기
+        </button>
+      </div>
+      <dialog
+        ref={dialog}
+        id={resultId}
+        className="rc-result-modal"
+        aria-label={label}
+        onClose={() => setOpen(false)}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) closeResult();
+        }}
+      >
+        <div className="rc-result-modal-body">
+          <div className="rc-result-modal-head">
+            <span>계산 결과</span>
+            <button type="button" className="rc-menu-trigger" aria-label="결과 닫기" onClick={closeResult}>
+              닫기 ×
+            </button>
+          </div>
+          {content}
+        </div>
+      </dialog>
+    </>
   );
 }
 export function Stepper({

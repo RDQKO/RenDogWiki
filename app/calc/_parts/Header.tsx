@@ -164,6 +164,24 @@ function AccountMenu() {
               </Link>
             </section>
           )}
+          <section className="rc-mobile-nav" aria-label="계산기 이동">
+            <h2>계산기</h2>
+            {tools.map((t) => (
+              <Link
+                key={t.id}
+                href={'/calc/' + t.id}
+                aria-current={path === '/calc/' + t.id ? 'page' : undefined}
+                prefetch={false}
+                onClick={close}
+                className="rc-drawer-link"
+              >
+                {t.name}<span aria-hidden="true">→</span>
+              </Link>
+            ))}
+            <a href="/" target="_blank" rel="noopener noreferrer" className="rc-drawer-link">
+              렌독위키 <NewTabIcon />
+            </a>
+          </section>
           <section>
             <h2>바로가기</h2>
             <Link prefetch={false} href="/calc" onClick={close} className="rc-drawer-link">
