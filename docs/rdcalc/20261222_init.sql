@@ -62,7 +62,7 @@ insert into rdcalc.mob (id,name,area,stack,item,rare,pocket) values
 (33, '원주민 전사', '셀로테레인', 21, 21, 21, 0.1),
 (34, '킁킁이', '셀로테레인', 20, 22, 22, 0.1),
 (35, '바위 염소', '셀로테레인', 9, 22, 31, 0.1),
-(36, '신의 파수꾼', '셀로테레인', 16, 32, 26, 0.1);
+(36, '산의 파수꾼', '셀로테레인', 16, 32, 26, 0.1);
 insert into rdcalc.weapon (id,name,grade,red,yellow,green,blue,purple) values
 (1, '가디언', '에픽', 0, 1, 3, 0, 1),
 (2, '리스크', '에픽', 0, 2, 1, 2, 0),
