@@ -22,7 +22,7 @@ export default function Home() {
       <div className="rc-banner">
         <h1>
           <Leaf />
-          렌독 계산기
+          RDCalc
           <Leaf />
         </h1>
       </div>
