@@ -4,6 +4,7 @@ import {
   type Entry,
   type Prices,
   defaultPrice,
+  compact,
   periods,
   problem,
   fixed,
@@ -13,7 +14,7 @@ import {
   newRow,
   estimate,
 } from '../_lib/engine';
-import { Panel, PriceDate, Select, StoneInput, Slot, Extra, Note, Result, Stat, Num, fmt } from './shared';
+import { Panel, Select, StoneInput, Slot, Extra, Note, Result, Stat, Num, fmt } from './shared';
 export default function Collection({
   entries,
   box,
@@ -116,25 +117,16 @@ export default function Collection({
                   <Slot name={r.name} url={r.image} count={r.min === r.max ? r.min : r.min + '~' + r.max} />
                   <span>
                     {r.name}
-                    {!auto && <PriceDate item={items[i]} edited={i in costs} />}
-                    {box && (
-                      <small>
-                        {entry.equal ? '균등 · ' : ''}
-                        {fmt(chance(entry, r))}%
-                      </small>
-                    )}
+                    {box && <small>{fmt(chance(entry, r))}%</small>}
                   </span>
                 </span>
               )}
-              {auto ? (
-                <small>자동 환산</small>
-              ) : (
-                <StoneInput
-                  label={(r.name || '구성품') + ' 단가 ' + (i + 1)}
-                  value={input(i)}
-                  set={(v) => edit({ ...costs, [i]: v })}
-                />
-              )}
+              <StoneInput
+                label={(r.name || '구성품') + ' 단가 ' + (i + 1)}
+                value={auto ? compact(fixed(r.name)!) : input(i)}
+                readOnly={auto}
+                set={(v) => edit({ ...costs, [i]: v })}
+              />
               {manual && (
                 <button
                   aria-label={'구성품 삭제 ' + (i + 1)}

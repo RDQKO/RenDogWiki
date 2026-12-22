@@ -20,6 +20,13 @@ test('RDCalc stone roundtrip including two-digit and large top levels', () => {
   for (const n of [0, 1, 4, 69, 35840, 262144, 2621440, 3245678, 51234568, Number.MAX_SAFE_INTEGER])
     assert.equal(calc.price(calc.compact(n)), n);
   assert.equal(calc.price('7162'), 6144);
+  assert.equal(calc.compact(11 * calc.unit(10)), '1011');
+  assert.equal(calc.price('1011'), 11 * calc.unit(10));
+  assert.equal(calc.compact(12 * calc.unit(10) + 3 * calc.unit(9) + 2), '10129312');
+  assert.equal(calc.price('10129312'), 12 * calc.unit(10) + 3 * calc.unit(9) + 2);
+  assert.equal(calc.compact(111 * calc.unit(10)), '10111/0');
+  assert.equal(calc.price('10111/0'), 111 * calc.unit(10));
+  assert.equal(calc.scrolls[1], '프레폴레의 안전 주문서');
   assert.equal(calc.price('10:129312'), 12 * 4 ** 9 + 3 * 4 ** 8 + 2);
   assert.equal(calc.price('71~7161'), null);
   assert.equal(calc.price(''), null);

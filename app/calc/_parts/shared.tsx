@@ -132,8 +132,8 @@ export function Result({
           <>
             <div className="rc-breakdown rc-columns">
               <span>강화석</span>
-              <span>보유량</span>
-              <span title="전체를 해당 단계로 환산한 수량">전량 환산</span>
+              <span>개수</span>
+              <span title="전체를 해당 단계로 환산한 수량">환산</span>
             </div>
             {levels.map((level, i) => (
               <div key={level} className="rc-breakdown" data-empty={!counts[i]}>
@@ -149,8 +149,19 @@ export function Result({
         )}
         <div className="rc-number" aria-live="polite">
           <div>
-            <button type="button" title="결과 복사" onClick={copy} disabled={!value}>
-              <strong>
+            <button
+              type="button"
+              className="rc-result-value"
+              aria-label={value ? value + ' 복사' : '결과 없음'}
+              onClick={copy}
+              disabled={!value}
+            >
+              {detail && value && (
+                <span className="rc-copy-hint" role="status" data-active={!!status}>
+                  {status || '복사'}
+                </span>
+              )}
+              <strong data-long={value.length >= 12} data-very-long={value.length >= 20}>
                 <Amount total={total} />
               </strong>
             </button>
@@ -160,7 +171,6 @@ export function Result({
                 : why || (total === null ? '입력 대기 중' : '계산 범위를 확인하세요.')}
             </p>
           </div>
-          {detail && copyButton}
         </div>
         {children}
       </Panel>
@@ -272,11 +282,13 @@ export function StoneInput({
   value,
   set,
   signed = false,
+  readOnly = false,
 }: {
   label: string;
   value: string;
   set: (v: string) => void;
   signed?: boolean;
+  readOnly?: boolean;
 }) {
   const negative = signed && value.startsWith('-');
   const raw = negative ? value.slice(1) : value;
@@ -290,6 +302,7 @@ export function StoneInput({
         inputMode="text"
         maxLength={36}
         value={value}
+        readOnly={readOnly}
         aria-invalid={!!value && parsed === null}
         onChange={(e) => set(e.target.value)}
       />
@@ -357,18 +370,5 @@ export function Data<T>({ kind, children }: { kind: string; children: (data: T) 
     </>
   ) : (
     <p role="status">계산 정보를 불러오는 중입니다.</p>
-  );
-}
-export function PriceDate({ item, edited }: { item?: import('../_lib/engine').ItemPrice; edited: boolean }) {
-  if (edited) return <small className="rc-date">직접 입력</small>;
-  if (!item) return null;
-  return (
-    <small className="rc-date">
-      {item.valuation !== null
-        ? '관리자 평가액'
-        : item.quote && item.date
-          ? '시세 ' + item.date
-          : '시세 없음'}
-    </small>
   );
 }

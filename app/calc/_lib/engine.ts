@@ -2,7 +2,7 @@ export const levels = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1];
 export const colors = ['빨강', '노랑', '초록', '파랑', '보라'];
 export const scrolls = [
   '지불 안 함',
-  '7강 1개 지불',
+  '프레폴레의 안전 주문서',
   '프레폴레 보급형 주문서',
   '프레폴레 하급 주문서',
   '프레폴레의 주문서',
@@ -39,11 +39,20 @@ export function segments(total: number): { level: number; text: string }[] {
   if (!Number.isSafeInteger(total) || total < 0) return [];
   const parts = split(total).flatMap((n, i) => {
     if (!n) return [];
-    const token = i === 0 && n >= 10 ? '10:' + n + (n >= 100 ? '/' : '') : String(levels[i]) + n;
+    const token = String(levels[i]) + n;
     return [{ level: levels[i], text: token }];
   });
-  if (!parts.length || parts[parts.length - 1].text.endsWith('/')) parts.push({ level: 0, text: '0' });
+  // If a three-or-more-digit 10강 quantity is indistinguishable from
+  // lower grades, retain only a slash boundary to keep copied values exact.
+  if (parts[0]?.level === 10 && countsAmbiguous(parts, total)) {
+    parts[0].text += '/';
+    if (parts.length === 1) parts.push({ level: 0, text: '0' });
+  }
+  if (!parts.length) parts.push({ level: 0, text: '0' });
   return parts;
+}
+function countsAmbiguous(parts: { text: string }[], total: number) {
+  return parseStone(parts.map((p) => p.text).join('')) !== total;
 }
 export function compact(total: number) {
   return segments(total)
@@ -60,18 +69,19 @@ export function parseStone(text: string): number | null {
     const colon = s[2] === ':';
     s = s.slice(colon ? 3 : 2);
     if (!/^[1-9]\d*$/.test(s)) return null;
-    // Lower tiers are stored in descending order. For large counts separate them
-    // from lower tiers with a slash (10:123/92). Legacy 10:129312 remains valid.
-    const digits = s.length % 2 ? 1 : 2;
+    // Plain digits use the original one/two-digit convention. For longer
+    // counts, look for a valid suffix if that convention cannot parse it.
+    let digits = s.length % 2 ? 1 : 2;
+    while (digits < s.length && !/^(?:[1-9][1-9])*$/.test(s.slice(digits))) digits += 2;
     total = Number(s.slice(0, digits)) * unit(10);
     s = s.slice(digits);
   }
   if (!/^(?:[1-9][1-9])*$/.test(s)) return null;
   for (let i = 0; i < s.length; i += 2) total += unit(+s[i]) * +s[i + 1];
-  return total;
+  return Number.isSafeInteger(total) ? total : null;
 }
 export function price(s: string) {
-  const match = /^10:([1-9]\d{2,})\/((?:[1-9][1-9])+|0)$/.exec(s.trim());
+  const match = /^10:?([1-9]\d{2,})\/((?:[1-9][1-9])+|0)$/.exec(s.trim());
   if (!match) return parseStone(s);
   const n = Number(match[1]) * unit(10) + (match[2] ? parseStone(match[2])! : 0);
   return Number.isSafeInteger(n) ? n : null;

@@ -88,7 +88,7 @@ export default function Prices() {
               }
             />
             <span>
-              {i.name} · {i.quote ?? '미등록'} → {i.candidate ?? '시세 없음'} {i.date}
+              {i.name} · {i.quote ?? '미등록'} → {i.candidate ?? '시세 없음'}
               {i.valuation !== null ? ' (평가액 ' + i.valuation + ' 우선)' : ''}
             </span>
           </label>

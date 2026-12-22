@@ -1242,3 +1242,51 @@ body:has(.rc-drawer[open]) {
 .rc-market .rc-price {
   width: 140px;
 }
+
+/* The result stays the same height when its digits shrink. */
+.rc-number > div {
+  width: 100%;
+  min-width: 0;
+}
+.rc-number .rc-result-value {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+.rc-number .rc-result-value:disabled {
+  cursor: default;
+}
+.rc-number strong[data-long='true'] {
+  font-size: clamp(15px, 2vw, 22px);
+}
+.rc-number strong[data-very-long='true'] {
+  font-size: clamp(12px, 1.5vw, 17px);
+  overflow-wrap: anywhere;
+}
+.rc-number .rc-copy-hint {
+  position: absolute;
+  bottom: calc(100% + 3px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--field);
+  border: 1px solid var(--slot-edge);
+  padding: 3px 8px;
+  font-size: 12px;
+  line-height: 1.3;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.rc-result-value:is(:hover, :focus-visible) .rc-copy-hint,
+.rc-result-value .rc-copy-hint[data-active='true'] {
+  opacity: 1;
+}
+.rc-price input[readonly] {
+  cursor: default;
+}

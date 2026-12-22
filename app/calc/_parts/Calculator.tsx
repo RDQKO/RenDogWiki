@@ -33,7 +33,6 @@ import {
   StoneInput,
   fmt,
 } from './shared';
-import { PriceDate } from './shared';
 import Collection from './Collection';
 export default function Calculator({ item }: { item: (typeof tools)[number] }) {
   const [key, reset] = useState(0);
@@ -199,21 +198,18 @@ function Transcend({ weapons, prices }: { weapons: Weapon[]; prices: Prices }) {
     { name: market?.name ?? w.name, n: 1, key: 'MAX:' + w.id, item: market },
     ...colors.map((c, i) => ({ name: c + ' 초월석', key: c, n: w.stones[i], item: prices[6 + i] })),
   ];
-  if (scrolls.indexOf(scroll) > 1)
+  if (scrolls.indexOf(scroll) > 0)
     rows.push({
       name: scroll,
       key: scroll,
       n: 1,
-      item: prices[[18, 17, 19, 20, 21, 22][scrolls.indexOf(scroll) - 2]],
+      item: prices[[235, 18, 17, 19, 20, 21, 22][scrolls.indexOf(scroll) - 1]],
     });
   const input = (r: (typeof rows)[number]) => costs[r.key] ?? defaultPrice(r.item);
   const values = rows.map((r) => (r.n ? price(input(r)) : 0));
   const ok = values.every((v) => v !== null) && integer(trials);
   const equipment = values[0] ?? 0;
-  const materials = rows.reduce(
-    (a, r, i) => (i === 0 ? a : a + r.n * (values[i] ?? 0)),
-    scroll === scrolls[1] ? unit(7) : 0,
-  );
+  const materials = rows.reduce((a, r, i) => (i === 0 ? a : a + r.n * (values[i] ?? 0)), 0);
   return (
     <div className="rc-grid">
       <Panel title="무기와 재료">
@@ -232,6 +228,7 @@ function Transcend({ weapons, prices }: { weapons: Weapon[]; prices: Prices }) {
           />
         </div>
         <Select label="주문서" options={scrolls} value={scroll} onChange={pick} />
+        {scroll === scrolls[1] && <p className="rc-note">성공 20% · 실패 80%</p>}
         <Note />
         {rows.map((r, i) => (
           <div className="rc-line rc-item" key={r.key} data-unused={!r.n}>
@@ -240,7 +237,6 @@ function Transcend({ weapons, prices }: { weapons: Weapon[]; prices: Prices }) {
               <span>
                 {r.name}
                 {i === 0 ? ' MAX' : ''}
-                {!!r.n && <PriceDate item={r.item} edited={r.key in costs} />}
               </span>
             </span>
             {r.n ? (
@@ -260,7 +256,7 @@ function Transcend({ weapons, prices }: { weapons: Weapon[]; prices: Prices }) {
         </div>
         <label className="rc-check">
           <input type="checkbox" checked={keep} onChange={(e) => toggle(e.target.checked)} />
-          무기 재사용 시 무기값은 한 번만 계산
+          무기값을 한 번만 계산
         </label>
       </Panel>
       <Result total={ok ? equipment * (keep ? 1 : trials) + materials * trials : null} label="총 초월 비용">
@@ -269,11 +265,6 @@ function Transcend({ weapons, prices }: { weapons: Weapon[]; prices: Prices }) {
           name="필요 초월석"
           value={integer(trials) ? fmt(w.stones.reduce((a, b) => a + b) * trials) + '개' : '—'}
         />
-        <p className="rc-note">
-          {keep
-            ? '무기가 파괴되지 않고 반환되는 경우입니다.'
-            : '매 시도마다 MAX 무기를 새로 준비하는 경우입니다.'}
-        </p>
       </Result>
     </div>
   );
@@ -296,10 +287,7 @@ function Barter({ prices }: { prices: Prices }) {
           <div className="rc-line rc-item" key={s}>
             <span>
               <Slot name={s} count={i ? 3 : 5} />
-              <span>
-                {s}
-                <PriceDate item={prices[103 + i]} edited={(i ? b : a) !== undefined} />
-              </span>
+              <span>{s}</span>
             </span>
             <StoneInput label={s} value={inputs[i]} set={i ? editB : editA} />
           </div>
@@ -354,8 +342,9 @@ function Hunt({ mobs }: { mobs: Mob[] }) {
           <Stepper label="예상 사냥 시간" n={hours} max={1000} set={multiply} />
         </div>
         <p className="rc-note">
-          분당 마릿수는 측정 시간을 1분으로 두고 입력하세요. 분당 처치 수와 시간당 교환 횟수는 소수점 아래를
-          버립니다.
+          분당 마릿수는 측정 시간을 1분으로 두고 입력하세요.
+          <br />
+          분당 처치 수와 시간당 교환 횟수는 소수점 아래를 버립니다.
         </p>
         <Stat name={'전리품 ' + mob.stack + '개당'} value={<Amount total={price(String(mob.item))} />} />
         <Stat name="레어 단가" value={mob.rare ? <Amount total={price(String(mob.rare))} /> : '없음'} />
@@ -365,7 +354,6 @@ function Hunt({ mobs }: { mobs: Mob[] }) {
         <Stat name="전리품" value={r ? fmt(r.loot) + '개' : '—'} />
         <Stat name="레어" value={r ? fmt(r.rare) + '개' : '—'} />
         <Stat name="주머니" value={r ? fmt(r.pockets) + '개' : '—'} />
-        <p className="rc-note">기존 사냥 데이터의 교환 단가를 사용하며 주머니 가치는 합계에서 제외합니다.</p>
       </Result>
     </div>
   );
