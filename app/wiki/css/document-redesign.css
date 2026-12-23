@@ -1,0 +1,539 @@
+/* =============================================
+ * File: app/wiki/css/document-redesign.css
+ *
+ * 2026-12 문서 화면 개편 (읽기 화면 전용)
+ * - 문서 머리(제목·분류·수정일), 본문 글자 리듬, 단계별 제목 위계
+ * - 안내 상자, 접기·펼치기, 표, 이미지 설명
+ *
+ * 원칙
+ * - 강조는 한 화면에 한 종류만: 제목은 크기·굵기, 구역은 가는 선, 상태는 색.
+ * - 상자·그림자·배지를 늘리지 않는다. 카드는 정보 묶음(무기·시세)에만 쓴다.
+ * - 편집 화면은 건드리지 않는다(.wiki-read-mobile-scope / data-wiki-mode='read' 한정).
+ * ============================================= */
+
+#wiki-scroll-root {
+  --doc-ink: var(--foreground, #18231b);
+  --doc-ink-2: color-mix(in srgb, var(--foreground, #18231b) 74%, var(--background, #fff));
+  --doc-ink-3: color-mix(in srgb, var(--foreground, #18231b) 54%, var(--background, #fff));
+  --doc-line: color-mix(in srgb, var(--foreground, #18231b) 11%, var(--background, #fff));
+  --doc-line-soft: color-mix(in srgb, var(--foreground, #18231b) 6%, var(--background, #fff));
+  --doc-fill: color-mix(in srgb, var(--foreground, #18231b) 3.2%, var(--background, #fff));
+  --doc-fill-2: color-mix(in srgb, var(--foreground, #18231b) 5.5%, var(--background, #fff));
+  --doc-accent: var(--wiki-chrome-accent, #3f9a55);
+  --doc-accent-strong: var(--wiki-chrome-accent-strong, #2c7a40);
+  --doc-accent-soft: color-mix(in srgb, var(--wiki-chrome-accent, #3f9a55) 12%, var(--background, #fff));
+  --doc-ease: cubic-bezier(.2, .7, .2, 1);
+  --doc-head-font: 'NanumSquareNeo', 'NanumSquareRound', Pretendard, 'Malgun Gothic', system-ui, sans-serif;
+}
+
+/* ===== 1. 문서 머리 =====
+ * 제목을 작은 카드에 가두지 않고, 문서의 첫 줄로 크게 둔다.
+ * 분류 → 제목 → (보조 동작·수정일) → 가는 구분선 순서. */
+#wiki-scroll-root .wiki-breadcrumb-wrap {
+  margin: 4px 0 10px !important;
+}
+
+#wiki-scroll-root .wiki-doc-header {
+  position: relative;
+  display: flex !important;
+  align-items: flex-end !important;
+  justify-content: space-between;
+  gap: 16px 24px;
+  margin: 0 0 28px !important;
+  padding: 0 0 18px !important;
+  border-bottom: 1px solid var(--doc-line);
+}
+
+#wiki-scroll-root .wiki-doc-header > .wiki-doc-title-wrap {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+:is(#rdwiki-page, #wiki-scroll-root) .wiki-content-title.wiki-content-title-row {
+  display: flex !important;
+  min-height: 0 !important;
+  gap: 14px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+:is(#rdwiki-page, #wiki-scroll-root) .wiki-content-title.wiki-content-title-row::after {
+  content: none !important;
+}
+
+:is(#rdwiki-page, #wiki-scroll-root) .wiki-content-title-row .wiki-title-color {
+  flex: 0 1 auto !important;
+  font-size: clamp(30px, 2.3vw, 36px) !important;
+  font-weight: 800 !important;
+  line-height: 1.16 !important;
+  letter-spacing: -0.035em !important;
+  white-space: normal !important;
+  word-break: keep-all;
+}
+
+:is(#rdwiki-page, #wiki-scroll-root) .wiki-content-title-row .wiki-doc-icon-img {
+  flex-basis: 48px !important;
+  width: 48px !important;
+  height: 48px !important;
+  max-width: 48px !important;
+}
+
+:is(#rdwiki-page, #wiki-scroll-root) .wiki-content-title-row .wiki-doc-icon-emoji {
+  font-size: 40px !important;
+  line-height: 1 !important;
+}
+
+/* 링크 복사·즐겨찾기: 제목 옆에서 조용히, 올렸을 때만 또렷하게 */
+:is(#rdwiki-page, #wiki-scroll-root) .wiki-content-title.wiki-content-title-row > button {
+  align-self: center;
+  opacity: .5;
+  transition: opacity .18s var(--doc-ease), background-color .18s var(--doc-ease), color .18s var(--doc-ease);
+}
+:is(#rdwiki-page, #wiki-scroll-root) .wiki-content-title.wiki-content-title-row:hover > button,
+:is(#rdwiki-page, #wiki-scroll-root) .wiki-content-title.wiki-content-title-row > button:focus-visible,
+:is(#rdwiki-page, #wiki-scroll-root) .wiki-content-title.wiki-content-title-row > button[aria-pressed='true'],
+:is(#rdwiki-page, #wiki-scroll-root) .wiki-content-title.wiki-content-title-row > .wiki-doc-link-btn--copied {
+  opacity: 1;
+}
+
+#wiki-scroll-root .wiki-doc-header-actions {
+  flex: 0 0 auto;
+  align-self: flex-end;
+}
+
+/* ===== 2. 본문 글자 =====
+ * 줄 간격을 넓혀 한 줄씩 끊어 읽히게 하고, 글자 굵기는 보통(400)으로 둔다. */
+#wiki-scroll-root .wiki-read-mobile-scope {
+  color: var(--doc-ink);
+}
+
+#wiki-scroll-root .wiki-read-mobile-scope > [data-wiki-text='body'],
+#wiki-scroll-root .wiki-read-mobile-scope [data-wiki-collapsible] [data-wiki-text='body'] {
+  font-weight: 400 !important;
+  line-height: 1.8 !important;
+  letter-spacing: -0.006em !important;
+}
+
+@media (min-width: 769px) {
+  #wiki-scroll-root .wiki-read-mobile-scope [data-wiki-text='body'] {
+    font-size: 17px !important;
+  }
+}
+
+#wiki-scroll-root .wiki-read-mobile-scope [data-wiki-text='body'] strong,
+#wiki-scroll-root .wiki-read-mobile-scope [data-wiki-text='body'] b {
+  font-weight: 800;
+  color: var(--doc-ink);
+}
+
+/* ===== 3. 단계별 제목 =====
+ * H1: 구역 — 크게, 아래 가는 선. 아이콘은 목차와 같은 둥근 칸에 담아 연결감을 준다.
+ * H2: 소구역 — 선 없이 크기·굵기로만.
+ * H3: 항목 — 본문보다 조금 크고 초록 글자. 점·막대 장식은 쓰지 않는다. */
+#wiki-scroll-root .wiki-read-mobile-scope .wiki-document-heading {
+  font-family: var(--doc-head-font);
+  color: var(--doc-ink);
+}
+
+#wiki-scroll-root .wiki-read-mobile-scope .wiki-document-heading--level-1 {
+  --heading-image-size: 30px;
+  --heading-text-icon-size: 26px;
+  margin: 56px 0 18px;
+  padding: 0 0 14px;
+  font-size: 27px;
+  font-weight: 800;
+  line-height: 1.28;
+  letter-spacing: -0.03em;
+  border-bottom: 1px solid var(--doc-line);
+}
+#wiki-scroll-root .wiki-read-mobile-scope .wiki-document-heading--level-1::after {
+  content: none;
+}
+#wiki-scroll-root .wiki-read-mobile-scope .wiki-document-heading--level-1:first-child {
+  margin-top: 8px;
+}
+#wiki-scroll-root .wiki-read-mobile-scope .wiki-document-heading--level-1 .wiki-heading-icon {
+  width: 46px;
+  height: 46px;
+  margin-right: 14px;
+  border-radius: 13px;
+  background: var(--doc-fill-2);
+  box-shadow: inset 0 0 0 1px var(--doc-line-soft);
+}
+
+#wiki-scroll-root .wiki-read-mobile-scope .wiki-document-heading--level-2 {
+  --heading-image-size: 26px;
+  --heading-text-icon-size: 22px;
+  margin: 40px 0 10px;
+  padding: 0;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.34;
+  letter-spacing: -0.024em;
+}
+#wiki-scroll-root .wiki-read-mobile-scope .wiki-document-heading--level-2::before {
+  content: none;
+}
+
+#wiki-scroll-root .wiki-read-mobile-scope .wiki-document-heading--level-3 {
+  --heading-image-size: 22px;
+  --heading-text-icon-size: 19px;
+  margin: 28px 0 6px;
+  padding: 0;
+  color: var(--doc-accent-strong);
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: -0.016em;
+}
+#wiki-scroll-root .wiki-read-mobile-scope .wiki-document-heading--level-3::before {
+  content: none !important;
+}
+
+/* 제목 바로 뒤 첫 문단은 제목에 붙여 한 묶음으로 보이게 */
+#wiki-scroll-root .wiki-read-mobile-scope .wiki-document-heading + [data-wiki-text='body'] {
+  margin-top: 0;
+}
+
+/* ===== 4. 안내 상자 =====
+ * 색 박스 대신 왼쪽 굵은 선 + 옅은 바탕 + 종류 이름(안내·주의·팁·경고).
+ * 문단과 같은 폭·같은 글자 크기로 본문 흐름을 끊지 않는다. */
+#wiki-scroll-root .wiki-read-mobile-scope .info-box--read {
+  margin: 20px 0;
+  padding: 14px 18px 14px 16px;
+  gap: 12px;
+  background: color-mix(in srgb, var(--info-box-accent) 7%, var(--background, #fff));
+  border: 0;
+  border-left: 3px solid var(--info-box-accent);
+  border-radius: 4px 12px 12px 4px;
+  box-shadow: none;
+}
+#wiki-scroll-root .wiki-read-mobile-scope .info-box--read::before {
+  content: none;
+}
+#wiki-scroll-root .wiki-read-mobile-scope .info-box--read .info-box__icon {
+  margin-top: 4px;
+}
+#wiki-scroll-root .wiki-read-mobile-scope .info-box--read .info-box__content,
+#wiki-scroll-root .wiki-read-mobile-scope .info-box--read [data-wiki-text='body'] {
+  font-size: 16px !important;
+  line-height: 1.7 !important;
+}
+#wiki-scroll-root .wiki-read-mobile-scope .info-box__label {
+  display: block;
+  margin-bottom: 2px;
+  color: color-mix(in srgb, var(--info-box-accent) 82%, var(--doc-ink));
+  font-family: var(--doc-head-font);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .02em;
+  line-height: 1.6;
+}
+
+/* ===== 5. 접기·펼치기 =====
+ * 바탕색 없는 한 줄 머리 + 펼치면 왼쪽 안내선 안에 내용. 화살표 회전으로만 상태를 알린다. */
+#wiki-scroll-root .wiki-read-mobile-scope [data-wiki-collapsible] {
+  margin: 18px 0;
+  background: transparent;
+  border: 1px solid var(--doc-line);
+  border-radius: 12px;
+  transition: border-color .2s var(--doc-ease), box-shadow .2s var(--doc-ease);
+}
+#wiki-scroll-root .wiki-read-mobile-scope [data-wiki-collapsible]:hover {
+  border-color: color-mix(in srgb, var(--doc-accent) 38%, var(--doc-line));
+}
+#wiki-scroll-root .wiki-read-mobile-scope [data-wiki-collapsible] > summary {
+  min-height: 50px;
+  padding: 12px 16px;
+  background: transparent;
+  border-radius: 11px;
+}
+#wiki-scroll-root .wiki-read-mobile-scope [data-wiki-collapsible] > summary:hover {
+  background: var(--doc-fill);
+}
+#wiki-scroll-root .wiki-read-mobile-scope [data-wiki-collapsible][open] > summary {
+  border-bottom: 0;
+}
+#wiki-scroll-root .wiki-read-mobile-scope [data-wiki-collapsible] > summary > svg:first-child {
+  padding: 0;
+  width: 18px;
+  height: 18px;
+  background: none;
+  color: var(--doc-ink-3);
+  transition: transform .22s var(--doc-ease), color .2s var(--doc-ease);
+}
+#wiki-scroll-root .wiki-read-mobile-scope [data-wiki-collapsible][open] > summary > svg:first-child {
+  color: var(--doc-accent-strong);
+}
+#wiki-scroll-root .wiki-read-mobile-scope [data-wiki-collapsible] > summary > span:first-of-type {
+  font-family: var(--doc-head-font);
+  font-size: 16px;
+  font-weight: 800;
+}
+#wiki-scroll-root .wiki-read-mobile-scope [data-wiki-collapsible] > div {
+  margin: 0 16px 16px 24px;
+  padding: 2px 0 2px 18px;
+  border-left: 2px solid var(--doc-accent-soft);
+  animation: docReveal .24s var(--doc-ease);
+}
+
+@keyframes docReveal {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ===== 6. 이미지 =====
+ * 본문 폭에 맞춘 둥근 모서리 + 아래 설명(대체 텍스트가 있을 때). */
+#wiki-scroll-root .wiki-read-mobile-scope .wiki-media-read {
+  margin: 24px 0 !important;
+}
+#wiki-scroll-root .wiki-read-mobile-scope .wiki-media-read :is(img, video, iframe) {
+  border-radius: 14px !important;
+}
+#wiki-scroll-root .wiki-read-mobile-scope .wiki-media-figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 100%;
+  margin: 0;
+}
+#wiki-scroll-root .wiki-read-mobile-scope .wiki-media-caption {
+  display: block;
+  margin-top: 10px;
+  color: var(--doc-ink-3);
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* ===== 7. 링크 카드 묶음 ===== */
+#wiki-scroll-root .wiki-read-mobile-scope [data-wiki-block='link-card'],
+#wiki-scroll-root .wiki-read-mobile-scope .link-card {
+  transition: border-color .18s var(--doc-ease), transform .18s var(--doc-ease), box-shadow .18s var(--doc-ease);
+}
+
+/* ===== 8. 모바일 =====
+ * 데스크톱 규칙과 분리: 글자는 14px 그대로, 위계 간격만 비율대로 줄인다. */
+@media (max-width: 768px) {
+  #wiki-scroll-root .wiki-breadcrumb-wrap { margin: 0 0 6px !important; }
+  #wiki-scroll-root .wiki-doc-header {
+    margin-bottom: 18px !important;
+    padding-bottom: 12px !important;
+  }
+  :is(#rdwiki-page, #wiki-scroll-root) .wiki-content-title-row .wiki-title-color {
+    font-size: 25px !important;
+  }
+  :is(#rdwiki-page, #wiki-scroll-root) .wiki-content-title.wiki-content-title-row { gap: 10px !important; }
+  :is(#rdwiki-page, #wiki-scroll-root) .wiki-content-title-row .wiki-doc-icon-img {
+    flex-basis: 34px !important; width: 34px !important; height: 34px !important; max-width: 34px !important;
+  }
+  :is(#rdwiki-page, #wiki-scroll-root) .wiki-content-title-row .wiki-doc-icon-emoji { font-size: 30px !important; }
+
+  #wiki-scroll-root .wiki-read-mobile-scope > [data-wiki-text='body'],
+  #wiki-scroll-root .wiki-read-mobile-scope [data-wiki-collapsible] [data-wiki-text='body'] {
+    line-height: 1.68 !important;
+  }
+
+  #wiki-scroll-root .wiki-read-mobile-scope .wiki-document-heading--level-1 {
+    margin: 34px 0 12px;
+    padding-bottom: 10px;
+    font-size: 20px !important;
+  }
+  #wiki-scroll-root .wiki-read-mobile-scope .wiki-document-heading--level-1 .wiki-heading-icon {
+    width: 34px; height: 34px; margin-right: 10px; border-radius: 10px;
+    --heading-image-size: 24px; --heading-text-icon-size: 20px;
+  }
+  #wiki-scroll-root .wiki-read-mobile-scope .wiki-document-heading--level-2 {
+    margin: 26px 0 6px;
+    font-size: 17.5px !important;
+  }
+  #wiki-scroll-root .wiki-read-mobile-scope .wiki-document-heading--level-3 {
+    margin: 20px 0 4px;
+    font-size: 15.5px !important;
+  }
+  #wiki-scroll-root .wiki-read-mobile-scope .info-box--read {
+    margin: 14px 0;
+    padding: 10px 12px;
+  }
+  #wiki-scroll-root .wiki-read-mobile-scope .info-box--read .info-box__content,
+  #wiki-scroll-root .wiki-read-mobile-scope .info-box--read [data-wiki-text='body'] {
+    font-size: 14px !important;
+    line-height: 1.6 !important;
+  }
+  #wiki-scroll-root .wiki-read-mobile-scope .info-box__label { font-size: 12px; }
+  #wiki-scroll-root .wiki-read-mobile-scope [data-wiki-collapsible] > summary { min-height: 44px; padding: 10px 12px; }
+  #wiki-scroll-root .wiki-read-mobile-scope [data-wiki-collapsible] > summary > span:first-of-type { font-size: 14.5px; }
+  #wiki-scroll-root .wiki-read-mobile-scope [data-wiki-collapsible] > div { margin: 0 12px 12px 18px; padding-left: 12px; }
+  #wiki-scroll-root .wiki-read-mobile-scope .wiki-media-read { margin: 14px 0 !important; }
+  #wiki-scroll-root .wiki-read-mobile-scope .wiki-media-read :is(img, video) { border-radius: 10px !important; }
+  #wiki-scroll-root .wiki-read-mobile-scope .wiki-media-caption { font-size: 12.5px; margin-top: 6px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #wiki-scroll-root .wiki-read-mobile-scope [data-wiki-collapsible] > div { animation: none; }
+}
+
+/* ===== 9. 표 =====
+ * 격자 대신 가로줄만: 바깥 테두리 하나, 머리행은 옅은 바탕의 작은 굵은 글자,
+ * 첫 열은 행 이름으로 굵게, 숫자 열은 오른쪽 정렬·자릿수 고정. */
+#wiki-scroll-root .wiki-read-mobile-scope .rdwiki-table-block[data-wiki-mode='read'] {
+  margin: 20px 0 !important;
+  border: 1px solid var(--doc-line);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--background);
+}
+#wiki-scroll-root .wiki-read-mobile-scope .rdwiki-table-block[data-wiki-mode='read'] > .rdwiki-table-scroll,
+#wiki-scroll-root .wiki-read-mobile-scope .rdwiki-table-block[data-wiki-mode='read'] {
+  overflow-x: auto;
+}
+#wiki-scroll-root .wiki-read-mobile-scope .rdwiki-table-block[data-wiki-mode='read'] tbody > tr > td {
+  padding: 12px 16px;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--doc-line-soft);
+  border-radius: 0 !important;
+  vertical-align: middle;
+}
+#wiki-scroll-root .wiki-read-mobile-scope .rdwiki-table-block[data-wiki-mode='read'] tbody > tr:last-child > td {
+  border-bottom: 0;
+}
+#wiki-scroll-root .wiki-read-mobile-scope .rdwiki-table-block[data-wiki-mode='read'] [data-wiki-text='body'] {
+  font-size: 15.5px !important;
+  line-height: 1.6 !important;
+}
+/* 머리행 */
+#wiki-scroll-root .wiki-read-mobile-scope .rdwiki-table-block[data-wiki-mode='read'] tbody > tr:first-child > td {
+  padding-top: 10px;
+  padding-bottom: 10px;
+  background: var(--doc-fill-2);
+  border-top: 0;
+  border-bottom: 1px solid var(--doc-line);
+}
+#wiki-scroll-root .wiki-read-mobile-scope .rdwiki-table-block[data-wiki-mode='read'] tbody > tr:first-child > td [data-wiki-text='body'] {
+  color: var(--doc-ink-2);
+  font-family: var(--doc-head-font);
+  font-size: 13.5px !important;
+  font-weight: 800 !important;
+  letter-spacing: .01em !important;
+}
+/* 첫 열 = 행 이름 */
+#wiki-scroll-root .wiki-read-mobile-scope .rdwiki-table-block[data-wiki-mode='read']:not([data-table-cols='1']) tbody > tr:not(:first-child) > td:first-child [data-wiki-text='body'] {
+  font-weight: 700 !important;
+}
+/* 숫자 열 */
+#wiki-scroll-root .wiki-read-mobile-scope .rdwiki-table-block[data-wiki-mode='read'] td[data-cell-numeric] [data-wiki-text='body']:not([data-wiki-align]) {
+  text-align: right !important;
+}
+#wiki-scroll-root .wiki-read-mobile-scope .rdwiki-table-block[data-wiki-mode='read'] td[data-cell-numeric] {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+#wiki-scroll-root .wiki-read-mobile-scope .rdwiki-table-block[data-wiki-mode='read'] tbody > tr:not(:first-child) > td {
+  transition: background-color .16s var(--doc-ease);
+}
+@media (hover: hover) {
+  #wiki-scroll-root .wiki-read-mobile-scope .rdwiki-table-block[data-wiki-mode='read'] tbody > tr:not(:first-child):hover > td {
+    background: var(--doc-fill);
+  }
+}
+
+/* 모바일: 넓은 표는 줄여 찌그러뜨리지 않고 가로로 넘기며, 첫 열(행 이름)은 고정 */
+@media (max-width: 768px) {
+  #wiki-scroll-root .wiki-read-mobile-scope .rdwiki-table-block[data-wiki-mode='read'] {
+    margin: 14px 0 !important;
+    border-radius: 10px;
+  }
+  #wiki-scroll-root .wiki-read-mobile-scope .rdwiki-table-block[data-wiki-mode='read'] tbody > tr > td {
+    padding: 9px 11px !important;
+  }
+  #wiki-scroll-root .wiki-read-mobile-scope .rdwiki-table-block[data-wiki-mode='read'] [data-wiki-text='body'] {
+    font-size: 13.5px !important;
+    line-height: 1.5 !important;
+  }
+  #wiki-scroll-root .wiki-read-mobile-scope .rdwiki-table-block[data-wiki-mode='read'] tbody > tr:first-child > td [data-wiki-text='body'] {
+    font-size: 12px !important;
+  }
+  #wiki-scroll-root .wiki-read-mobile-scope .rdwiki-table-block[data-table-wide='true'] table {
+    table-layout: auto !important;
+    width: max-content !important;
+    min-width: 100%;
+  }
+  #wiki-scroll-root .wiki-read-mobile-scope .rdwiki-table-block[data-table-wide='true'] td {
+    max-width: 13em;
+    word-break: keep-all;
+  }
+  #wiki-scroll-root .wiki-read-mobile-scope .rdwiki-table-block[data-table-wide='true'] td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--background) !important;
+    box-shadow: 1px 0 0 var(--doc-line-soft);
+  }
+  #wiki-scroll-root .wiki-read-mobile-scope .rdwiki-table-block[data-table-wide='true'] tr:first-child > td:first-child {
+    background: color-mix(in srgb, var(--foreground) 5.5%, var(--background)) !important;
+  }
+}
+@media (max-width: 768px) {
+  /* 열 너비를 내용에 맞춰 나눠 짧은 명령어 열이 두 줄로 꺾이지 않게 */
+  #wiki-scroll-root .wiki-read-mobile-scope .rdwiki-table-block[data-wiki-mode='read'] table {
+    table-layout: auto !important;
+  }
+  #wiki-scroll-root .wiki-read-mobile-scope .rdwiki-table-block[data-wiki-mode='read'] tbody > tr:not(:first-child) > td:first-child {
+    white-space: nowrap;
+  }
+}
+
+/* ===== 10. 목차 =====
+ * 본문 제목과 같은 번호(1, 1.1)를 붙여 위치를 맞춰 보게 하고,
+ * 큰 구역(H1)은 진하게, 하위 항목은 한 단계 옅게 둔다. 아이콘 칸 크기는 유지. */
+.rd-toc-num {
+  display: inline-block;
+  min-width: 1.5em;
+  margin-right: 6px;
+  color: color-mix(in srgb, var(--foreground) 42%, var(--background));
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .01em;
+}
+button[data-toc-level='1'] .rd-toc-text {
+  color: var(--foreground);
+  font-weight: 800;
+}
+button[data-toc-level='2'] .rd-toc-text,
+button[data-toc-level='3'] .rd-toc-text {
+  color: color-mix(in srgb, var(--foreground) 72%, var(--background));
+  font-weight: 600;
+}
+button[data-toc-level] {
+  transition: background-color .16s cubic-bezier(.2, .7, .2, 1), color .16s cubic-bezier(.2, .7, .2, 1) !important;
+}
+@media (hover: hover) {
+  button[data-toc-level]:hover {
+    background: color-mix(in srgb, var(--foreground) 4%, transparent) !important;
+  }
+  button[data-toc-level]:hover .rd-toc-text { color: var(--foreground); }
+}
+button[data-toc-level][aria-current='true'] .rd-toc-text,
+button[data-toc-level][aria-current='true'] .rd-toc-num {
+  color: var(--wiki-chrome-accent-strong, #2c7a40);
+}
+
+/* ===== 11. 어두운 화면 보정 ===== */
+:root[data-theme='dark'] :is(#rdwiki-page, #wiki-scroll-root) .wiki-doc-title-wrap .wiki-content-title.wiki-content-title-row {
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+:root[data-theme='dark'] #wiki-scroll-root .wiki-read-mobile-scope .wiki-document-heading--level-3 {
+  color: color-mix(in srgb, var(--doc-accent) 70%, white);
+}
+
+:root[data-theme='dark'] :is(#rdwiki-page, #wiki-scroll-root) .wiki-doc-title-wrap .wiki-content-title.wiki-content-title-row::after {
+  content: none !important;
+}

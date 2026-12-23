@@ -67,6 +67,22 @@ function numberOrUndefined(value?: number | string | null) {
   return undefined;
 }
 
+/*
+ * 대체 텍스트가 사람이 쓴 설명일 때만 이미지 아래 설명으로 보여준다.
+ * 파일 이름·주소·"image" 같은 자동 값은 숨긴다.
+ */
+function readableCaption(alt?: string | null) {
+  const text = String(alt ?? '').trim();
+
+  if (text.length < 2 || text.length > 140) return '';
+  if (/^(image|img|icon|사진|이미지|그림)$/i.test(text)) return '';
+  if (/^https?:\/\//i.test(text) || /[\\/]/.test(text)) return '';
+  if (/\.(png|jpe?g|gif|webp|svg|bmp|avif)$/i.test(text)) return '';
+  if (/^[\w-]{16,}$/.test(text)) return '';
+
+  return text;
+}
+
 export default function MediaBlock({
   mode,
   kind,
@@ -90,6 +106,7 @@ export default function MediaBlock({
   const controls = mode === 'edit' ? editControls : readControls;
 
   if (mode === 'read') {
+    const caption = kind === 'image' ? readableCaption(alt) : '';
     const justifyContent = readJustifyFromAlign(textAlign);
 
     const outerStyle: React.CSSProperties = {
@@ -100,12 +117,16 @@ export default function MediaBlock({
       margin: '10px 0',
     };
 
+    // 너비·높이가 모두 저장된 이미지는 비율로 고정해, 좁은 화면에서 너비만 줄고
+    // 높이는 그대로 남아 위아래가 비는 문제를 막는다.
+    const hasBothSizes = Boolean(resolvedWidth && resolvedHeight);
     const readMediaStyle: React.CSSProperties = {
       display: 'block',
       maxWidth: '100%',
       width: resolvedWidth ? `${resolvedWidth}px` : 'auto',
-      height: resolvedHeight ? `${resolvedHeight}px` : 'auto',
-      objectFit: resolvedWidth && resolvedHeight ? 'contain' : undefined,
+      height: hasBothSizes ? 'auto' : resolvedHeight ? `${resolvedHeight}px` : 'auto',
+      aspectRatio: hasBothSizes ? `${resolvedWidth} / ${resolvedHeight}` : undefined,
+      objectFit: hasBothSizes ? 'contain' : undefined,
       borderRadius: 10,
     };
 
@@ -158,7 +179,14 @@ export default function MediaBlock({
           .join(' ')}
         style={outerStyle}
       >
-        {safeSrc ? mediaNode : null}
+        {caption ? (
+          <figure className="wiki-media-figure">
+            {safeSrc ? mediaNode : null}
+            <figcaption className="wiki-media-caption">{caption}</figcaption>
+          </figure>
+        ) : safeSrc ? (
+          mediaNode
+        ) : null}
         {controls}
       </div>
     );

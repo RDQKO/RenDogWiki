@@ -412,9 +412,33 @@ function PriceTableCard({
 
       {hasMultipleStages ? (
         <div className="price-table-card__stage-wrap">
-          <span className="price-table-card__stage">
-            {stage}
-          </span>
+          {!canEdit && onNextStage ? (
+            /*
+             * 단계 화살표는 마우스를 올려야만 보여서
+             * 터치·키보드 사용자는 다른 단계 시세를 볼 방법이 없었다.
+             * 읽기 화면에서는 단계 표시 자체를 눌러 다음 단계로 넘긴다.
+             */
+            <button
+              type="button"
+              className="price-table-card__stage price-table-card__stage--button"
+              aria-label={`${stage} 단계 시세 (${safeStageIndex + 1}/${item.stages.length}), 눌러서 다음 단계 보기`}
+              title={`${safeStageIndex + 1}/${item.stages.length} 단계 · 눌러서 다음 단계`}
+              onClick={(event) => {
+                stop(event);
+
+                onNextStage(
+                  index,
+                  item.stages.length,
+                );
+              }}
+            >
+              {stage}
+            </button>
+          ) : (
+            <span className="price-table-card__stage">
+              {stage}
+            </span>
+          )}
         </div>
       ) : null}
 
@@ -616,6 +640,12 @@ function PriceTableCard({
 
       <div
         className="price-table-card__price"
+        title={
+          !canEdit &&
+          String(priceValue ?? '').includes('~')
+            ? `거래 시세 범위: ${String(priceValue).replace('~', ' ~ ')}`
+            : undefined
+        }
         style={{
           fontSize:
             priceFontSize,

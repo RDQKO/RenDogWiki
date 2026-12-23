@@ -7,9 +7,10 @@ import React, {
 
 import SmartImage from '@/components/common/SmartImage';
 import {
-  WeaponCardRenderer,
   WikiBlockFrame,
 } from '@/components/wiki-render';
+import { isSpiritWeapon } from '@/components/wiki-render/weapon/weaponViewModel';
+import WeaponSpecCard from './WeaponSpecCard';
 import {
   WEAPON_TYPES_META,
 } from '@/components/wiki-render/weapon/weaponMeta';
@@ -20,9 +21,6 @@ import {
   getWeaponLevelLabelsFromStats,
   useWeaponLevelSelection,
 } from '@/components/wiki-render/weapon/weaponLevelSelection';
-import type {
-  WeaponImageRenderArgs,
-} from '@/components/wiki-render/weapon/types';
 
 import {
   cdn,
@@ -41,8 +39,6 @@ type WeaponCardReadAdapterProps = {
 export default function WeaponCardReadAdapter({
   node,
   keyProp,
-  isDarkMode = false,
-  isMobile = false,
 }: WeaponCardReadAdapterProps) {
   const stats: any[] =
     Array.isArray(
@@ -119,70 +115,39 @@ export default function WeaponCardReadAdapter({
 
   const content = (
     <>
-      <WeaponCardRenderer
-        mode="read"
-        weapon={{
-          ...node,
-          weaponType,
-          name,
-          imageUrl:
-            rawImage,
-          videoUrl:
-            rawVideo,
-        }}
+      <WeaponSpecCard
+        name={name}
         meta={meta}
         stats={enabledStats}
-        imageSrc={imageSrc}
-        videoSrc={videoSrc}
-        supportsVideo={
-          supportsVideo
+        levelLabels={levelLabels}
+        spiritLayout={isSpiritWeapon(weaponType)}
+        selectedLevelIndex={selectedLevelIndex}
+        onLevelChange={setSelectedLevelIndex}
+        onVideoClick={
+          supportsVideo && videoSrc
+            ? () => setShowVideo(true)
+            : undefined
         }
-        isDarkMode={
-          isDarkMode
+        image={
+          imageSrc ? (
+            <SmartImage
+              src={imageSrc}
+              alt={name}
+              width={160}
+              height={160}
+              sizes="(max-width: 768px) 96px, 160px"
+              loading="lazy"
+              decoding="async"
+              style={{
+                width: '100%',
+                height: '100%',
+                objectFit: 'contain',
+                background: 'transparent',
+                imageRendering: 'pixelated',
+              }}
+            />
+          ) : null
         }
-        isMobile={isMobile}
-        selectedLevelIndex={
-          selectedLevelIndex
-        }
-        levelLabels={
-          levelLabels
-        }
-        onLevelChange={
-          setSelectedLevelIndex
-        }
-        onVideoClick={() => {
-          if (videoSrc) {
-            setShowVideo(
-              true,
-            );
-          }
-        }}
-        renderImage={({
-          src,
-          alt,
-          width,
-          height,
-          style,
-        }: WeaponImageRenderArgs) => (
-          <SmartImage
-            src={src}
-            alt={alt}
-            width={width}
-            height={height}
-            sizes=
-              "(max-width: 768px) 220px, 260px"
-            loading="lazy"
-            decoding="async"
-            rounded={10}
-            style={{
-              ...style,
-              background:
-                'transparent',
-              imageRendering:
-                'pixelated',
-            }}
-          />
-        )}
       />
 
       {supportsVideo &&

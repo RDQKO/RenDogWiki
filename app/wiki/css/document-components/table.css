@@ -97,3 +97,28 @@
   scrollbar-width: thin;
   scrollbar-color: var(--scrollbar-thumb-soft) transparent;
 }
+
+/* ===== 읽기 화면 보조 =====
+ * 본문 문단이 굵기를 직접 지정하기 때문에 첫 행(헤더)의 굵기가 문단에 가려져
+ * 머리행과 내용이 구분되지 않았다. 헤더 문단은 굵게 고정한다.
+ * 숫자는 자릿수 폭을 맞춰 위아래 행끼리 비교하기 쉽게 하고,
+ * 긴 표에서 현재 보는 행을 놓치지 않도록 마우스를 올린 행만 옅게 표시한다. */
+.rdwiki-table-block[data-wiki-mode='read'] tbody > tr:first-child > td [data-wiki-text='body'] {
+  font-weight: 700 !important;
+}
+
+.rdwiki-table-block[data-wiki-mode='read'] .rdwiki-table-cell {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (hover: hover) {
+  .rdwiki-table-block[data-wiki-mode='read'] tbody > tr:not(:first-child):hover > td {
+    background: color-mix(in srgb, var(--rdwiki-table-header) 55%, var(--rdwiki-table-surface));
+  }
+}
+
+/* 어두운 화면에서는 머리행(#172033)과 본문 칸(#111827)의 차이가 거의 없어
+ * 머리행을 한 단계 밝게 올린다. */
+:root[data-theme='dark'] .rdwiki-table-block {
+  --rdwiki-table-header: #1e2a40;
+}
