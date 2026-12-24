@@ -6,6 +6,7 @@ import type { ParagraphElement, TableElement } from '@/types/slate';
 import SlateEditor from '@/components/editor/SlateEditor';
 import TableOfContents from '@/components/wiki/TableOfContents';
 import WikiReadRenderer from '@/wiki/lib/WikiReadRenderer';
+import { comparison, ticketIcon } from '@/wiki/lib/presentDocument';
 import { extractHeadings } from '@/wiki/lib/extractHeadings';
 import { revealCollapsedAncestors } from '@/wiki/lib/collapsible';
 import ThemeToggle from '@/components/common/ThemeToggle';
@@ -22,13 +23,15 @@ const sample:Descendant[] = [
   {type:'heading-one',children:[{text:'광산 이용 방법'}]},
   p('광산 입장권을 사용하면 직접 광물을 채굴하거나 탐험대를 보낼 수 있어요.'),
   {type:'guide-steps',children:[
-    {type:'guide-step',title:'곡괭이 준비하기',children:[
-      p('광산 입구 왼쪽에 있는 도루묵에게 곡괭이를 구매하세요. 아래 표에서 곡괭이마다 피해량과 내구도가 어떻게 다른지 비교할 수 있어요.'),
+    {type:'guide-step',title:'곡괭이 준비하기',layout:'horizontal',children:[
+      p('[ /광산 ] 명령어로 이동한 뒤 광산 입구 왼쪽에 있는 도루묵에게 곡괭이를 구매하세요. 아래 표에서 곡괭이마다 피해량과 내구도가 어떻게 다른지 비교할 수 있어요.'),
       {type:'image',url:'https://d1y7k8qotewoph.cloudfront.net/images/247/1767164212737_79eb243e38.webp',children:[{text:''}]}
     ]},
-    {type:'guide-step',title:'입장권 사용하기',children:[
+    {type:'guide-step',title:'입장권 사용하기',layout:'horizontal',children:[
       p('입장권을 손에 들고 우클릭한 뒤 사용할 수량을 선택하세요.'),
-      {type:'info-box',boxType:'warning',children:[{text:'선택한 수량만큼 입장권이 소모돼요.'}]}
+      {type:'image',url:'https://d1y7k8qotewoph.cloudfront.net/images/247/1767175727470_c11bebd6a8.png',caption:'입장권 수량 선택 화면',children:[{text:''}]},
+      {type:'info-box',boxType:'warning',children:[{text:'선택한 수량만큼 입장권이 소모돼요.'}]},
+      comparison(['소형','중형','대형','특대형'].map((size,i)=>({icon:ticketIcon,label:'입장권 '+4**i+'개',value:size+' 광물'})))
     ]},
     {type:'guide-step',title:'광물 채굴하기',children:[
       p('사용한 입장권 수에 맞는 광물을 찾아가세요. 울타리 안의 광물을 곡괭이로 좌클릭해 체력을 모두 깎으면 보상을 받아요.')

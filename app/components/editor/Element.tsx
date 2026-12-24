@@ -25,6 +25,7 @@ import {
   InlineLinkRenderer,
 } from '@/components/wiki-render';
 
+import { ComparisonEditor } from './ComparisonEditor';
 import { GuideEditor } from './GuideEditor';
 import CollapsibleEditorAdapter from './render/blocks/CollapsibleEditorAdapter';
 import ParagraphEditorAdapter from './render/blocks/ParagraphEditorAdapter';
@@ -76,6 +77,8 @@ const Element: React.FC<ElementRenderProps> = ({
   const slateEditor = useSlate();
 
   switch (element.type) {
+    case 'guide-comparison':
+      return <ComparisonEditor attributes={attributes} element={element} editor={slateEditor}>{children}</ComparisonEditor>;
     case 'guide-tabs':
     case 'guide-steps':
     case 'guide-tab':

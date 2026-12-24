@@ -115,6 +115,7 @@ export type HeadingElement =
 
 // 이미지(블록)
 export type ImageElement = {
+  caption?: string;
   type: 'image';
   url: string;
   textAlign?: 'left' | 'center' | 'right' | 'justify';
@@ -342,13 +343,25 @@ export type CollapsibleElement = {
 };
 
 // ===== 모든 Element 통합 =====
+export type ComparisonItem = { label: string; value: string; icon?: string };
+export type GuideComparison = {
+  type: 'guide-comparison';
+  items: ComparisonItem[];
+  columns: 2 | 3 | 4;
+  children: [{ text: '' }];
+};
 export type GuidePanel = {
+  /** Reuse a published heading and its permalink in the reading layout. */
+  originalHeading?: boolean;
+  layout?: 'auto' | 'horizontal' | 'vertical';
+  accent?: 'green' | 'blue' | 'violet' | 'amber' | 'rose';
   type: 'guide-tab' | 'guide-step';
   title: string;
   icon?: string;
   children: CustomElement[];
 };
 export type GuideGroup = {
+  tabLayout?: 'wrap' | 'scroll';
   type: 'guide-tabs' | 'guide-steps';
   numbered?: boolean;
   searchable?: boolean;
@@ -357,6 +370,7 @@ export type GuideGroup = {
 
 export type CustomElement =
   | GuideGroup
+  | GuideComparison
   | GuidePanel
   | BannerCardRowElement
   | CollapsibleElement

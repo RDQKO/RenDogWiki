@@ -1,5 +1,5 @@
 import React from 'react';
-import GuideReader from '@/components/wiki-render/GuideReader';
+import GuideReader, { GuideBody } from '@/components/wiki-render/GuideReader';
 import BannerCardRow from '@/components/wiki-render/banner/BannerCardRow';
 import CollapsibleBlock from '@/components/wiki-render/collapsible/CollapsibleBlock';
 import { Text } from 'slate';
@@ -29,6 +29,8 @@ import {
   ImageReadAdapter,
   VideoReadAdapter,
 } from './MediaReadAdapter';
+import { mergePriceRows } from '@/components/wiki-render/price-table/priceGroups';
+import { Comparison, CommandText } from '@/components/wiki-render/GuideExtras';
 import PriceTableReadAdapter from './PriceTableReadAdapter';
 import {
   TableCellReadAdapter,
@@ -54,7 +56,8 @@ function renderReadLeaf(
       leaf={node}
       env={env}
     >
-      {String(node?.text ?? '')}
+      {env?.commandText && typeof node.text === 'string' && node.text.includes('/') ?
+        <CommandText text={node.text}/> : String(node?.text ?? '')}
     </LeafRenderer>
   );
 }
@@ -70,34 +73,34 @@ export function renderReadNode(
     return renderReadLeaf(node, key, env);
   }
 
-  // Count before recursion so nested tabs follow extractHeadings' document order.
-  let panelId: string | undefined;
-  if (node.type === 'guide-tab' && ctx) {
-    const occurrences = ctx.headingOccRef.current;
-    const ordinal = occurrences.get('rd-tab') ?? 0;
-    occurrences.set('rd-tab', ordinal + 1);
-    panelId = 'rd-tab-' + ordinal;
-  }
+  const panelId = node.type === 'guide-tab' ? ctx?.targets.get(node) : undefined;
 
   // Table cells render descendants with their own table environment.
-  const children = node.type === 'table-cell' ? null : node.children?.map(
+  const childNodes = node.type === 'guide-tab' || node.type === 'guide-step'
+    ? mergePriceRows(node.children ?? []) : node.children;
+  const children = ['table-cell','info-box','heading-one','heading-two','heading-three'].includes(node.type) ? null : childNodes?.map(
     (child: any, index: number) =>
       renderReadNode(
         child,
         key != null ? `${key}-${index}` : index,
         ctx,
         handlers,
-        env,
+        node.type === 'paragraph' ? {...env, commandText: true} : env,
       ),
   );
 
   switch (node.type) {
     case 'guide-tabs':
     case 'guide-steps':
-      return <GuideReader key={key} group={node}>{children}</GuideReader>;
+      return <GuideReader key={key} group={node}
+        renderCell={(cell, i) => renderReadNode(cell, i, undefined, handlers, env)}>
+        {children}
+      </GuideReader>;
     case 'guide-tab':
     case 'guide-step':
-      return <div key={key} id={panelId} className="rd-guide-body">{children}</div>;
+      return <GuideBody key={key} id={panelId} panel={node}>{children}</GuideBody>;
+    case 'guide-comparison':
+      return <Comparison key={key} value={node}/>;
     case 'banner-card-row':
       return <BannerCardRow key={key} value={node} onWikiNavigate={env?.onWikiNavigate} />;
     case 'collapsible':
@@ -140,7 +143,7 @@ export function renderReadNode(
     }
 
     case 'divider': {
-      return <DividerReadAdapter node={node} />;
+      return <DividerReadAdapter key={key} node={node} />;
     }
 
     case 'link-block': {
@@ -181,15 +184,15 @@ export function renderReadNode(
     }
 
     case 'image': {
-      return <ImageReadAdapter node={node} />;
+      return <ImageReadAdapter key={key} node={node} />;
     }
 
     case 'video': {
-      return <VideoReadAdapter node={node} />;
+      return <VideoReadAdapter key={key} node={node} />;
     }
 
     case 'inline-image': {
-      return <InlineImageReadAdapter node={node} />;
+      return <InlineImageReadAdapter key={key} node={node} />;
     }
 
     case 'inline-mark': {
@@ -209,7 +212,7 @@ export function renderReadNode(
     }
 
     case 'price-table-card': {
-      return <PriceTableReadAdapter node={node} />;
+      return <PriceTableReadAdapter key={key} node={node} />;
     }
 
     case 'weapon-card': {

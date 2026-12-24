@@ -19,7 +19,12 @@
 .menu button[aria-pressed=true] { color: var(--accent); background: var(--accent-soft); }
 .menu button[aria-pressed=true] span:last-child { margin-left:auto; }
 .thumbnail { width: 30px; height: 30px; image-rendering: pixelated; background: center / contain no-repeat; }
-@media(max-width:600px) {
-  .selector summary { height: 32px; font-size:12px; gap:3px; padding:0 6px; }
+@media (max-width: 768px) {
+  .selector summary { height: 40px; gap: 5px; padding-inline: 9px; }
+  .selector details[open] summary { color: var(--accent); background: var(--accent-soft); }
+  .menu { width: min(174px, 59vw); max-height: calc(100dvh - 64px); overflow-y: auto; overscroll-behavior: contain; }
+  .menu button { min-height: 48px; font-size: 15px; }
+}
+@media (max-width: 359px) {
   .selector summary svg:first-child { display:none; }
 }

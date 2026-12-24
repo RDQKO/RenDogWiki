@@ -55,7 +55,14 @@
 @media (max-width: 768px) {
   .inner { grid-template-columns: minmax(80px, 1fr) auto; grid-template-rows: 44px 40px; padding-inline: 12px; gap: 0 10px; }
   .brand { grid-column: 1; grid-row: 1; } .brandLogo { max-width: 135px; max-height: 38px; }
-  .actions { grid-column: 2; grid-row: 1; gap: 4px; }
+  .actions { grid-column: 2; grid-row: 1; gap: 5px; }
+  .actions:has(details[open]) { position: relative; z-index: 1; }
+  .actions :global(.theme), .actions .mobileMenuButton {
+    width: 40px; min-width: 40px; height: 40px;
+  }
+  .actions .mobileMenuButton[aria-expanded="true"] {
+    color: var(--accent); background: var(--accent-soft);
+  }
   .discovery { grid-column: 1 / -1; grid-row: 2; gap: 10px; align-self: stretch; border-top: 1px solid color-mix(in srgb, var(--border) 65%, transparent); }
   .navigation { flex: 1; justify-content: space-between; gap: 0; }
   .navLink { flex: 1; flex-direction: column; gap: 1px; padding: 3px 2px; font-size: 11px; min-width: 0; }
@@ -72,5 +79,9 @@
 @media (max-width: 380px) {
   .navLink { font-size: 10px; padding-inline: 0; }
   .inner { padding-inline: 9px; gap: 0 6px; } .brandLogo { max-width: 104px; } .actions { gap: 2px; }
+}
+@media (max-width: 359px) {
+  .externalIcon { display: none; }
+  .discovery { gap: 4px; }
 }
 @media (prefers-reduced-motion: reduce) { .navLink { transition: none; } }

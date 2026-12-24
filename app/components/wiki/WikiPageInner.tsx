@@ -15,6 +15,7 @@ import { useAuth } from '@/components/auth/AuthProvider';
 import { revealCollapsedAncestors } from '@/wiki/lib/collapsible';
 import WikiHeader from '@/components/common/Header';
 import WikiReadRenderer from '@/wiki/lib/WikiReadRenderer';
+import { presentDocument } from '@/wiki/lib/presentDocument';
 import { extractHeadings } from '@/wiki/lib/extractHeadings';
 
 import CategoryTree from './CategoryTree';
@@ -1730,8 +1731,9 @@ export default function WikiPageInner({ user: initialUser }: Props) {
           }
         }
 
-        setDocContent(content);
-        setTableOfContents(extractHeadings(content));
+        const reading = presentDocument(Number(data.id), content);
+        setDocContent(reading);
+        setTableOfContents(extractHeadings(reading));
 
         setSelectedDocId(Number(data?.id ?? null));
         setSelectedDocTitle(data.title ?? docTitle ?? null);
@@ -1900,8 +1902,9 @@ export default function WikiPageInner({ user: initialUser }: Props) {
         }
       }
 
-      setDocContent(content);
-      setTableOfContents(extractHeadings(content));
+      const reading = presentDocument(Number(data.id ?? docId), content);
+      setDocContent(reading);
+      setTableOfContents(extractHeadings(reading));
 
       setSelectedDocId(Number(data?.id ?? docId));
       setSelectedDocTitle(data.title ?? null);
@@ -2876,6 +2879,7 @@ export default function WikiPageInner({ user: initialUser }: Props) {
                   <div className="wiki-read-mobile-scope">
                     <WikiReadRenderer
                       key={selectedDocId}
+                      documentId={selectedDocId}
                       content={docContent}
                       readOnly
                       onWikiRefClick={handleWikiRefClick}

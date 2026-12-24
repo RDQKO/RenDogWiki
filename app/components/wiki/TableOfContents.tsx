@@ -629,6 +629,22 @@ export default function TableOfContents({
         rootRef.current = root;
       }
 
+      // A short final section can never reach the usual heading threshold.
+      const surface = root ?? document.documentElement;
+      const bottom = surface.scrollHeight - surface.clientHeight;
+      if (bottom > 2 && surface.scrollTop >= bottom - 2) {
+        for (let i = indexed.length - 1; i >= 0; i--) {
+          const id = indexed[i].domId;
+          const target = document.getElementById(id);
+          if (!target || !target.getClientRects().length) continue;
+          if (isProgrammaticScrollingRef.current) stopProgrammaticScrollSession();
+          setActiveDomId(id);
+          setActiveId(id);
+          setActiveIndex(i);
+          return;
+        }
+      }
+
       // 목차 클릭으로 이동 중이면 스크롤 기반 active가 중간에 target을 덮어쓰지 못하게 막는다.
       if (isProgrammaticScrollingRef.current) {
         const targetDomId = programmaticTargetDomIdRef.current;
@@ -679,7 +695,7 @@ export default function TableOfContents({
       for (let i = 0; i < indexed.length; i++) {
         const domId = indexed[i].domId!;
         const el = document.getElementById(domId);
-        if (!el || el.closest('[data-guide-panel][hidden]')) continue;
+        if (!el || !el.getClientRects().length) continue;
 
         const y = getYInScrollRoot(el, root);
         const delta = y - baseLine;
@@ -711,6 +727,10 @@ export default function TableOfContents({
       raf = requestAnimationFrame(apply);
     };
 
+    const content = document.querySelector('.wiki-content-body');
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onAnyScroll) : null;
+    if (content) observer?.observe(content);
+    window.addEventListener('resize', onAnyScroll);
     window.addEventListener('rdwiki:tab-change', onAnyScroll);
     document.addEventListener('scroll', onAnyScroll, { passive: true, capture: true });
     window.addEventListener('wheel', onAnyScroll, { passive: true });
@@ -721,6 +741,8 @@ export default function TableOfContents({
     return () => {
       cancelAnimationFrame(r1);
       cancelAnimationFrame(raf);
+      observer?.disconnect();
+      window.removeEventListener('resize', onAnyScroll);
       window.removeEventListener('rdwiki:tab-change', onAnyScroll);
       document.removeEventListener('scroll', onAnyScroll, true);
       window.removeEventListener('wheel', onAnyScroll);

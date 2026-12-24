@@ -1,6 +1,5 @@
 import type {
   Key,
-  MutableRefObject,
   ReactNode,
 } from 'react';
 
@@ -9,6 +8,7 @@ import type {
 } from '@/components/wiki-render/types';
 
 export type ReadRenderEnv = {
+  commandText?: boolean;
   isMobile?: boolean;
   isDarkMode?: boolean;
   inDarkTableCell?: boolean;
@@ -18,9 +18,7 @@ export type ReadRenderEnv = {
 };
 
 export type HeadingCopyCtx = {
-  headingOccRef: MutableRefObject<
-    Map<string, number>
-  >;
+  targets: WeakMap<object, string>;
 };
 
 export type WikiRefHandlers = {

@@ -8,6 +8,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useSlate, ReactEditor } from 'slate-react';
 import { Editor, Range, Transforms, Element as SlateElement } from 'slate';
 
+import { ComparisonButton } from './ComparisonEditor';
 import { GuideButtons } from './GuideEditor';
 import CollapsibleInsertControl from './CollapsibleInsertControl';
 import BannerCardInsertControl from './BannerCardInsertControl';
@@ -798,6 +799,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
 
       <BannerCardInsertControl editor={editor} selectionRef={selectionRef} />
       <GuideButtons editor={editor} selectionRef={selectionRef} />
+      <ComparisonButton editor={editor} selectionRef={selectionRef} />
       <CollapsibleInsertControl editor={editor} selectionRef={selectionRef} />
 
       <TablePicker

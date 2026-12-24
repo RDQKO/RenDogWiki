@@ -1,6 +1,5 @@
 import React, {
   useEffect,
-  useRef,
   useState,
 } from 'react';
 import type {
@@ -26,7 +25,13 @@ import {
   getCurrentThemeIsDark,
 } from './readRendererUtils';
 
+import { extractHeadings } from './extractHeadings';
+import PriceHub from './read/PriceHub';
+import { isPriceCatalogue, PriceDocument } from './read/PriceTableReadAdapter';
+import { mergePriceRows } from '@/components/wiki-render/price-table/priceGroups';
+
 type WikiReadRendererProps = {
+  documentId?: number | null;
   content: Descendant[];
   readOnly?: boolean;
   onWikiRefClick?: (
@@ -50,18 +55,11 @@ function isHalfLinkBlock(
 
 export default function WikiReadRenderer({
   content,
+  documentId,
   readOnly = true,
   onWikiRefClick,
   onWikiNavigate,
 }: WikiReadRendererProps) {
-  const headingOccRef = useRef<
-    Map<string, number>
-  >(
-    new Map(),
-  );
-
-  headingOccRef.current = new Map();
-
   const [
     isMobile,
     setIsMobile,
@@ -201,9 +199,6 @@ export default function WikiReadRenderer({
     onWikiRefClick,
   };
 
-  const ctx: HeadingCopyCtx = {
-    headingOccRef,
-  };
 
   const env = {
     isMobile,
@@ -212,7 +207,12 @@ export default function WikiReadRenderer({
   };
 
   const normalized =
-    compactReadContent(content);
+    mergePriceRows(compactReadContent(content));
+
+  // Resolve link targets once in document order. A repeated React render of
+  // an individual heading must never consume another occurrence number.
+  const ctx: HeadingCopyCtx = { targets: new WeakMap() };
+  extractHeadings(normalized, ctx.targets);
 
   const rendered:
     React.ReactNode[] = [];
@@ -268,5 +268,11 @@ export default function WikiReadRenderer({
     );
   }
 
+  if (documentId === 274) {
+    return <PriceHub nodes={normalized}>{rendered}</PriceHub>;
+  }
+  if (isPriceCatalogue(normalized)) {
+    return <PriceDocument nodes={normalized} rendered={rendered} />;
+  }
   return <>{rendered}</>;
 }

@@ -121,7 +121,7 @@ export function InfoBoxReadAdapter({
             : index,
           ctx,
           handlers,
-          env,
+          { ...env, commandText: true },
         ),
     );
 

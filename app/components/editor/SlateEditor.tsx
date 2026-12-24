@@ -84,6 +84,7 @@ const AUTO_DRAFT_DELAY_MS = 2500;
 
 // 커서 진입 불가 블럭
 const VOID_BLOCK_TYPES = new Set([
+  'guide-comparison',
   'image',
   'divider',
   'price-table-card',
@@ -114,6 +115,7 @@ function withWeaponBlocks(editor: Editor): Editor {
         SlateElement.isElement(n) &&
         ((n as any).type === 'banner-card-row' ||
           (n as any).type === 'weapon-card' ||
+          (n as any).type === 'guide-comparison' ||
           (n as any).type === 'price-table-card' ||
           (n as any).type === 'quest-embed' ||
           (n as any).type === 'npc-embed' ||

@@ -87,18 +87,7 @@ export default function HeadingReadAdapter({
       textContent,
     );
 
-  const occurrence =
-    ctx?.headingOccRef.current.get(
-      baseId,
-    ) ?? 0;
-
-  ctx?.headingOccRef.current.set(
-    baseId,
-    occurrence + 1,
-  );
-
-  const domId =
-    `${baseId}--${occurrence}`;
+  const domId = ctx?.targets.get(node) ?? `${baseId}--0`;
 
   return (
     <HeadingBlock
