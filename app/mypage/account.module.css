@@ -1,12 +1,12 @@
 .root {
   min-height: 100dvh;
-  background: var(--background, #fff);
-  color: var(--rd-ink, #263b2a);
+  background: var(--rd-page);
+  color: var(--rd-forest-ink);
 }
 .main {
   max-width: 1000px;
   margin: auto;
-  padding: calc(var(--header-h, 64px) + 32px) 24px 64px;
+  padding: calc(var(--wiki-header-height, 64px) + 32px) 24px 64px;
   box-sizing: border-box;
 }
 .heading {
@@ -20,7 +20,7 @@
   font-size: 11px;
   font-weight: 850;
   letter-spacing: 0.15em;
-  color: var(--rd-brand-strong, #43834c);
+  color: var(--rd-forest-brand);
 }
 .heading h1 {
   margin: 6px 0 0;
@@ -30,7 +30,7 @@
 }
 .heading p {
   font-size: 13px;
-  color: var(--rd-ink-3, #6b7c6f);
+  color: var(--rd-forest-muted);
   line-height: 1.7;
   margin: 0;
 }
@@ -39,7 +39,7 @@
   display: inline-flex;
   gap: 9px;
   font-size: 13px;
-  color: var(--rd-brand-strong, #43834c);
+  color: var(--rd-forest-brand);
   padding: 8px 0;
   text-decoration: none;
   font-weight: 700;
@@ -53,9 +53,9 @@
   gap: 16px;
   padding: 18px 20px;
   margin-bottom: 16px;
-  border: 1px solid var(--rd-line, #dae6d5);
+  border: 1px solid var(--rd-sage-line);
   border-radius: 16px;
-  background: var(--rd-panel, #fff);
+  background: var(--rd-sage-panel);
   box-shadow: var(--rd-shadow-card, 0 6px 24px #24492b06);
 }
 .avatar {
@@ -66,11 +66,11 @@
   place-items: center;
   overflow: hidden;
   border-radius: 14px;
-  border: 1px solid var(--rd-brand-border, #dcebd4);
-  background: var(--rd-brand-soft, #e7f3df);
+  border: 1px solid var(--rd-sage-line);
+  background: var(--rd-sage-hover);
   font-size: 24px;
   font-weight: 850;
-  color: var(--rd-brand-strong, #43834c);
+  color: var(--rd-forest-brand);
 }
 .avatar img {
   width: 100%;
@@ -90,7 +90,7 @@
 }
 .profileIdentity p {
   font-size: 12.5px;
-  color: var(--rd-ink-3, #6b7c6f);
+  color: var(--rd-forest-muted);
   margin: 0;
 }
 .role,
@@ -100,8 +100,8 @@
   gap: 4px;
   font-size: 11px;
   font-weight: 750;
-  color: var(--rd-brand-strong, #43834c);
-  background: var(--rd-brand-soft, #e6f3df);
+  color: var(--rd-forest-brand);
+  background: var(--rd-sage-hover);
   padding: 3px 8px;
   border-radius: 6px;
 }
@@ -127,10 +127,10 @@
   justify-content: center;
   gap: 7px;
   padding: 0 12px;
-  border: 1px solid var(--rd-line-strong, #d1e0cd);
+  border: 1px solid var(--rd-sage-line);
   border-radius: 9px;
-  background: var(--rd-panel, #fff);
-  color: var(--rd-ink-2, #4d6553);
+  background: var(--rd-sage-panel);
+  color: var(--rd-forest-muted);
   font: inherit;
   font-size: 13px;
   font-weight: 750;
@@ -141,11 +141,11 @@
 .quietButton {
   background: transparent;
   border-color: transparent;
-  color: var(--rd-ink-3, #6b7c6f);
+  color: var(--rd-forest-muted);
 }
 .outlineButton:hover,
 .quietButton:hover {
-  background: var(--rd-brand-soft, #eaf5e4);
+  background: var(--rd-sage-hover);
 }
 .grid {
   display: grid;
@@ -156,9 +156,9 @@
 .card {
   min-width: 0;
   padding: 20px 22px;
-  border: 1px solid var(--rd-line, #dae6d5);
+  border: 1px solid var(--rd-sage-line);
   border-radius: 16px;
-  background: var(--rd-panel, #fff);
+  background: var(--rd-sage-panel);
   box-shadow: var(--rd-shadow-card, 0 6px 24px #24492b06);
 }
 .cardHeading {
@@ -174,7 +174,7 @@
 }
 .cardHeading p {
   margin: 3px 0 0;
-  color: var(--rd-ink-3, #6b7c6f);
+  color: var(--rd-forest-muted);
   font-size: 12px;
   line-height: 1.6;
 }
@@ -186,8 +186,8 @@
   height: 34px;
   flex: none;
   border-radius: 10px;
-  background: var(--rd-brand-softer, #f1f7ec);
-  color: var(--rd-brand-strong, #43834c);
+  background: var(--rd-sage-hover);
+  color: var(--rd-forest-brand);
 }
 .cardIcon svg,
 .actionIcon svg,
@@ -213,7 +213,7 @@
 }
 .info dt {
   font-size: 12.5px;
-  color: var(--rd-ink-3, #6b7c6f);
+  color: var(--rd-forest-muted);
 }
 .info dd {
   display: flex;
@@ -249,7 +249,7 @@
   padding: 9px 8px;
 }
 .actionRow:hover {
-  background: var(--rd-brand-softer, #f4f9f0);
+  background: var(--rd-sage-hover);
 }
 .actionText {
   display: grid;
@@ -262,13 +262,13 @@
 }
 .actionText small {
   font-size: 12px;
-  color: var(--rd-ink-3, #6b7c6f);
+  color: var(--rd-forest-muted);
   line-height: 1.6;
 }
 .arrow {
   margin-left: auto;
   flex: none;
-  color: var(--rd-ink-3, #6b7c6f);
+  color: var(--rd-forest-muted);
 }
 .arrow svg {
   width: 14px;
@@ -279,14 +279,14 @@
   justify-content: space-between;
   align-items: center;
   gap: 14px;
-  border-top: 1px solid var(--rd-line, #dae6d5);
+  border-top: 1px solid var(--rd-sage-line);
   padding-top: 14px;
   margin-top: 14px;
 }
 .deleteRow > span {
   font-size: 12px;
   line-height: 1.6;
-  color: var(--rd-ink-3, #6b7c6f);
+  color: var(--rd-forest-muted);
 }
 .deleteRow button {
   border: 0;
@@ -300,10 +300,10 @@
 }
 .notice {
   padding: 13px 16px;
-  border: 1px solid var(--rd-brand-border, #d2e4ca);
+  border: 1px solid var(--rd-sage-line);
   border-radius: 11px;
-  background: var(--rd-brand-softer, #f0f8eb);
-  color: var(--rd-ink-2, #526a57);
+  background: var(--rd-sage-hover);
+  color: var(--rd-forest-muted);
   font-size: 13px;
   line-height: 1.7;
   margin: 0 0 16px;
@@ -320,13 +320,13 @@
   display: grid;
   gap: 18px;
   padding: 2px;
-  color: var(--rd-ink, #263b2a);
+  color: var(--rd-forest-ink);
 }
 .form > p {
   font-size: 13px;
   line-height: 1.8;
   margin: 0;
-  color: var(--rd-ink-2, #617566);
+  color: var(--rd-forest-muted);
 }
 .form label {
   display: grid;
@@ -339,21 +339,21 @@
   width: 100%;
   min-width: 0;
   padding: 12px;
-  border: 1px solid var(--rd-line-strong, #cbdcc6);
+  border: 1px solid var(--rd-sage-line);
   border-radius: 10px;
-  background: var(--rd-panel, #fff);
+  background: var(--rd-page);
   color: inherit;
   font: inherit;
 }
 .form input:focus {
   outline: 0;
-  border-color: var(--rd-brand, #58a565);
-  box-shadow: inset 0 0 0 1px var(--rd-brand, #58a565);
+  border-color: var(--rd-forest-brand);
+  box-shadow: inset 0 0 0 1px var(--rd-forest-brand);
 }
 .form small {
   font-size: 12px;
   font-weight: 400;
-  color: var(--rd-ink-3, #6b7c6f);
+  color: var(--rd-forest-muted);
   line-height: 1.7;
 }
 .form .error {
@@ -367,7 +367,7 @@
   padding: 13px 15px;
   border-radius: 11px;
   background: var(--rd-danger-soft, #fff5f3);
-  color: var(--rd-ink-2, #665957);
+  color: var(--rd-forest-muted);
   font-size: 12px;
   line-height: 1.8;
 }
@@ -392,7 +392,7 @@
   height: 16px;
   padding: 0;
   margin: 3px 0 0;
-  accent-color: var(--rd-brand, #58a565);
+  accent-color: var(--rd-forest-brand);
 }
 .signedOut {
   text-align: center;
@@ -405,7 +405,7 @@
 }
 .signedOut p {
   font-size: 13px;
-  color: var(--rd-ink-3, #6b7c6f);
+  color: var(--rd-forest-muted);
   line-height: 1.8;
 }
 .largeIcon {
@@ -415,8 +415,8 @@
   height: 52px;
   margin: 0 auto 18px;
   border-radius: 15px;
-  background: var(--rd-brand-soft, #eaf5e4);
-  color: var(--rd-brand-strong, #43834c);
+  background: var(--rd-sage-hover);
+  color: var(--rd-forest-brand);
 }
 .largeIcon svg {
   width: 27px;
@@ -424,7 +424,7 @@
 }
 @media (max-width: 760px) {
   .main {
-    padding: calc(var(--header-h, 64px) + 20px) 14px 40px;
+    padding: calc(var(--wiki-header-height, 64px) + 20px) 14px 40px;
   }
   .heading {
     align-items: flex-start;
@@ -457,7 +457,7 @@
     margin: 2px 0 0;
     justify-content: flex-end;
     padding-top: 12px;
-    border-top: 1px solid var(--rd-line, #dae6d5);
+    border-top: 1px solid var(--rd-sage-line);
   }
   .grid {
     grid-template-columns: 1fr;
@@ -487,23 +487,6 @@
   }
 }
 
-/* =============================================
- * 위키 분위기 테마 (2026-12-01)
- *
- * 홈 화면과 같은 시각 언어를 쓴다.
- * - 프로필: 홈 히어로 풍경(홈에서 이미 받은 이미지 재사용) + 흰 안개
- * - 카드: 홈 카드의 둥근 모서리·옅은 그림자·일러스트 아이콘 타일
- * - 제목: 홈 제목 글꼴(NanumSquareNeo)
- * - 배경: 로그인 화면과 같은 옅은 초록 빛 번짐
- * ============================================= */
-
-.root {
-  background:
-    radial-gradient(circle at 6% 4%, rgba(194, 232, 188, 0.42), transparent 30%),
-    radial-gradient(circle at 96% 92%, rgba(184, 226, 210, 0.36), transparent 32%),
-    var(--background, #fff);
-}
-
 .root .heading h1,
 .root .cardHeading h2,
 .root .requestsCard h2,
@@ -513,7 +496,7 @@
 }
 
 .root .heading h1 {
-  color: #1d6433;
+  color: var(--rd-forest-brand);
   font-size: 30px;
   font-weight: 900;
   letter-spacing: -0.04em;
@@ -526,10 +509,10 @@
   min-height: 150px;
   overflow: hidden;
   padding: 26px 28px;
-  border: 1px solid rgba(105, 170, 106, 0.28);
-  border-radius: 22px;
-  background: #eaf5e4;
-  box-shadow: 0 14px 34px rgba(58, 111, 67, 0.1);
+  border: 1px solid var(--rd-sage-line);
+  border-radius: 16px;
+  background: var(--rd-sage-hover);
+  box-shadow: var(--rd-shadow-card);
 }
 
 .root .profileBanner::before {
@@ -538,7 +521,7 @@
   inset: 0;
   z-index: -2;
   background: url('/images/home/home-hero-background.png') center 58% / cover no-repeat;
-  filter: saturate(0.95) brightness(1.03);
+  filter: brightness(1.03);
 }
 
 /* 왼쪽(이름 쪽)은 안개를 진하게 깔아 글자가 풍경에 묻히지 않게 한다. */
@@ -564,11 +547,11 @@
   box-sizing: border-box;
   border: 0;
   border-radius: 20px;
-  background: #fffdf6;
+  background: var(--rd-sage-panel);
   box-shadow:
     0 0 0 3px rgba(255, 255, 255, 0.9),
     0 10px 22px rgba(43, 88, 52, 0.22);
-  color: #2c7a40;
+  color: var(--rd-forest-brand);
   font-size: 34px;
 }
 
@@ -578,24 +561,24 @@
 
 .root .profileIdentity h2 {
   margin: 6px 0 2px;
-  color: #17351f;
+  color: var(--rd-forest-ink);
   font-size: 26px;
   font-weight: 900;
   letter-spacing: -0.03em;
 }
 
 .root .profileIdentity p {
-  color: #4c6151;
+  color: var(--rd-forest-muted);
   font-size: 13px;
   font-weight: 600;
 }
 
 .root .role {
   padding: 4px 10px;
-  border: 1px solid rgba(59, 140, 75, 0.25);
+  border: 1px solid var(--rd-sage-line);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.86);
-  color: #2c7a40;
+  background: var(--rd-sage-panel);
+  color: var(--rd-forest-brand);
   font-size: 11.5px;
   font-weight: 800;
 }
@@ -608,27 +591,25 @@
 .root .profileActions .outlineButton,
 .root .profileActions .quietButton {
   min-height: 38px;
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  background: rgba(255, 255, 255, 0.82);
-  color: #2b4632;
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid var(--rd-sage-line);
+  background: var(--rd-sage-panel);
+  color: var(--rd-forest-ink);
   box-shadow: 0 4px 12px rgba(43, 88, 52, 0.1);
 }
 
 .root .profileActions .outlineButton:hover,
 .root .profileActions .quietButton:hover {
-  background: #fff;
-  color: #2c7a40;
+  background: var(--rd-sage-hover);
+  color: var(--rd-forest-brand);
 }
 
 /* ----- 카드 ----- */
 .root .card,
 .root .requestsCard {
-  border: 1px solid rgba(105, 170, 106, 0.2);
-  border-radius: 20px;
-  background: var(--rd-panel, #fff);
-  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.045);
+  border: 1px solid var(--rd-sage-line);
+  border-radius: 14px;
+  background: var(--rd-sage-panel);
+  box-shadow: var(--rd-shadow-card);
 }
 
 .root .cardHeading {
@@ -637,7 +618,7 @@
 
 .root .cardHeading h2,
 .root .requestsCard h2 {
-  color: var(--rd-ink, #18231b);
+  color: var(--rd-forest-ink);
   font-size: 18px;
   font-weight: 900;
 }
@@ -650,7 +631,7 @@
   padding: 5px;
   box-sizing: border-box;
   border-radius: 16px;
-  background: #e6f5e5;
+  background: var(--rd-sage-hover);
 }
 
 .root .cardIcon[data-tone='mint'] {
@@ -671,22 +652,22 @@
 /* 계정 정보: 항목을 옅은 줄무늬 목록으로 */
 .root .info {
   gap: 0;
-  border: 1px solid var(--rd-line, #e1e9de);
+  border: 1px solid var(--rd-sage-line);
   border-radius: 14px;
   overflow: hidden;
 }
 
 .root .info > div {
   padding: 11px 14px;
-  background: var(--rd-panel, #fff);
+  background: var(--rd-sage-panel);
 }
 
 .root .info > div:nth-child(odd) {
-  background: var(--rd-panel-soft, #f7fbf5);
+  background: var(--rd-page);
 }
 
 .root .info > div + div {
-  border-top: 1px solid var(--rd-line, #e1e9de);
+  border-top: 1px solid var(--rd-sage-line);
 }
 
 .root .info dt {
@@ -696,11 +677,11 @@
 /* 보안 항목: 작은 아이콘을 초록 타일로 */
 .root .actionIcon {
   border-radius: 11px;
-  background: var(--rd-brand-soft, #e8f5e4);
+  background: var(--rd-sage-hover);
 }
 
 .root .actionRow:hover .arrow {
-  color: var(--rd-brand-strong, #2c7a40);
+  color: var(--rd-forest-brand);
   transform: translateX(2px);
 }
 
@@ -718,26 +699,9 @@
 }
 
 /* ----- 다크 모드 ----- */
-:global(:root[data-theme='dark']) .root {
-  background:
-    radial-gradient(circle at 6% 4%, rgba(60, 120, 72, 0.22), transparent 32%),
-    radial-gradient(circle at 96% 92%, rgba(40, 100, 90, 0.2), transparent 34%),
-    var(--background, #0b1220);
-}
-
-:global(:root[data-theme='dark']) .root .heading h1 {
-  color: #9fdcac;
-}
-
-:global(:root[data-theme='dark']) .root .profileBanner {
-  border-color: rgba(128, 202, 143, 0.22);
-  background: #0f1d18;
-  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.32);
-}
-
 :global(:root[data-theme='dark']) .root .profileBanner::before {
   background-image: url('/images/home/home-hero-background-dark.png');
-  filter: saturate(0.85) brightness(0.85);
+  filter: brightness(0.9);
 }
 
 :global(:root[data-theme='dark']) .root .profileBanner::after {
@@ -751,43 +715,15 @@
 }
 
 :global(:root[data-theme='dark']) .root .avatar {
-  background: #182a22;
   box-shadow:
     0 0 0 3px rgba(128, 202, 143, 0.25),
     0 10px 22px rgba(0, 0, 0, 0.4);
-  color: #a3e3b3;
-}
-
-:global(:root[data-theme='dark']) .root .profileIdentity h2 {
-  color: #f0f7f1;
-}
-
-:global(:root[data-theme='dark']) .root .profileIdentity p {
-  color: #b5c6ba;
-}
-
-:global(:root[data-theme='dark']) .root .role {
-  border-color: rgba(128, 202, 143, 0.3);
-  background: rgba(20, 40, 30, 0.85);
-  color: #a3e3b3;
+  color: var(--rd-forest-brand);
 }
 
 :global(:root[data-theme='dark']) .root .profileBanner[data-role='admin'] .role {
   border-color: rgba(240, 180, 100, 0.35);
   color: #f3c46b;
-}
-
-:global(:root[data-theme='dark']) .root .profileActions .outlineButton,
-:global(:root[data-theme='dark']) .root .profileActions .quietButton {
-  border-color: rgba(128, 202, 143, 0.22);
-  background: rgba(16, 30, 26, 0.82);
-  color: #dbe8de;
-}
-
-:global(:root[data-theme='dark']) .root .card,
-:global(:root[data-theme='dark']) .root .requestsCard {
-  border-color: rgba(128, 202, 143, 0.16);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
 }
 
 :global(:root[data-theme='dark']) .root .cardIcon {

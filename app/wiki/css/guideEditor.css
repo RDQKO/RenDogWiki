@@ -1,0 +1,155 @@
+/* The editor panels share one visual hierarchy at every nesting depth. */
+:is(.rd-guide-edit,.rd-comparison-edit) {
+  container: guide / inline-size;
+  min-width:0;
+  font-family:var(--wiki-reading-font);
+  --control-fill:color-mix(in srgb,var(--rd-sage-panel) 56%,var(--rd-page));
+  --control-danger:#ad3944;
+}
+:root[data-theme=dark] :is(.rd-guide-edit,.rd-comparison-edit) { --control-danger:#ff99a2; }
+
+.rd-controls, .rd-comparison-line {
+  font-size:14px;
+  line-height:1.4;
+  font-weight:640;
+  color:var(--rd-forest-ink);
+  letter-spacing:-.015em;
+}
+.rd-controls {
+  padding:11px 13px;
+  gap:9px;
+  border:1px solid var(--rd-sage-line);
+  border-radius:14px;
+  background:var(--rd-sage-panel);
+  margin:0 0 14px;
+  box-shadow:0 2px 5px #102b2005;
+}
+.rd-controls strong, .rd-controls label, .rd-controls .rd-move-pair,
+:is(.rd-controls,.rd-comparison-line) button {
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+}
+.rd-controls strong { font-size:15px; font-weight:800; gap:9px; margin-right:5px; }
+.rd-controls strong svg { color:var(--rd-forest-brand); font-size:16px; }
+.rd-controls label { white-space:nowrap; font-size:13px; color:var(--rd-forest-muted); font-weight:680; }
+.rd-controls .rd-append,.rd-comparison-edit .rd-group-tools .rd-delete { margin-inline-start:auto; }
+:is(.rd-controls,.rd-comparison-line) :is(button,select,input:where(:not([type=checkbox]))) {
+  font:inherit;
+  letter-spacing:inherit;
+  box-sizing:border-box;
+  color:var(--rd-forest-ink);
+  min-width:0;
+  min-height:34px;
+  border-radius:8px;
+  padding:6px 10px;
+  border:1px solid var(--rd-sage-line);
+  background:var(--control-fill);
+}
+:is(.rd-controls,.rd-comparison-line) button {
+  cursor:pointer;
+  justify-content:center;
+  color:var(--rd-forest-brand);
+  border-color:transparent;
+  background:transparent;
+  white-space:nowrap;
+  transition:background .13s, color .13s;
+}
+:is(.rd-controls,.rd-comparison-line) button:not(:disabled):hover {
+  background:var(--rd-sage-hover);
+  color:var(--rd-forest-ink);
+}
+:is(.rd-controls,.rd-comparison-line) button:disabled { opacity:.4; cursor:default; }
+:is(.rd-controls,.rd-comparison-line) :is(button,input,select):focus-visible {
+  outline:2px solid var(--rd-forest-brand);
+  outline-offset:2px;
+}
+.rd-controls button.rd-add, .rd-editor-tabs button[aria-pressed=true] {
+  background:var(--rd-forest-brand);
+  color:var(--rd-page);
+  font-weight:760;
+}
+.rd-controls :is(button.rd-add,.rd-editor-tabs button[aria-pressed=true]):hover:not(:disabled) {
+  color:var(--rd-page);
+  background:color-mix(in srgb,var(--rd-forest-brand) 70%,var(--rd-forest-ink));
+}
+.rd-controls .rd-editor-tabs {
+  width:100%; gap:6px;
+  border-top:1px solid var(--rd-sage-line);
+  padding-top:10px;
+}
+.rd-editor-tabs button[draggable=true] { cursor:grab; white-space:normal; overflow-wrap:anywhere; }
+.rd-editor-tabs button[aria-pressed=false] { background:var(--rd-page); }
+.rd-editor-tabs button[draggable=true] img { width:21px; height:21px; }
+.rd-search-toggle { cursor:pointer; padding:5px; }
+.rd-search-toggle input {
+  appearance:none; position:relative; cursor:pointer;
+  width:32px; height:19px; border-radius:12px; margin:0;
+  background:var(--rd-forest-muted);
+}
+.rd-search-toggle input::before {
+  content:""; display:block; margin:3px; width:13px; height:13px;
+  border-radius:50%; background:var(--rd-page);
+}
+.rd-search-toggle input:checked { background:var(--rd-forest-brand); }
+.rd-search-toggle input:checked::before { transform:translateX(13px); }
+.rd-search-toggle:has(input:checked) { color:var(--rd-forest-brand); }
+.rd-guide-edit .rd-guide-panel > .rd-guide-body { border-left:2px solid var(--rd-sage-focus); padding-left:14px; }
+.rd-controls.rd-panel-tools { gap:7px; padding:10px; }
+.rd-controls.rd-panel-tools > input:not([type=checkbox]) {
+  flex:1 1 140px;
+  font-size:16px;
+  font-weight:760;
+  width:auto;
+}
+.rd-controls .rd-move-pair { gap:0; background:var(--rd-page); border-radius:8px; }
+.rd-move-pair button { width:34px; }
+:is(.rd-controls,.rd-comparison-line) button.rd-delete { color:var(--control-danger); }
+:is(.rd-controls,.rd-comparison-line) button.rd-delete:not(:disabled):hover {
+  background:var(--editor-danger-soft); color:var(--control-danger);
+}
+:is(.rd-controls,.rd-comparison-line) button.rd-pick-icon {
+  background:var(--rd-page); width:36px; height:36px; border:1px dashed var(--rd-sage-focus);
+  font-size:18px; padding:3px; flex:none;
+}
+:is(.rd-controls,.rd-comparison-line) button.rd-pick-icon:has(img,span) { border-color:transparent; background:transparent; }
+.rd-pick-icon img { width:28px; height:28px; object-fit:contain; }
+.rd-step-tools { width:100%; gap:6px 19px; padding-top:8px; border-top:1px solid var(--rd-sage-line); }
+.rd-step-tools label:last-child::before { content:""; border-radius:50%; background:var(--step-color); width:10px; height:10px; }
+.rd-controls label select { flex:none; width:auto; padding:3px 6px; cursor:pointer; min-height:30px; }
+.rd-controls .rd-edit-caption { width:100%; gap:12px; }
+.rd-controls .rd-edit-caption input:not([type=checkbox]) { width:0; flex:1; }
+.rd-comparison-edit {
+  margin:18px 0;
+  border:1px solid var(--rd-sage-line);
+  border-radius:14px;
+  background:var(--rd-sage-panel);
+}
+.rd-comparison-edit > .rd-controls {
+  margin:0; border:0; border-radius:14px 14px 0 0;
+  border-bottom:1px solid var(--rd-sage-line); box-shadow:none;
+}
+.rd-item-count,.rd-item-index { color:var(--rd-forest-muted); font-weight:700; font-size:13px; font-variant-numeric:tabular-nums; }
+.rd-item-count { margin-right:8px; }
+.rd-item-list { display:grid; gap:7px; padding:12px; }
+.rd-comparison-line {
+  display:grid; align-items:center;
+  grid-template-columns:22px 36px minmax(0,1fr) minmax(0,1.4fr) 32px;
+  gap:8px;
+}
+.rd-item-index { text-align:center; }
+.rd-comparison-line input:not([type=checkbox]) { width:100%; min-height:36px; }
+.rd-comparison-line .rd-delete { width:32px; font-size:16px; }
+.rd-comparison-edit > .rd-comparison { padding:12px; margin:0; border-top:1px solid var(--rd-sage-line); }
+@container guide (max-width:560px) {
+  .rd-controls { padding:9px; gap:6px; }
+  .rd-controls .rd-append { margin-left:0; }
+  .rd-controls.rd-panel-tools > input:not([type=checkbox]) { flex:1 1 calc(100% - 48px); }
+  .rd-panel-tools .rd-delete { margin-left:auto; }
+  .rd-item-list { padding:9px; gap:10px; }
+  .rd-comparison-line { grid-template-columns:36px minmax(0,1fr) 32px; gap:5px; }
+  .rd-item-index { display:none; }
+  .rd-comparison-line button { grid-row:1 / 3; }
+  .rd-comparison-line .rd-delete { grid-column:3; }
+  .rd-comparison-line input { grid-column:2; }
+}

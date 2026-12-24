@@ -20,6 +20,7 @@ import FloatingFaq from "@/components/common/FloatingFaq";
 import ImageReplacementProvider from "@/components/image/ImageReplacementProvider";
 import { getImageManifest } from "@/wiki/lib/imageReplacementStore";
 import "./wiki/css/header.css";
+import "./wiki/css/readerTheme.css";
 
 export const dynamic = "force-dynamic";
 

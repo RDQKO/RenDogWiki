@@ -1,6 +1,9 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useAuth } from '@/components/auth/AuthProvider';
+import WikiHeader from '@/components/common/Header';
+import styles from './report.module.css';
 
 // WikiPageInner에서도 쓰는 트리 빌더(파일은 "수정 금지"지만 import는 OK)
 import { buildCategoryTree } from '@/wiki/lib/buildCategoryTree';
@@ -39,6 +42,7 @@ function withTs(url: string) {
 }
 
 export default function ViewsReportClient() {
+  const { user } = useAuth();
   const [range, setRange] = useState<RangeKey>('week');
   const [query, setQuery] = useState('');
 
@@ -222,110 +226,58 @@ export default function ViewsReportClient() {
   }, [documents, viewsMap, query, categoryIdToPathMap, categoryNameById]);
 
   return (
-    <div style={{ padding: 18 }}>
-      <h2 style={{ margin: 0, fontSize: 20 }}>문서 조회수 통계</h2>
-
-      <div
-        style={{
-          marginTop: 12,
-          display: 'flex',
-          gap: 10,
-          alignItems: 'center',
-          flexWrap: 'wrap',
-        }}
-      >
-        <RangeSwitch value={range} onChange={setRange} />
-
-        <input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="검색: 문서 제목 / 카테고리 / 문서ID"
-          style={{
-            height: 36,
-            padding: '0 12px',
-            border: '1px solid #e5e7eb',
-            borderRadius: 10,
-            minWidth: 280,
-            outline: 'none',
-          }}
-        />
-
-        <div style={{ color: '#6b7280', fontSize: 13 }}>
-          총 {rows.length.toLocaleString()}건
+    <div className={styles.page}>
+      <WikiHeader user={user} />
+      <main className={styles.report}>
+        <h1>문서 조회수 통계</h1>
+        <div className={styles.tools}>
+          <RangeSwitch value={range} onChange={setRange} />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            aria-label="문서 조회수 검색"
+            placeholder="문서 제목, 카테고리, 문서 ID 검색"
+          />
+          <span>총 {rows.length.toLocaleString()}건</span>
         </div>
-      </div>
-
-      <div
-        style={{
-          marginTop: 12,
-          border: '1px solid #e5e7eb',
-          borderRadius: 12,
-          overflow: 'hidden',
-        }}
-      >
-        <div style={{ overflow: 'auto', maxHeight: '70vh' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-            <thead
-              style={{
-                position: 'sticky',
-                top: 0,
-                background: '#f9fafb',
-                zIndex: 1,
-              }}
-            >
+        <div className={styles.tableFrame}>
+          <table aria-label="문서별 조회수">
+            <thead>
               <tr>
-                <Th style={{ width: 90 }}>문서ID</Th>
-                <Th>문서 제목</Th>
-                <Th>소속 카테고리</Th>
-                <Th style={{ textAlign: 'right' }}>전체</Th>
-                <Th style={{ textAlign: 'right' }}>카테고리</Th>
-                <Th style={{ textAlign: 'right' }}>검색</Th>
-                <Th style={{ textAlign: 'right' }}>하이퍼링크</Th>
-                <Th style={{ textAlign: 'right' }}>기타</Th>
+                <th>문서 ID</th>
+                <th>문서 제목</th>
+                <th>소속 카테고리</th>
+                <th>전체</th>
+                <th>카테고리</th>
+                <th>검색</th>
+                <th>하이퍼링크</th>
+                <th>기타</th>
               </tr>
             </thead>
-
             <tbody>
-              {loading ? (
+              {loading || !rows.length ? (
                 <tr>
-                  <Td colSpan={8} style={{ padding: 18, color: '#6b7280' }}>
-                    로딩중…
-                  </Td>
-                </tr>
-              ) : rows.length === 0 ? (
-                <tr>
-                  <Td colSpan={8} style={{ padding: 18, color: '#6b7280' }}>
-                    표시할 데이터가 없습니다.
-                  </Td>
+                  <td colSpan={8}>{loading ? '로딩 중…' : '표시할 데이터가 없습니다.'}</td>
                 </tr>
               ) : (
                 rows.map((r) => (
                   <tr key={r.documentId}>
-                    <Td>{r.documentId}</Td>
-                    <Td style={{ fontWeight: 600 }}>{r.title}</Td>
-                    <Td>{r.category}</Td>
-                    <Td style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
-                      {r.views.toLocaleString()}
-                    </Td>
-                    <Td style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
-                      {r.categoryViews.toLocaleString()}
-                    </Td>
-                    <Td style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
-                      {r.searchViews.toLocaleString()}
-                    </Td>
-                    <Td style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
-                      {r.linkViews.toLocaleString()}
-                    </Td>
-                    <Td style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>
-                      {r.otherViews.toLocaleString()}
-                    </Td>
+                    <td>{r.documentId}</td>
+                    <td>{r.title}</td>
+                    <td>{r.category}</td>
+                    <td>{r.views.toLocaleString()}</td>
+                    <td>{r.categoryViews.toLocaleString()}</td>
+                    <td>{r.searchViews.toLocaleString()}</td>
+                    <td>{r.linkViews.toLocaleString()}</td>
+                    <td>{r.otherViews.toLocaleString()}</td>
                   </tr>
                 ))
               )}
             </tbody>
           </table>
         </div>
-      </div>
+      </main>
     </div>
   );
 }
@@ -344,77 +296,17 @@ function RangeSwitch({
   ];
 
   return (
-    <div
-      style={{
-        display: 'inline-flex',
-        border: '1px solid #e5e7eb',
-        borderRadius: 12,
-        overflow: 'hidden',
-        background: '#fff',
-      }}
-    >
-      {items.map((it) => {
-        const active = value === it.key;
-        return (
-          <button
-            key={it.key}
-            type="button"
-            onClick={() => onChange(it.key)}
-            style={{
-              height: 36,
-              padding: '0 14px',
-              border: 0,
-              cursor: 'pointer',
-              background: active ? '#111827' : 'transparent',
-              color: active ? '#fff' : '#374151',
-              fontWeight: 700,
-              fontSize: 13,
-            }}
-          >
-            {it.label}
-          </button>
-        );
-      })}
+    <div className={styles.range} role="group" aria-label="조회 기간">
+      {items.map((it) => (
+        <button
+          key={it.key}
+          type="button"
+          onClick={() => onChange(it.key)}
+          aria-pressed={value === it.key}
+        >
+          {it.label}
+        </button>
+      ))}
     </div>
-  );
-}
-
-function Th({
-  style,
-  children,
-}: React.PropsWithChildren<{ style?: React.CSSProperties }>) {
-  return (
-    <th
-      style={{
-        textAlign: 'left',
-        padding: '10px 12px',
-        borderBottom: '1px solid #e5e7eb',
-        fontSize: 13,
-        color: '#374151',
-        ...style,
-      }}
-    >
-      {children}
-    </th>
-  );
-}
-
-function Td({
-  style,
-  children,
-  colSpan,
-}: React.PropsWithChildren<{ style?: React.CSSProperties; colSpan?: number }>) {
-  return (
-    <td
-      colSpan={colSpan}
-      style={{
-        padding: '10px 12px',
-        borderBottom: '1px solid #f3f4f6',
-        fontSize: 13,
-        ...style,
-      }}
-    >
-      {children}
-    </td>
   );
 }

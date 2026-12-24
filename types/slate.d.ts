@@ -361,7 +361,6 @@ export type GuidePanel = {
   children: CustomElement[];
 };
 export type GuideGroup = {
-  tabLayout?: 'wrap' | 'scroll';
   type: 'guide-tabs' | 'guide-steps';
   numbered?: boolean;
   searchable?: boolean;

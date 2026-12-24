@@ -225,12 +225,6 @@ body .wiki-footnote-tooltip .wiki-footnote-tooltip-label {
 .rd-chat-command span:not(:empty) { position:absolute; z-index:3; top:100%; left:0; white-space:nowrap;
   font-size:13px; background:var(--surface-elevated); border:1px solid var(--border); padding:3px 8px; border-radius:8px; }
 #editor-toolbar .rd-comparison-btn { display:flex; gap:5px; width:auto; }
-.rd-comparison-line {display:grid;grid-template-columns:auto 1fr 1fr auto;gap:7px;margin:5px 0;}
-.rd-comparison-line :is(button,input),.rd-comparison-edit select {
-  min-width:0; font-size:14px; color:var(--foreground); background:var(--surface-elevated);
-  padding:7px 10px; border-radius:8px; border:1px solid var(--border);
-}
-.rd-comparison-line button { cursor:pointer; }
 @media(max-width:1150px){
   .rd-comparison[data-cols] {--columns:2}
 }

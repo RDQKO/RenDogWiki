@@ -12,7 +12,6 @@ import NpcDetailModal, { type Npc } from '@/components/wiki/NpcDetailModal';
 import { normalizeNpcPayload } from './homeNpcDetails';
 import { categoryImages, sceneryImages } from './homeImages';
 import HomeAtmosphere from './HomeAtmosphere';
-import '@/wiki/css/readerTheme.css';
 import styles from './home.module.css';
 
 const scenery = Object.fromEntries(Object.entries(sceneryImages).map(([key, image]) => [

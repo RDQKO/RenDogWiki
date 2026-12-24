@@ -17,6 +17,8 @@
 // =============================================
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useAuth } from '@/components/auth/AuthProvider';
+import WikiHeader from '@/components/common/Header';
 import { apiFetch } from '@/wiki/lib/fetcher';
 
 type LogRow = {
@@ -35,6 +37,7 @@ const EST_ROW_HEIGHT = 56;     // 고정(추정) 행 높이
 const OVERSCAN = 6;            // 앞/뒤로 여유 렌더
 
 export default function LogsPage() {
+  const { user } = useAuth();
   const [items, setItems] = useState<LogRow[]>([]);
   const [nextCursor, setNextCursor] = useState<number | null>(null);
   const [loading, setLoading] = useState(false);
@@ -167,7 +170,8 @@ export default function LogsPage() {
   const visibleItems = items.slice(startIdx, endIdx);
 
   return (
-    <div style={{ maxWidth: 920, margin: '28px auto', padding: '0 16px' }}>
+    <main className="rd-admin-page rd-admin-logs">
+      <WikiHeader user={user} />
       <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 16 }}>활동 로그</h1>
 
       <div style={{ display:'flex', gap:8, marginBottom:16 }}>
@@ -176,15 +180,15 @@ export default function LogsPage() {
           value={q}
           onChange={(e) => setQ(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Enter') onSearch(); }}
-          style={{ flex: 1, padding: '10px 12px', border:'1px solid #ddd', borderRadius: 8 }}
+          className="rd-input" style={{ flex: 1, minWidth: 0 }}
         />
         <button onClick={onSearch} disabled={loading}
-          style={{ padding: '10px 14px', borderRadius: 8, border:'1px solid #ccc', background:'#fff' }}>
+          className="rd-btn primary">
           검색
         </button>
       </div>
 
-      {error && <div style={{ color:'#d33', marginBottom: 12 }}>{error}</div>}
+      {error && <div style={{ color:'var(--rd-danger)', marginBottom: 12 }}>{error}</div>}
 
       {/* 가상 스크롤 컨테이너 */}
       <div
@@ -193,7 +197,8 @@ export default function LogsPage() {
         style={{
           height: '70vh',
           overflowY: 'auto',
-          border: '1px solid #eee',
+          border: '1px solid var(--rd-sage-line)',
+          background: 'var(--rd-sage-panel)',
           borderRadius: 8,
         }}
       >
@@ -214,7 +219,7 @@ export default function LogsPage() {
                 key={row.id}
                 style={{
                   display:'flex', justifyContent:'space-between',
-                  gap:16, padding:'12px 14px', borderBottom:'1px solid #f0f0f0',
+                  gap:16, padding:'12px 14px', borderBottom:'1px solid var(--rd-sage-line)',
                   height: EST_ROW_HEIGHT, boxSizing: 'border-box'
                 }}
               >
@@ -227,7 +232,7 @@ export default function LogsPage() {
                 >
                   {fmt(row)}
                 </div>
-                <div style={{ color:'#888', minWidth: 180, textAlign:'right', whiteSpace: 'nowrap' }}>
+                <div style={{ color:'var(--rd-forest-muted)', textAlign:'right', whiteSpace: 'nowrap' }}>
                   {time(row.created_at)}
                 </div>
               </li>
@@ -241,12 +246,12 @@ export default function LogsPage() {
         <button
           onClick={() => load({ append: true, cursor: nextCursor, q })}
           disabled={!nextCursor || loading}
-          style={{ padding:'10px 16px', borderRadius: 8, border:'1px solid #ddd', background:'#fff', opacity: 0.6 }}
+          className="rd-btn secondary"
           aria-hidden // 기본은 무한 스크롤이 처리
         >
           {loading ? '불러오는 중…' : nextCursor ? '더 보기' : '더 이상 없음'}
         </button>
       </div>
-    </div>
+    </main>
   );
 }

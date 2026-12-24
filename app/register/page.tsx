@@ -309,28 +309,7 @@ export default function RegisterPage() {
         .register-page-root #welcome-lines { margin-bottom: 20px; }
         .register-page-root #input-area { gap: 11px; }
         .register-page-root .login-input-group { gap: 5px; margin: 0; }
-        .register-page-root .login-input-box {
-          height: 44px;
-          color: var(--muted);
-          background: var(--input-bg);
-          border-color: var(--input-border);
-        }
-        .register-page-root .login-input-box:focus-within {
-          color: var(--accent);
-          border-color: var(--rd-brand);
-          box-shadow: var(--rd-focus-ring);
-        }
-        .register-page-root .login-input { color: var(--input-fg); }
-        .register-page-root .login-input::placeholder { color: var(--muted-2); }
-        .register-page-root #welcome-line-2,
-        .register-page-root .login-links,
-        .register-page-root .login-back-link { color: var(--muted); }
-        .register-page-root .login-links a { color: var(--accent); }
-        .register-page-root .login-form-kicker {
-          color: var(--rd-brand-strong);
-          background: var(--rd-brand-soft);
-          border-color: var(--rd-brand-border);
-        }
+        .register-page-root .login-input-box { height: 44px; }
         .register-page-root .login-input-box:has(input[aria-invalid="true"]) {
           border-color: var(--rd-danger);
         }
@@ -339,16 +318,6 @@ export default function RegisterPage() {
           font-size: 12px;
           color: var(--rd-danger);
           font-weight: 600;
-        }
-        .register-page-root .login-message.is-error {
-          color: var(--rd-danger);
-          background: var(--rd-danger-soft);
-          border-color: var(--rd-danger);
-        }
-        .register-page-root .login-message.is-success {
-          color: var(--rd-brand-strong);
-          background: var(--rd-brand-soft);
-          border-color: var(--rd-brand-border);
         }
         .register-page-root #submit-button-cvr { margin-top: 18px; }
         .register-page-root .login-links { margin-top: 14px; }

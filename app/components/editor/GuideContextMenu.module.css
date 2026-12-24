@@ -1,0 +1,60 @@
+.menu {
+  --menu-ink: var(--rd-forest-ink, #183c30);
+  --menu-brand: var(--rd-forest-brand, #356449);
+  --menu-paper: var(--rd-sage-panel, #f5f9f1);
+  --menu-line: var(--rd-sage-line, #c8d9c5);
+  --menu-hover: var(--rd-sage-hover, #e1eddb);
+  --menu-danger: #b33139;
+  position: fixed;
+  z-index: 11000;
+  width: min(258px, calc(100vw - 16px));
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+  border: 1px solid var(--menu-line);
+  border-radius: 14px;
+  background: var(--menu-paper);
+  color: var(--menu-ink);
+  box-shadow: 0 10px 36px rgb(14 43 30 / 20%), 0 2px 5px rgb(14 43 30 / 6%);
+  box-sizing: border-box;
+  font: 650 14px/1.4 var(--wiki-reading-font, system-ui, sans-serif);
+}
+:global([data-theme="dark"]) .menu {
+  --menu-ink: var(--rd-forest-ink, #edf5ef);
+  --menu-brand: var(--rd-forest-brand, #91d7ac);
+  --menu-paper: var(--rd-sage-panel, #131f2e);
+  --menu-line: var(--rd-sage-line, #304155);
+  --menu-hover: var(--rd-sage-hover, #1c3040);
+  --menu-danger: #ff9ba0;
+}
+.heading {
+  padding: 7px 11px 8px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--menu-brand);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rule { margin: 5px 8px; height: 1px; background: var(--menu-line); }
+.menu button {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 9px 11px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.menu button > svg { color: var(--menu-brand); font-size: 14px; }
+.menu button:disabled { opacity: .43; cursor: default; }
+.menu button:enabled:is(:hover,:focus-visible) { background: var(--menu-hover); }
+.menu button:focus-visible { outline: 2px solid var(--menu-brand); outline-offset: -2px; }
+.menu button[data-danger=true], .menu button[data-danger=true] svg { color: var(--menu-danger); }
+.menu button[data-danger=true]:enabled:is(:hover,:focus-visible) { background: rgb(217 57 69 / 10%); }

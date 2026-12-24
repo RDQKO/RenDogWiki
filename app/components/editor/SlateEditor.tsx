@@ -38,6 +38,7 @@ import DividerContextMenu from './DividerContextMenu';
 import InfoBoxContextMenu from './InfoBoxContextMenu';
 import ImageContextMenu from './ImageContextMenu';
 import PriceTableContextMenu from './PriceTableContextMenu';
+import { useGuideContextMenu } from './GuideContextMenu';
 import type { WikiRefKind } from './render/types';
 import { toProxyUrl } from '@lib/cdn';
 import { getDragRect } from './helpers/tableDrag';
@@ -308,6 +309,7 @@ function SlateEditorContent({
 
     return withGuides(e);
   }, []);
+  const guideMenu = useGuideContextMenu(editor);
 
   // ✅ FIX: 안전한 Path 체크/셀렉트 헬퍼 (드래그 삭제로 path가 날아가면 여기서 방어)
   const safeHasPath = useCallback((p: Path | null) => {
@@ -1288,6 +1290,8 @@ function SlateEditorContent({
         <div className="editor-center">
           <div
             className="editor-content-scroll"
+            onMouseDownCapture={guideMenu.onMouseDownCapture}
+            onContextMenuCapture={guideMenu.onContextMenuCapture}
             ref={scrollRef}
             style={{
               position: 'relative',
@@ -1322,7 +1326,7 @@ function SlateEditorContent({
                 renderElement={renderElement}
                 readOnly={false}
                 style={{
-                  fontFamily: "'NanumSquareRound', -apple-system, BlinkMacSystemFont, system-ui, sans-serif",
+                  fontFamily: 'var(--wiki-reading-font)',
                   fontSize: '19px',
                 }}
                 onKeyDown={onKeyDown}
@@ -1353,6 +1357,7 @@ function SlateEditorContent({
         />
       )}
       
+      {guideMenu.popup}
       <PriceTableContextMenu editor={editor} />
       <InfoBoxContextMenu editor={editor} />
       <DividerContextMenu editor={editor} />

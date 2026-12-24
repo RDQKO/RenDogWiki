@@ -38,7 +38,7 @@
   --rd-brand-strong: var(--leaf-ink);
   min-height: 100dvh;
   color: var(--ink);
-  background: #f6f7e9;
+  background: var(--rd-page);
   font:
     16px/1.5 RDCalcPixel,
     monospace;
@@ -59,7 +59,7 @@
   --slot: #514837;
   --slot-edge: #211d18;
   --slot-light: #78674d;
-  background: #1e241c;
+  background: var(--rd-page);
 }
 .rdc :where(h1, h2, h3, .rc-brand) {
   font-family: RDCalcPixel, monospace;
@@ -88,7 +88,8 @@
 .rc-header {
   position: relative;
   z-index: 5;
-  background: var(--paper);
+  background: var(--rd-top);
+  color: #f4fcf5;
   border-bottom: 3px solid var(--wood);
 }
 .rc-nav,
@@ -1608,3 +1609,10 @@ body:has(.rc-drawer[open]) {
     font-size: 13px;
   }
 }
+
+.rc-header .rc-nav > a .rc-brand,
+.rc-header .rc-nav nav a:is([aria-current], :hover),
+.rc-header .rc-nav > a:hover { color:#cbf59f; }
+.rc-header .rc-tools > .rc-menu-trigger { color:#f4fcf5; }
+.rc-header .rc-tools > .rc-menu-trigger:hover { background:#ffffff21; }
+.rc-header .rc-nav nav a[aria-current]::after { background:#cbf59f; }

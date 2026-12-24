@@ -11,6 +11,7 @@ import type { ReactNode } from 'react';
 
 import ManageEntityEnhancer from '@/components/manager/ManageEntityEnhancer';
 import '@/wiki/css/manage-entity-refresh.css';
+import './admin.css';
 
 type Props = {
   children: ReactNode;
@@ -20,9 +21,9 @@ export default function ManageTemplate({
   children,
 }: Props) {
   return (
-    <>
+    <div className="rd-admin">
       <ManageEntityEnhancer />
       {children}
-    </>
+    </div>
   );
 }
