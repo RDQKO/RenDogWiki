@@ -302,16 +302,16 @@ export default function WikiPageInner({ user: initialUser }: Props) {
     number[] | null
   >(null);
 
-  const [liveContent, setDocContent] = useState<Descendant[] | null>(null);
-  const [liveHeadings, setTableOfContents] = useState<
+  const [publicContent, setDocContent] = useState<Descendant[] | null>(null);
+  const [publicHeadings, setTableOfContents] = useState<
     { id: string; text: string; icon?: string; level: 1 | 2 | 3 }[]
   >([]);
 
   // The review copy only drives the reader. Keep editing and navigation on the live document.
   const review = useDocumentReview(auth.isAdmin, selectedDocId);
-  const docContent = liveContent && review.content ? review.content : liveContent;
-  const tableOfContents = useMemo(() => review.content ? extractHeadings(review.content) : liveHeadings,
-    [review.content, liveHeadings]);
+  const docContent = publicContent && review.content ? review.content : publicContent;
+  const tableOfContents = useMemo(() => review.content ? extractHeadings(review.content) : publicHeadings,
+    [review.content, publicHeadings]);
 
   const [openPaths, setOpenPaths] = useState<number[][]>([]);
   const [closingMap, setClosingMap] = useState<Record<string, boolean>>({});
@@ -1858,7 +1858,7 @@ export default function WikiPageInner({ user: initialUser }: Props) {
         const fallbackUrl =
           `/api/documents?path=${DEFAULT_WIKI_DOCUMENT_PATH_ID}` +
           `&title=${encodeURIComponent(DEFAULT_WIKI_DOCUMENT_TITLE)}` +
-          '&fresh=1';
+          '&readerDefault=1';
         const fallbackData = await fetchDocJsonWithRetry(
           fallbackUrl,
           controller.signal,
@@ -2883,7 +2883,7 @@ export default function WikiPageInner({ user: initialUser }: Props) {
                 ) : Array.isArray(docContent) && docContent.length > 0 ? (
                   <div className="wiki-read-mobile-scope">
                     <WikiReadRenderer
-                      key={review.content ? 'original-' + selectedDocId : selectedDocId}
+                      key={review.content ? 'latest-' + selectedDocId : selectedDocId}
                       documentId={selectedDocId}
                       content={docContent}
                       readOnly
@@ -2936,7 +2936,7 @@ export default function WikiPageInner({ user: initialUser }: Props) {
         {/* ✅ 데스크톱 전용 TOC */}
         <aside className="wiki-toc-sidebar wiki-toc-sidebar-desktop">
           <TableOfContents
-            key={review.content ? "before" : "after"}
+            key={review.content ? "after" : "before"}
             headings={tableOfContents}
             scrollRootSelector="#wiki-scroll-root"
             docTitle={currentDoc?.title}
@@ -2947,7 +2947,7 @@ export default function WikiPageInner({ user: initialUser }: Props) {
         {/* ✅ 모바일 우하단 탐색 버튼 */}
         {!hideDocChrome && (
           <MobileWikiNav
-            key={review.content ? "before" : "after"}
+            key={review.content ? "after" : "before"}
             headings={tableOfContents}
             docTitle={selectedDocTitle}
             docIcon={findDocumentMetaById(selectedDocId)?.icon ?? null}
