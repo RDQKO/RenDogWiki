@@ -1,4 +1,5 @@
 import React from 'react';
+import GuideReader from '@/components/wiki-render/GuideReader';
 import BannerCardRow from '@/components/wiki-render/banner/BannerCardRow';
 import CollapsibleBlock from '@/components/wiki-render/collapsible/CollapsibleBlock';
 import { Text } from 'slate';
@@ -69,6 +70,15 @@ export function renderReadNode(
     return renderReadLeaf(node, key, env);
   }
 
+  // Count before recursion so nested tabs follow extractHeadings' document order.
+  let panelId: string | undefined;
+  if (node.type === 'guide-tab' && ctx) {
+    const occurrences = ctx.headingOccRef.current;
+    const ordinal = occurrences.get('rd-tab') ?? 0;
+    occurrences.set('rd-tab', ordinal + 1);
+    panelId = 'rd-tab-' + ordinal;
+  }
+
   const children = node.children?.map(
     (child: any, index: number) =>
       renderReadNode(
@@ -81,6 +91,12 @@ export function renderReadNode(
   );
 
   switch (node.type) {
+    case 'guide-tabs':
+    case 'guide-steps':
+      return <GuideReader key={key} group={node}>{children}</GuideReader>;
+    case 'guide-tab':
+    case 'guide-step':
+      return <div key={key} id={panelId} className="rd-guide-body">{children}</div>;
     case 'banner-card-row':
       return <BannerCardRow key={key} value={node} onWikiNavigate={env?.onWikiNavigate} />;
     case 'collapsible':

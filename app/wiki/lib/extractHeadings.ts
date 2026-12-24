@@ -39,6 +39,7 @@ function toHeadingIdFromText(text: string): string {
 
 export function extractHeadings(value: Descendant[]): Heading[] {
   const result: Heading[] = [];
+  let tab = 0;
 
   const counts = new Map<string, number>();
 
@@ -46,6 +47,10 @@ export function extractHeadings(value: Descendant[]): Heading[] {
     for (const node of nodes) {
       if (!SlateElement.isElement(node)) continue;
 
+      if (node.type === 'guide-tab') {
+        const id = 'rd-tab-' + tab++;
+        result.push({ id, domId: id, occ: 0, level: 2, text: node.title || '탭', icon: node.icon || '' });
+      }
       if (
         node.type === "heading-one" ||
         node.type === "heading-two" ||

@@ -342,7 +342,22 @@ export type CollapsibleElement = {
 };
 
 // ===== 모든 Element 통합 =====
+export type GuidePanel = {
+  type: 'guide-tab' | 'guide-step';
+  title: string;
+  icon?: string;
+  children: CustomElement[];
+};
+export type GuideGroup = {
+  type: 'guide-tabs' | 'guide-steps';
+  numbered?: boolean;
+  searchable?: boolean;
+  children: GuidePanel[];
+};
+
 export type CustomElement =
+  | GuideGroup
+  | GuidePanel
   | BannerCardRowElement
   | CollapsibleElement
   | ParagraphElement

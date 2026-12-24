@@ -12,6 +12,7 @@
 import dynamic from 'next/dynamic';
 
 import '@wiki/css/wiki.css';
+import '@wiki/css/reading.css';
 
 const WikiPageInner = dynamic(
   () =>

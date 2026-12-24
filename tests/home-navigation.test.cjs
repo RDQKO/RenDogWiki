@@ -81,7 +81,7 @@ test('home contains nine illustrated cards, side scenery, search and the origina
   assert.doesNotMatch(html, /최근 수정 문서|인기문서|추천 문서/);
 });
 
-test('header shows five representative links and expands and closes its search with keyboard focus', async () => {
+test('header shows five representative links and calculator and expands and closes its search with keyboard focus', async () => {
   const headerLoad = makeLoader({
     './HamburgerMenu': mod(noop), './ThemeToggle': mod(noop), './ImageStyleSelector': mod(noop),
     './SearchBox': mod(() => h('input', { 'aria-label': '문서 검색' })),
@@ -89,7 +89,7 @@ test('header shows five representative links and expands and closes its search w
     'next/link': mod(link), 'next/image': mod(noop), '@fortawesome/react-fontawesome': { FontAwesomeIcon: noop },
   }, base);
   await render(h(headerLoad('app/components/common/Header.tsx').default, { user: null, currentDocumentId: 249 }));
-  assert.deepEqual([...document.querySelectorAll('nav a')].map(el => el.textContent), ['가이드','컨텐츠','아이템','퀘스트','도감']);
+  assert.deepEqual([...document.querySelectorAll('nav a')].map(el => el.textContent), ['가이드','컨텐츠','아이템','퀘스트','도감','계산기']);
   assert.equal(document.querySelector('[aria-current="page"]').getAttribute('href'), '/wiki?id=249');
   assert.equal(document.querySelector('input'), null);
   await click(document.querySelector('[aria-label="검색 열기"]'));

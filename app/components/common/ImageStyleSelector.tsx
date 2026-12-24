@@ -1,14 +1,22 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ModalCard } from './Modal';
 import { useImageStyle } from '@/components/image/ImageReplacementProvider';
 import { IMAGE_STYLES, IMAGE_STYLE_LABELS, IMAGE_STYLE_SWITCHING_ENABLED } from '@lib/imageReplacements';
 import styles from './ImageStyleSelector.module.css';
 
 export default function ImageStyleSelector() {
-  const { style, setStyle } = useImageStyle();
+  const { style, setStyle, samples } = useImageStyle();
   const [preparing, setPreparing] = useState(false);
+  const menu = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const close = (event: PointerEvent) => {
+      if (menu.current?.open && !menu.current.contains(event.target as Node)) menu.current.open = false;
+    };
+    document.addEventListener('pointerdown', close);
+    return () => document.removeEventListener('pointerdown', close);
+  }, []);
   const cube = <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
     <path d="m12 2 9 5v10l-9 5-9-5V7l9-5Z" /><path d="m3 7 9 5 9-5M12 12v10" />
   </svg>;
@@ -20,14 +28,25 @@ export default function ImageStyleSelector() {
         setStyle(value);
         const menu = event.currentTarget.closest('details');
         if (menu) menu.open = false;
-      }}>{value === 'vanilla' ? cube : IMAGE_STYLE_LABELS[value]}</button>);
+        menu?.querySelector('summary')?.focus();
+      }}>
+      <span aria-hidden="true" className={styles.thumbnail}
+        style={samples?.[value] ? { backgroundImage: `url("${encodeURI(samples[value])}")` } : undefined} />
+      {IMAGE_STYLE_LABELS[value]}{style === value && <span aria-hidden="true">✓</span>}
+    </button>);
   return <><div className={styles.selector}>
-    <div className={styles.desktop} role="group" aria-label="이미지 종류">{options}</div>
-    <details className={styles.mobile}>
-      <summary aria-label={`이미지 종류 선택: ${IMAGE_STYLE_LABELS[style]}`} title="이미지 종류 선택"
-        aria-haspopup={IMAGE_STYLE_SWITCHING_ENABLED ? undefined : 'dialog'} onClick={event => {
-          if (!IMAGE_STYLE_SWITCHING_ENABLED) { event.preventDefault(); setPreparing(true); }
-        }}>{style === 'vanilla' ? cube : IMAGE_STYLE_LABELS[style]}</summary>
+    <details ref={menu} onBlur={e => {
+      if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open = false;
+    }} onKeyDown={e => {
+      if (e.key === 'Escape') {
+        e.currentTarget.open = false;
+        e.currentTarget.querySelector('summary')?.focus();
+      }
+    }}>
+      <summary aria-label={`이미지 종류 선택: ${IMAGE_STYLE_LABELS[style]}`} title="이미지 종류 선택">
+        {cube}<span>{IMAGE_STYLE_LABELS[style]}</span>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg>
+      </summary>
       <div className={styles.menu} role="group" aria-label="이미지 종류">{options}</div>
     </details>
   </div>

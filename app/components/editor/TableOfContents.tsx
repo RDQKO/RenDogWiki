@@ -4,7 +4,7 @@ import ManagedImage from '@/components/common/ManagedImage';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faAlignLeft } from '@fortawesome/free-solid-svg-icons';
+import { faListUl } from '@fortawesome/free-solid-svg-icons';
 import { toProxyUrl } from '@lib/cdn';
 
 type Heading = {
@@ -91,6 +91,15 @@ export default function TableOfContents({
   const scrollToId = (id: string, occ: number) => {
     const target = getTarget(id, occ);
     if (!target) return;
+    if (target.closest('.rd-guide-panel[hidden]')) {
+      target.dispatchEvent(new CustomEvent('rdwiki:edit-panel', { bubbles: true }));
+      requestAnimationFrame(() => scrollToTarget(target, id, occ));
+      return;
+    }
+    scrollToTarget(target, id, occ);
+  };
+
+  const scrollToTarget = (target: HTMLElement, id: string, occ: number) => {
 
     const root = rootRef.current;
     if (!root) {
@@ -230,7 +239,7 @@ export default function TableOfContents({
         style={boxStyle}
       >
         <p style={titleStyle}>
-          <FontAwesomeIcon icon={faAlignLeft} />
+          <FontAwesomeIcon icon={faListUl} />
           &nbsp;&nbsp;
           {title}
         </p>

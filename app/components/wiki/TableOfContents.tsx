@@ -19,7 +19,7 @@ import ManagedImage from '@/components/common/ManagedImage';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faAlignLeft } from '@fortawesome/free-solid-svg-icons';
+import { faListUl } from '@fortawesome/free-solid-svg-icons';
 import { toProxyUrl } from '@lib/cdn';
 
 type Heading = {
@@ -117,14 +117,34 @@ export default function TableOfContents({
 
   // 동일 id에 발생 순번 부여
   const indexed = useMemo(() => {
+    let chapter = 0;
     const seen: Record<string, number> = {};
     return headings.map((h) => {
       const occ = h.occ ?? (seen[h.id] ?? 0);
       seen[h.id] = occ + 1;
       const domId = h.domId ?? `${h.id}--${occ}`;
-      return { ...h, occ, domId };
+      return { ...h, occ, domId, chapter: h.level === 1 ? String(++chapter).padStart(2, '0') : undefined };
     });
   }, [headings]);
+
+  const [progress, setProgress] = useState(0);
+  useEffect(() => {
+    if (embedded) return;
+    const root = scrollRootSelector ? document.querySelector<HTMLElement>(scrollRootSelector) : null;
+    const surface = root ?? document.documentElement;
+    const update = () => {
+      const distance = surface.scrollHeight - surface.clientHeight;
+      setProgress(distance > 0 ? Math.min(100, Math.max(0, Math.round(surface.scrollTop / distance * 100))) : 0);
+    };
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(update) : null;
+    observer?.observe(surface);
+    const content = surface.querySelector('.wiki-content');
+    if (content) observer?.observe(content);
+    const source = root ?? window;
+    source.addEventListener('scroll', update, { passive: true });
+    update();
+    return () => { source.removeEventListener('scroll', update); observer?.disconnect(); };
+  }, [embedded, indexed, scrollRootSelector]);
 
   const [activeDomId, setActiveDomId] = useState('');
 
@@ -659,7 +679,7 @@ export default function TableOfContents({
       for (let i = 0; i < indexed.length; i++) {
         const domId = indexed[i].domId!;
         const el = document.getElementById(domId);
-        if (!el) continue;
+        if (!el || el.closest('[data-guide-panel][hidden]')) continue;
 
         const y = getYInScrollRoot(el, root);
         const delta = y - baseLine;
@@ -691,6 +711,7 @@ export default function TableOfContents({
       raf = requestAnimationFrame(apply);
     };
 
+    window.addEventListener('rdwiki:tab-change', onAnyScroll);
     document.addEventListener('scroll', onAnyScroll, { passive: true, capture: true });
     window.addEventListener('wheel', onAnyScroll, { passive: true });
     window.addEventListener('touchmove', onAnyScroll, { passive: true });
@@ -700,6 +721,7 @@ export default function TableOfContents({
     return () => {
       cancelAnimationFrame(r1);
       cancelAnimationFrame(raf);
+      window.removeEventListener('rdwiki:tab-change', onAnyScroll);
       document.removeEventListener('scroll', onAnyScroll, true);
       window.removeEventListener('wheel', onAnyScroll);
       window.removeEventListener('touchmove', onAnyScroll);
@@ -858,8 +880,9 @@ export default function TableOfContents({
         }}
       >
         {!embedded && <p style={titleStyle}>
-          <FontAwesomeIcon icon={faAlignLeft} />
+          <FontAwesomeIcon icon={faListUl} />
           &nbsp;&nbsp;{title}
+          <span className="rd-progress" aria-label={`읽기 진행도 ${progress}%`}>{progress}%</span>
         </p>}
 
         {hasDocTitle ? (
@@ -935,14 +958,16 @@ export default function TableOfContents({
       ref={tocRef}
       role="navigation"
       aria-label="Table of contents"
+      className={embedded ? undefined : 'rd-outline'}
       style={boxStyle}
     >
       {!embedded && <p style={titleStyle}>
-        <FontAwesomeIcon icon={faAlignLeft} />
+        <FontAwesomeIcon icon={faListUl} />
         &nbsp;&nbsp;{title}
+          <span className="rd-progress" aria-label={`읽기 진행도 ${progress}%`}>{progress}%</span>
       </p>}
 
-      <ul style={listStyle}>
+      <ul className="rd-outline-doc" style={{ ...listStyle, '--reading': progress + '%' } as React.CSSProperties}>
         {hasDocTitle && (
           <li key="__doc-title" style={{ marginBottom: 6 }}>
             <button
@@ -1017,7 +1042,7 @@ export default function TableOfContents({
           marginTop: hasDocTitle ? 4 : 0,
         }}
       >
-        {indicatorHeight > 0 && (
+        {embedded && indicatorHeight > 0 && (
           <div
             aria-hidden
             style={{
@@ -1054,6 +1079,7 @@ export default function TableOfContents({
                   onNavigate?.();
                 }}
                 title={h.text}
+                data-chapter={embedded ? undefined : h.chapter}
                 data-toc-level={h.level}
                 aria-current={active ? 'true' : undefined}
                 style={{
