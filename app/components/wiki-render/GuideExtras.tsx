@@ -4,8 +4,6 @@ import React, { useState } from 'react';
 import type { GuideComparison } from '@/types/slate';
 import ManagedImage from '@/components/common/ManagedImage';
 import { cdn } from '@lib/cdn';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCopy, faCheck } from '@fortawesome/free-solid-svg-icons';
 
 export function Comparison({value}: {value:GuideComparison}) {
   return <dl className="rd-comparison" data-cols={value.columns}>
@@ -31,7 +29,7 @@ function Command({command}:{command:string}) {
     window.setTimeout(()=>setStatus(''),1600);
   }
   return <button type="button" className="rd-chat-command" title="명령어 복사" onClick={copy}>
-    {command}<FontAwesomeIcon icon={status==='복사했어요'?faCheck:faCopy}/>
+    {command}
     <span role="status">{status}</span>
   </button>;
 }

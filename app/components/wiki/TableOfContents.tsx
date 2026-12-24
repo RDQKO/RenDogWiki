@@ -14,6 +14,7 @@
 //   → 다시 해당 위치로 끌어당기는 현상 방지
 // =============================================
 'use client';
+import { tocBranches } from './tocBranches';
 import ManagedImage from '@/components/common/ManagedImage';
 
 
@@ -126,6 +127,8 @@ export default function TableOfContents({
       return { ...h, occ, domId, chapter: h.level === 1 ? String(++chapter).padStart(2, '0') : undefined };
     });
   }, [headings]);
+
+  const branches = useMemo(() => tocBranches(indexed), [indexed]);
 
   const [progress, setProgress] = useState(0);
   useEffect(() => {
@@ -1091,8 +1094,13 @@ export default function TableOfContents({
           return (
             <li
               key={h.domId}
+              data-depth={embedded ? undefined : h.level}
               style={{ position: 'relative', zIndex: 1 }}
             >
+              {!embedded && h.level > 1 && (
+                <span aria-hidden="true" className="rd-toc-branch"
+                  data-through={branches[i].through} data-parent={branches[i].parent}/>
+              )}
               <button
                 type="button"
                 data-toc-index={i}

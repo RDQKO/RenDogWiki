@@ -13,6 +13,7 @@ import React, {
   useEffect,
   useId,
   useState,
+  useSyncExternalStore,
 } from 'react';
 
 import {
@@ -67,6 +68,18 @@ function isRemoteImage(
   );
 }
 
+const mobileQuery = '(max-width: 768px)';
+
+function subscribeToViewport(onChange: () => void) {
+  const viewport = window.matchMedia(mobileQuery);
+  viewport.addEventListener('change', onChange);
+  return () => viewport.removeEventListener('change', onChange);
+}
+
+function isMobileViewport() {
+  return window.matchMedia(mobileQuery).matches;
+}
+
 export default function NpcDetailModal({
   npc,
   onClose,
@@ -84,8 +97,11 @@ export default function NpcDetailModal({
   const isQuest =
     mode === 'quest';
 
+  const isMobile = useSyncExternalStore(subscribeToViewport, isMobileViewport, () => false);
+  const showMobileQuest = isQuest && isMobile;
+
   useEffect(() => {
-    if (isQuest) return;
+    if (showMobileQuest) return;
     document.body.classList.add(
       'rd-modal-open',
     );
@@ -113,9 +129,9 @@ export default function NpcDetailModal({
         handleKeyDown,
       );
     };
-  }, [onClose, isQuest]);
+  }, [onClose, showMobileQuest]);
 
-  if (isQuest) {
+  if (showMobileQuest) {
     return (
       <QuestDetailModal
         key={npc.id}
@@ -125,6 +141,11 @@ export default function NpcDetailModal({
       />
     );
   }
+
+  const rewards =
+    Array.isArray(npc.rewards)
+      ? npc.rewards
+      : [];
 
   return (
     <div
@@ -182,7 +203,9 @@ export default function NpcDetailModal({
 
             <span className="npc-detail-modal__profile-copy">
               <span className="npc-detail-modal__eyebrow">
-                NPC PROFILE
+                {isQuest
+                  ? 'QUEST NPC'
+                  : 'NPC PROFILE'}
               </span>
 
               <strong
@@ -208,7 +231,11 @@ export default function NpcDetailModal({
             'npc-modal-right',
             'npc-detail-modal__information',
           ].join(' ')}
-          aria-label="NPC 상세 정보"
+          aria-label={
+            isQuest
+              ? '퀘스트 상세 정보'
+              : 'NPC 상세 정보'
+          }
         >
           <header className="npc-detail-modal__information-heading">
             <span
@@ -238,11 +265,15 @@ export default function NpcDetailModal({
 
             <span>
               <strong>
-                NPC 정보
+                {isQuest
+                  ? '퀘스트 정보'
+                  : 'NPC 정보'}
               </strong>
 
               <small>
-                위치와 대사를 확인하세요.
+                {isQuest
+                  ? '위치와 진행 조건을 확인하세요.'
+                  : '위치와 대사를 확인하세요.'}
               </small>
             </span>
           </header>
@@ -269,6 +300,107 @@ export default function NpcDetailModal({
               </span>
             </span>
           </div>
+
+          {isQuest ? (
+            <>
+              <div
+                className={[
+                  'mgr-pill-row',
+                  'mgr-pill-row--quest',
+                ].join(' ')}
+                data-detail-field="quest"
+              >
+                <span className="mgr-pill-label">
+                  퀘스트
+                </span>
+
+                <span className="mgr-pill-value">
+                  {npc.quest?.trim() ? (
+                    <span className="npc-detail-modal__pre-wrap">
+                      {npc.quest}
+                    </span>
+                  ) : (
+                    <span className="mgr-placeholder">
+                      -
+                    </span>
+                  )}
+                </span>
+              </div>
+
+              <div
+                className="mgr-pill-row"
+                data-detail-field="reward"
+              >
+                <span className="mgr-pill-label">
+                  보상
+                </span>
+
+                <span
+                  className={[
+                    'mgr-pill-value',
+                    'npc-detail-modal__reward-list',
+                  ].join(' ')}
+                >
+                  {rewards.length > 0 ? (
+                    rewards.map(
+                      (
+                        reward,
+                        index,
+                      ) => (
+                        <span
+                          key={`${reward.text}-${index}`}
+                          className="mgr-chip"
+                        >
+                          {reward.icon ? (
+                            isRemoteImage(
+                              reward.icon,
+                            ) ? (
+                              <ManagedImage
+                                src={toProxyUrl(
+                                  reward.icon,
+                                )}
+                                alt=""
+                                loading="lazy"
+                                decoding="async"
+                                draggable={false}
+                              />
+                            ) : (
+                              <span className="mgr-chip-emoji">
+                                {reward.icon}
+                              </span>
+                            )
+                          ) : null}
+
+                          <span>
+                            {reward.text}
+                          </span>
+                        </span>
+                      ),
+                    )
+                  ) : (
+                    <span className="mgr-placeholder">
+                      -
+                    </span>
+                  )}
+                </span>
+              </div>
+
+              {npc.requirement?.trim() ? (
+                <div
+                  className="mgr-pill-row"
+                  data-detail-field="requirement"
+                >
+                  <span className="mgr-pill-label">
+                    선행조건
+                  </span>
+
+                  <span className="mgr-pill-value">
+                    {npc.requirement}
+                  </span>
+                </div>
+              ) : null}
+            </>
+          ) : null}
 
           <div
             className={[
@@ -298,7 +430,7 @@ export default function NpcDetailModal({
         <button
           type="button"
           className="npc-modal-close-btn"
-          aria-label="NPC 상세 정보 닫기"
+          aria-label={isQuest ? '퀘스트 상세 정보 닫기' : 'NPC 상세 정보 닫기'}
           onClick={onClose}
         >
           <svg

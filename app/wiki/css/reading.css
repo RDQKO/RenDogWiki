@@ -69,16 +69,32 @@
 .wiki-toc-sidebar-desktop .rd-outline [data-chapter]::before {
   content:attr(data-chapter); font-size:12px; font-weight:750; color:var(--muted-2); font-variant-numeric:tabular-nums;
 }
-.wiki-toc-sidebar-desktop .rd-outline [data-toc-level]:not([data-chapter]) {
-  --indent:22px; margin:0 0 0 var(--indent); width:calc(100% - var(--indent)) !important;
-  padding-left:18px !important; min-height:40px !important; color:var(--muted) !important;
+/* Keep lines on the rows, independent of hover movement and active button fills. */
+.wiki-toc-sidebar-desktop > aside.rd-outline[role=navigation] > ul:last-of-type {
+  gap:0 !important;
 }
-.wiki-toc-sidebar-desktop .rd-outline [data-toc-level="3"]:not([data-chapter]) { --indent:43px; }
-.rd-outline [data-toc-level]:not([data-chapter])::before {
-  position:absolute; left:0; top:0; height:100%; content:''; border-left:1px solid var(--border-strong);
+.wiki-toc-sidebar-desktop aside.rd-outline > ul:last-of-type > li[data-depth] {
+  margin:0 !important; padding-block:1.5px; --rail:17px; --offset:var(--rail);
 }
-.rd-outline [data-toc-level]:not([data-chapter])::after {
-  content:''; position:absolute; left:0; width:10px; border-top:1px solid var(--border-strong);
+.wiki-toc-sidebar-desktop aside.rd-outline > ul:last-of-type > li[data-depth="3"] { --offset:55px; }
+.rd-outline .rd-toc-branch {
+  position:absolute; inset:0 auto 0 var(--offset);
+  width:10px; pointer-events:none; color:color-mix(in srgb, var(--muted) 40%, transparent);
+}
+.rd-toc-branch::before {
+  content:''; position:absolute; inset:0 0 50%; border-left:1px solid; border-bottom:1px solid;
+  border-bottom-left-radius:7px;
+}
+.rd-toc-branch[data-through=true] { background:linear-gradient(currentColor,currentColor) left / 1px 100% no-repeat; }
+.rd-toc-branch[data-through=true]::before { border-left:0; border-radius:0; }
+.rd-toc-branch[data-parent=true]::after {
+  content:''; position:absolute; top:0; bottom:0; left:calc(var(--rail) - var(--offset)); border-left:1px solid;
+}
+.wiki-toc-sidebar-desktop .rd-outline li[data-depth] > button[data-toc-level]:not([data-chapter]) {
+  --indent:calc(var(--offset) + 10px);
+  margin:0 0 0 var(--indent); width:calc(100% - var(--indent)) !important;
+  padding-left:6px !important; min-height:40px !important; color:var(--muted);
+  transform:none !important;
 }
 .wiki-toc-sidebar-desktop .rd-outline [data-toc-level] .rd-toc-icon,
 .wiki-toc-sidebar-desktop .rd-outline [data-toc-level] .rd-toc-icon img {
@@ -105,8 +121,6 @@ body .wiki-footnote-tooltip .wiki-footnote-tooltip-label {
 .wiki-toc-sidebar-desktop .rd-outline button[data-toc-level] .rd-toc-icon[data-empty=true] { display:none !important; }
 .wiki-toc-sidebar-desktop .rd-outline button[data-toc-level] { justify-content:flex-start !important; }
 .wiki-toc-sidebar-desktop .rd-outline button[data-toc-level] .rd-toc-text { text-align:left !important; }
-.wiki-toc-sidebar-desktop .rd-outline [data-toc-level]:not([data-chapter])::before { top:-6px; height:calc(100% + 12px); }
-.wiki-toc-sidebar-desktop .rd-outline li:last-child [data-toc-level]:not([data-chapter])::before { height:calc(50% + 6px); }
 
 :root {
   --wiki-reading-font:'Pretendard Variable',system-ui,sans-serif;
@@ -135,12 +149,6 @@ body .wiki-footnote-tooltip .wiki-footnote-tooltip-label {
 .wiki-toc-panel button[data-toc-level][aria-current=true] {
   color:var(--rd-active-text) !important; background:var(--rd-active-bg) !important;
   box-shadow:inset 4px 0 var(--rd-current) !important;
-}
-.wiki-toc-sidebar-desktop .rd-outline button[aria-current=true]:not([data-chapter])::before {
-  height:70% !important; top:15% !important; border-left:4px solid var(--rd-current);
-}
-.wiki-toc-sidebar-desktop .rd-outline button[aria-current=true]:not([data-chapter])::after {
-  border-color:var(--rd-current);
 }
 .wiki-toc-sidebar-desktop .rd-outline button[data-toc-level][aria-current=true] .rd-toc-text {
   font-weight:830 !important; color:var(--rd-active-text) !important;
@@ -208,12 +216,11 @@ body .wiki-footnote-tooltip .wiki-footnote-tooltip-label {
 .rd-comparison[data-cols="3"] dt { color:var(--muted); font-size:14px; }
 .rd-comparison[data-cols="3"] dd { font-size:18px; }
 .rd-chat-command {
-  display:inline-flex; position:relative; align-items:center; gap:7px; cursor:pointer;
+  display:inline-flex; position:relative; align-items:center; cursor:pointer;
   border:1px solid var(--rd-table-line); border-radius:7px; padding:2px 9px;
   font:inherit; color:var(--rd-active-text); background:var(--rd-active-bg);
   line-height:1.45; vertical-align:baseline; user-select:text;
 }
-.rd-chat-command svg { font-size:.78em; }
 .rd-chat-command span:not(:empty) { position:absolute; z-index:3; top:100%; left:0; white-space:nowrap;
   font-size:13px; background:var(--surface-elevated); border:1px solid var(--border); padding:3px 8px; border-radius:8px; }
 #editor-toolbar .rd-comparison-btn { display:flex; gap:5px; width:auto; }

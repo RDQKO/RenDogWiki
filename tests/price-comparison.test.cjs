@@ -6,7 +6,8 @@ const dom = new JSDOM('<div id="root"></div>', { url: 'https://wiki.test/' });
 const { window } = dom;
 const { document } = window;
 Object.assign(global, { window, document, IS_REACT_ACT_ENVIRONMENT: true });
-window.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
+const phone = Object.assign(new window.EventTarget(), { matches: true });
+window.matchMedia = () => phone;
 const React = require('react');
 const { act } = require('react-dom/test-utils');
 const { createRoot } = require('react-dom/client');
@@ -29,20 +30,38 @@ test('old consecutive price rows merge only across empty text and do not mutate 
   assert.equal(mergePriceRows([card('가디언'),{ type:'paragraph',children:[{type:'inline-image',children:[{text:''}]}] },card('비숍')]).length,3);
 });
 
-test('mobile comparison displays all six prices, switches to 3각, restores comparison and filters actual rows', async () => {
+test('mobile always shows both rows without a picker, desktop remembers its stage after resizing', async () => {
   const root = createRoot(document.getElementById('root'));
   const node = mergePriceRows([card('가디언'),card('리스크')])[0];
   const click = label => act(async () => [...document.querySelectorAll('button')].find(el => el.textContent === label).click());
+  const resize = mobile => act(async () => {
+    phone.matches = mobile;
+    phone.dispatchEvent(new window.Event('change'));
+  });
+  const expectMobile = () => {
+    assert.equal(document.querySelector('section').dataset.layout,'split');
+    assert.equal(document.querySelector('[aria-label="시세 표시 방식"]'),null);
+    assert.equal(document.querySelector('[aria-label="각성 단계"]'),null);
+    assert.deepEqual([...document.querySelectorAll('tbody tr:first-child td small')].map(el=>el.textContent),
+      ['봉인','1각','2각','3각','4각','MAX']);
+  };
   try {
     await act(async () => root.render(h(Price,{node})));
-    assert.equal(document.querySelector('section').dataset.layout,'split');
-    assert.equal(document.querySelectorAll('tbody tr:first-child td').length,6);
+    expectMobile();
+    await resize(false);
+    assert.equal(document.querySelector('section').dataset.layout,'all');
     await click('단계별');
     assert.equal(document.querySelector('td').textContent,'72');
     await click('3각');
     assert.equal(document.querySelector('td').textContent,'62');
+    await resize(true);
+    expectMobile();
+    await resize(false);
+    assert.equal(document.querySelector('td').textContent,'62');
     await click('전체 비교');
     assert.equal(document.querySelector('td').textContent,'42~51');
+    await resize(true);
+    assert.equal(document.querySelector('td').textContent,'봉인42~51');
     assert.ok(document.querySelector('td span[style*="color"]'));
     let copied = '';
     window.navigator.clipboard = { writeText: async text => { copied = text; } };
@@ -55,6 +74,20 @@ test('mobile comparison displays all six prices, switches to 3각, restores comp
     });
     assert.equal(document.querySelectorAll('tbody tr').length,1);
     assert.equal(document.querySelector('tbody th').textContent,'가디언');
+  } finally {
+    await act(async () => root.unmount());
+    phone.matches = true;
+  }
+});
+
+test('mobile keeps single-price and tradability tables in a single row without hiding columns', async () => {
+  const root = createRoot(document.getElementById('root'));
+  const node = {items:[{name:'강화석', prices:['41']},{name:'가디언',mode:'transcend epic',prices:['91','82']}]};
+  try {
+    await act(async () => root.render(h(Price,{node})));
+    assert.deepEqual([...document.querySelectorAll('section')].map(el=>el.dataset.layout),['all','all']);
+    assert.deepEqual([...document.querySelectorAll('tbody td')].map(el=>el.textContent),['41','91','82']);
+    assert.equal(document.querySelector('[aria-label="시세 표시 방식"]'),null);
   } finally {
     await act(async () => root.unmount());
   }

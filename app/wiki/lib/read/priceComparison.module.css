@@ -36,7 +36,6 @@
 .comparison { margin: 14px 0 25px; }
 .controls, .controls > div { display: flex; align-items: center; gap: 4px; }
 .controls { justify-content: space-between; margin-bottom: 12px; flex-wrap: wrap; gap: 10px; }
-.controls small { font-size: 12px; color: var(--muted); }
 .controls button {
   border: 1px solid var(--price-line);
   border-radius: 8px; min-height: 36px; padding: 5px 12px;
@@ -90,6 +89,7 @@
   display: inline-block;
 }
 @media(max-width: 768px) {
+  .comparison > .controls { display: none; }
   .controls { gap: 7px; }
   .controls > div { width: 100%; }
   .controls button { flex: 1; min-height: 39px; font-size: 14px; padding: 6px 2px; }
@@ -98,8 +98,6 @@
   .table tr > th:first-child { width: 50%; padding-left: 6px; }
   .item { gap: 6px; }
   .item img { width: 30px; height: 30px; }
-  .comparison[data-wide='true'] .table { min-width: 570px; }
-  .comparison[data-wide='true'] .table tr > th:first-child { width: 110px; box-shadow: 2px 0 6px #1935220d; }
   .comparison[data-layout='split'] tbody tr { gap: 4px; }
   .comparison[data-layout='split'] .table small { font-size: 12px; }
 }
@@ -108,11 +106,6 @@
 .source { display: block; width: fit-content; margin-left: auto; color: var(--price-accent); font-size: 15px; font-weight: 700; }
 .heading { font-size: 21px; font-weight: 800; color: var(--foreground); margin: 25px 0 12px; }
 
-.controls .pan small { margin-right: auto; }
-.controls .pan button { flex: 0 0 37px; font-size: 20px; line-height: 1; min-height: 34px; }
-@media (prefers-reduced-motion: no-preference) {
-  .scroll { scroll-behavior: smooth; }
-}
 .summary { display: flex; align-items: center; gap: 12px; margin: 20px 0; }
 .summary strong { font-size: 21px; color: var(--price-accent); }
 .submit { color: var(--price-accent); background: var(--price-tint); font: inherit; font-weight: 700;

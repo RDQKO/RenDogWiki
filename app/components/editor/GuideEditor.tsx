@@ -9,6 +9,7 @@ import { faFolderPlus, faListOl, faCopy } from '@fortawesome/free-solid-svg-icon
 import type { GuideGroup, GuidePanel } from '@/types/slate';
 import { GuideBody, GuideIcon } from '@/components/wiki-render/GuideReader';
 import { addGroup, paragraph, panel, selectedBlocks } from './helpers/guide';
+import GuideTextInput from './GuideTextInput';
 import HeadingIconSelectModal from './HeadingIconSelectModal';
 
 export function GuideButtons({editor,selectionRef}:{editor:Editor;selectionRef:React.MutableRefObject<Range|null>}) {
@@ -148,7 +149,7 @@ function PanelEditor({element,editor,attributes,children}: Props & {element:Guid
     <div contentEditable={false} className="rd-controls" ref={ref} id={id} onKeyDown={event=>event.stopPropagation()}>
       {!tab && <span className="rd-number">{index+1}</span>}
       <button type="button" aria-label="아이콘 선택" onClick={()=>setPicker(true)}>{element.icon?<GuideIcon icon={element.icon}/>:'아이콘'}</button>
-      <input aria-label={tab?'탭 소제목':'단계 제목'} maxLength={100} value={element.title} onChange={event=>update({title:event.target.value})}/>
+      <GuideTextInput aria-label={tab?'탭 소제목':'단계 제목'} maxLength={100} value={element.title} onCommit={title=>update({title})}/>
       <button type="button" disabled={index===0} onClick={()=>move(-1)} title={tab?'왼쪽으로 이동':'위로 이동'}>{tab?'←':'↑'}</button>
       <button type="button" disabled={index===total-1} onClick={()=>move(1)} title={tab?'오른쪽으로 이동':'아래로 이동'}>{tab?'→':'↓'}</button>
       <button type="button" onClick={duplicate}>{tab?'탭':'단계'} 복제</button>
@@ -173,8 +174,8 @@ function PanelEditor({element,editor,attributes,children}: Props & {element:Guid
       </div>}
       {!tab && element.children.map((item,i)=>item.type==='image' && <label key={i}>
         사진 설명
-        <input placeholder="선택 사항" maxLength={120} value={item.caption || ''}
-          onChange={e=>Transforms.setNodes(editor,{caption:e.target.value},{at:[...ReactEditor.findPath(editor,element),i]})}/>
+        <GuideTextInput placeholder="선택 사항" maxLength={120} value={item.caption || ''}
+          onCommit={caption=>Transforms.setNodes(editor,{caption},{at:[...ReactEditor.findPath(editor,element),i]})}/>
       </label>)}
       {picker && createPortal(<HeadingIconSelectModal open onClose={()=>setPicker(false)} onSubmit={icon=>{update({icon});setPicker(false)}}/>,document.body)}
     </div>

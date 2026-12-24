@@ -1,0 +1,108 @@
+/* Only preview pages opened with ?palette=… have this attribute.
+   Keep the same layout and image assets so that the colours are comparable. */
+:is([data-palette="A"], [data-swatch="A"]) {
+  --sample-top:#fffefb; --sample-paper:#faf6ec; --sample-edge:#e2dccb;
+  --sample-head:#e4efd7; --sample-row:#fffef9; --sample-title:#f7f5e7;
+}
+:is([data-palette="B"], [data-swatch="B"]) {
+  --sample-top:#fff; --sample-paper:#f0f4f9; --sample-edge:#d7e0e8;
+  --sample-head:#dcefe7; --sample-row:#fff; --sample-title:#f2f9fa;
+}
+:is([data-palette="C"], [data-swatch="C"]) {
+  --sample-top:#fdfff9; --sample-paper:#edf4e9; --sample-edge:#cfdccf;
+  --sample-head:#356449; --sample-head-text:#fff; --sample-row:#fff; --sample-title:#fafdf6;
+}
+:is([data-palette="D"], [data-swatch="D"]) {
+  --sample-top:#dfefd5; --sample-paper:#fff; --sample-edge:#d3e4ce;
+  --sample-head:#e7f4dc; --sample-row:#fff; --sample-title:#edf8e6;
+}
+:is([data-palette="E"], [data-swatch="E"]) {
+  --sample-top:#1b4136; --sample-paper:#f6f8f5; --sample-edge:#d8e2da;
+  --sample-head:#deebe2; --sample-row:#fff; --sample-title:#f6faf7;
+}
+:root:not([data-theme="dark"]) .wiki-app[data-palette] {
+  --header-bg:var(--sample-top);
+  --background:var(--sample-paper);
+  --rd-header-bg:var(--sample-head);
+  --rd-table-line:var(--sample-edge);
+  --sample-ink:var(--sample-head-text,#214f37);
+}
+:root:not([data-theme="dark"]) .wiki-app[data-palette] .wiki-site-header {
+  background:var(--sample-top); border-bottom-color:var(--sample-edge);
+}
+:root:not([data-theme="dark"]) .wiki-app[data-palette] :is(#wiki-scroll-root, .wiki-sidebar-desktop, .wiki-toc-sidebar-desktop, .wiki-content) {
+  --wiki-chrome-panel:#fff;
+  --wiki-chrome-panel-soft:var(--sample-title);
+  --wiki-chrome-border:var(--sample-edge);
+  background:var(--sample-paper) !important;
+}
+:root:not([data-theme="dark"]) .wiki-app[data-palette] .rd-outline {
+  border-color:var(--sample-edge) !important;
+}
+:root:not([data-theme="dark"]) .wiki-app[data-palette] .rdwiki-table-block {
+  --rdwiki-table-surface:var(--sample-row); --rdwiki-table-border:var(--sample-edge);
+  --rdwiki-table-header:var(--sample-head);
+}
+:root:not([data-theme="dark"]) .wiki-app[data-palette] .rdwiki-table-block tbody > tr:first-child > td,
+:root:not([data-theme="dark"]) .wiki-app[data-palette] .rdwiki-table-block tbody > tr > td[colspan]:not([colspan="1"]):only-child {
+  color:var(--sample-ink);
+}
+:root:not([data-theme="dark"]) .wiki-app[data-palette] .rdwiki-table-block :is(tr:first-child > td,td[colspan]:not([colspan="1"]):only-child):not([style*="background"]) :is(p[data-wiki-text],[data-default-cell-fill]) {
+  color:var(--sample-ink) !important;
+}
+:root:not([data-theme="dark"]) .wiki-app[data-palette] table[aria-label="아이템 시세"] {
+  --price-surface:var(--sample-row);
+  background:var(--sample-row);
+}
+:root:not([data-theme="dark"]) .wiki-app[data-palette] table[aria-label="아이템 시세"] thead th {
+  background:var(--sample-head); color:var(--sample-ink);
+}
+:root:not([data-theme="dark"]) .wiki-app[data-palette="E"] .wiki-site-header :is(nav > *,button[aria-haspopup=dialog],button[aria-label="검색 닫기"]) {
+  color:#f4fcf5;
+}
+:root:not([data-theme="dark"]) .wiki-app[data-palette="E"] .wiki-site-header nav > :is(:hover,[aria-current]) {
+  background:#ffffff21;
+}
+:root:not([data-theme="dark"]) .wiki-app[data-palette="D"] .wiki-site-header nav > :is(:hover,[aria-current]) {
+  background:#fff9;
+}
+/* Preserve author fills, and do not lose the column title when hovering a section header. */
+:root:not([data-theme="dark"]) .wiki-app[data-palette="C"] .rdwiki-table-block tbody > tr > td[style*="background"] { color:var(--foreground); }
+:root:not([data-theme="dark"]) .wiki-app[data-palette="C"] .rdwiki-table-block tbody > tr:hover > td[colspan]:not([colspan="1"]):only-child {
+  background-color:var(--sample-head);
+}
+:root:not([data-theme="dark"]) .wiki-app[data-palette="C"] .info-box:is(.info-box--lime,.info-box--tip) {
+  --info-box-background:#fbfff7; --info-box-border:#bad6b6;
+}
+:root:not([data-theme="dark"]) .wiki-app[data-palette="E"] .wiki-site-header summary {
+  background:#f4faf1; color:#184331; border-color:transparent;
+}
+:root:not([data-theme="dark"]) .wiki-app[data-palette="E"] .wiki-site-header nav [aria-disabled=true] { opacity:.72; }
+.rd-palette {
+  position:fixed; left:50%; transform:translateX(-50%); bottom:max(18px,env(safe-area-inset-bottom));
+  display:flex; gap:6px; align-items:center; width:max-content; max-width:98vw; padding:6px; z-index:925;
+  border-radius:16px; background:var(--surface-elevated); color:var(--foreground);
+  border:1px solid var(--border); box-shadow:0 5px 32px #142d2528;
+  font:670 14px/1.2 var(--wiki-reading-font);
+}
+.rd-palette [role=group], .rd-palette button { display:flex; align-items:center; gap:5px; }
+.rd-palette button {
+  padding:10px; background:transparent; border:none; border-radius:10px; cursor:pointer;
+  color:inherit; white-space:nowrap; font:inherit; min-height:38px; justify-content:center;
+}
+.rd-palette button:is(:focus-visible,:hover) { background:var(--surface-soft); }
+.rd-palette button[aria-pressed=true] { background:#e3f2dc; color:#21512e; box-shadow:inset 0 0 0 1px #81ae7a; }
+.rd-palette i {
+  width:16px; height:16px; border-radius:5px; box-shadow:inset 0 0 0 1px #102a2930;
+  background:linear-gradient(var(--sample-top,#fff) 35%, var(--sample-paper,#fff) 35% 68%, var(--sample-head,#eaf5e3) 68%);
+}
+.rd-palette small, .rd-palette[data-compact=true] [role=group],
+:root[data-theme="dark"] .rd-palette [role=group] { display:none; }
+:root[data-theme="dark"] .rd-palette[data-compact=false] small { display:block; padding-left:10px; }
+@media(max-width:760px) {
+  .rd-palette { bottom:max(10px,env(safe-area-inset-bottom)); gap:1px; padding:4px; }
+  .rd-palette button span { display:none; }
+  .rd-palette button { min-width:36px; padding:8px 5px; }
+  .rd-palette [role=group] { gap:2px; }
+}
+@media(max-width:365px) { .rd-palette i { display:none; } }

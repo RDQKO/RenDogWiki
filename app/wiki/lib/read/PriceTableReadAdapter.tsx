@@ -58,18 +58,19 @@ function CopyPrice({ name, stage, value }: { name: string; stage: string; value:
 function StageTable({ items, stages }: {
   items: PriceTablePreparedItem[]; stages: string[];
 }) {
-  const [choice, setChoice] = useState<Layout>();
+  const many = stages.length > 2;
+  const [desktopLayout, setDesktopLayout] = useState<Layout>('all');
   const [stage, setStage] = useState<string>();
   const [narrow, setNarrow] = useState(false);
   useEffect(() => {
+    if (!many) return;
     const media = window.matchMedia('(max-width: 768px)');
     const update = () => setNarrow(media.matches);
     update();
     media.addEventListener('change', update);
     return () => media.removeEventListener('change', update);
-  }, []);
-  const many = stages.length > 2;
-  const layout = !many ? 'all' : choice ?? (narrow ? 'split' : 'all');
+  }, [many]);
+  const layout = !many ? 'all' : narrow ? 'split' : desktopLayout;
   const selected = stage && stages.includes(stage) ? stage : stages.at(-1);
   const visible = stages.map((name, i) => ({ name, i }))
     .filter(({ name }) => layout !== 'stage' || name === selected);
@@ -77,19 +78,14 @@ function StageTable({ items, stages }: {
   const scroll = React.useRef<HTMLDivElement>(null);
 
   return <section className={styles.comparison} data-layout={layout} data-wide={many && layout === 'all'}>
-    {many && <div className={styles.controls}>
+    {many && !narrow && <div className={styles.controls}>
       <div role="group" aria-label="시세 표시 방식">
         {options.map(([id, label]) => <button type="button" key={id}
           aria-pressed={layout === id} onClick={() => {
-            setChoice(id);
+            setDesktopLayout(id);
             if (scroll.current) scroll.current.scrollLeft = 0;
           }}>{label}</button>)}
       </div>
-      {layout === 'all' && narrow && <div className={styles.pan}>
-        <small>좌우로 밀어 보세요</small>
-        {[-1, 1].map(dir => <button type="button" key={dir} aria-label={dir < 0 ? '이전 단계 보기' : '다음 단계 보기'}
-          onClick={() => scroll.current?.scrollBy({ left: dir * 180 })}>{dir < 0 ? '‹' : '›'}</button>)}
-      </div>}
       {layout === 'stage' && <div role="group" aria-label="각성 단계">
         {stages.map(name => <button key={name} type="button" aria-pressed={name === selected}
           onClick={() => setStage(name)}>{name}</button>)}

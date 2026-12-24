@@ -52,7 +52,44 @@ test('FAQ shows nine questions per page, keeps the remaining pages reachable and
   assert.equal(rows().length,9);assert.equal(page(1).getAttribute('aria-current'),'page');
 });
 
-test('quest detail keeps dialogue, goal, rewards, coordinates and all location photos in reading order', async () => {
+test('desktop quest uses the village profile with location and reward chips, only narrow quests switch layouts', async t => {
+  const viewport = Object.assign(new window.EventTarget(), {matches:false});
+  t.mock.method(window, 'matchMedia', query => {
+    assert.equal(query, '(max-width: 768px)');
+    return viewport;
+  });
+  const Npc = load('app/components/wiki/NpcDetailModal.tsx').default;
+  const npc = {
+    id:7, name:'피글릿', icon:'🐷', village_name:'슬라임 빌리지',
+    location_x:17, location_y:0, location_z:-51, line:'안내', quest:'목표',
+    requirement:'선행 조건', rewards:[{icon:'💎', text:'강화석'}],
+  };
+  let closed = 0;
+  const props = {npc, onClose:()=>{closed++;}};
+  await render(h(Npc, props));
+  const profile = () => document.querySelector('.npc-detail-modal-backdrop .npc-detail-modal');
+  assert.equal(profile().dataset.villageTheme, 'slime');
+  assert.match(profile().querySelector('.npc-modal-left').textContent, /피글릿/);
+  assert.match(profile().querySelector('.npc-modal-right .mgr-chip').textContent, /강화석/);
+  assert.deepEqual([...profile().querySelectorAll('[data-detail-field]')].map(el=>el.dataset.detailField),
+    ['location','quest','reward','requirement','dialogue']);
+  await act(async()=>{
+    viewport.matches = true;
+    viewport.dispatchEvent(new window.Event('change'));
+  });
+  assert.equal(profile(), null);
+  assert.ok(document.querySelector('dialog.npc-detail-modal'));
+  assert.ok(document.body.classList.contains('rd-modal-open'));
+  await act(async()=>root.render(h(Npc, {...props,mode:'npc'})));
+  assert.equal(profile().dataset.npcModalMode, 'npc');
+  assert.equal(document.querySelector('dialog.npc-detail-modal'), null);
+  assert.equal(profile().querySelector('[data-detail-field=quest]'), null);
+  await act(async()=>document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape'})));
+  assert.equal(closed, 1);
+});
+
+test('mobile quest detail keeps dialogue, goal, rewards, coordinates and all location photos in reading order', async t => {
+  t.mock.method(window, 'matchMedia', () => ({matches:true,addEventListener(){},removeEventListener(){}}));
   const Npc = load('app/components/wiki/NpcDetailModal.tsx').default;
   const npc = {
     id: 7, name: '라임', icon: '🔍', village_name: '슬라임 빌리지',

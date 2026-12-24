@@ -8,6 +8,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faTableColumns } from '@fortawesome/free-solid-svg-icons';
 import type { ComparisonItem, GuideComparison } from '@/types/slate';
 import { Comparison } from '@/components/wiki-render/GuideExtras';
+import GuideTextInput from './GuideTextInput';
 import HeadingIconSelectModal from './HeadingIconSelectModal';
 import { siblings, paragraph } from './helpers/guide';
 
@@ -51,8 +52,8 @@ export function ComparisonEditor({editor,attributes,element,children}:Props){
       </div>
       {items.map((item,i)=><div className="rd-comparison-line" key={i}>
         <button type="button" onClick={()=>setPicker(i)}>아이콘 {i+1}</button>
-        <input aria-label={`항목 ${i+1}`} placeholder="입장권 1개" value={item.label} onChange={e=>change(i,{label:e.target.value})}/>
-        <input aria-label={`내용 ${i+1}`} placeholder="소형 광물" value={item.value} onChange={e=>change(i,{value:e.target.value})}/>
+        <GuideTextInput aria-label={`항목 ${i+1}`} placeholder="입장권 1개" value={item.label} onCommit={label=>change(i,{label})}/>
+        <GuideTextInput aria-label={`내용 ${i+1}`} placeholder="소형 광물" value={item.value} onCommit={value=>change(i,{value})}/>
         <button type="button" aria-label={`항목 ${i+1} 삭제`} disabled={items.length<=1}
           onClick={()=>update({items:items.filter((_,j)=>j!==i)})}>×</button>
       </div>)}
