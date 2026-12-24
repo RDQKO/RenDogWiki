@@ -196,7 +196,7 @@
 .wiki-nav-item.active .wiki-category-label-text,
 .wiki-doc-item.active .doc-title {
   color: var(--accent) !important;
-  font-weight: bold;
+  font-weight: 800;
 }
 
 .wiki-nav-item::before,

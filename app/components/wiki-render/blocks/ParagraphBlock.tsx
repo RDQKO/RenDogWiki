@@ -140,11 +140,6 @@ export default function ParagraphBlock({
       textAlign,
     );
 
-  /**
-   * 에디터 모드:
-   * 원본 Element.tsx처럼 paragraph 자체 디자인을 새로 만들지 않는다.
-   * Slate attributes + textAlign + indent-line class만 유지한다.
-   */
   if (mode === 'edit') {
     const className = [
       attributes?.className ||
@@ -174,6 +169,7 @@ export default function ParagraphBlock({
     return (
       <p
         {...attributes}
+        data-wiki-text="body"
         className={
           className ||
           undefined

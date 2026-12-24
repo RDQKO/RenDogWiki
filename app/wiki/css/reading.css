@@ -6,12 +6,18 @@
   font-family:var(--wiki-reading-font);
 }
 @media(min-width:769px) {
+  .editor-slate-content p[data-wiki-text="body"]:not(:is(td, th) p) {
+    font-weight: 700;
+  }
   .wiki-read-mobile-scope p[data-wiki-text="body"]:not(:is(td, th) p) {
     font-size: 19px !important; font-weight: 700; line-height: 1.64 !important;
     letter-spacing:-.012em; word-break: keep-all; overflow-wrap: anywhere;
   }
 }
 @media(max-width:768px) {
+  .editor-slate-content p[data-wiki-text="body"]:not(:is(td, th) p) {
+    font-weight: 580;
+  }
   .wiki-read-mobile-scope p[data-wiki-text="body"]:not(:is(td, th) p) {
     font-size: 14px !important; line-height: 21px !important;
   }
