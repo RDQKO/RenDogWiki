@@ -30,7 +30,6 @@ import ImageSelectModal from '@/components/image/ImageSelectModal';
 import { insertImage } from './helpers/insertImage';
 import { insertMedia } from './helpers/insertMedia';
 import { setImageAlignment } from './helpers/setImageAlignment';
-import { InlineMarkElement } from '@/types/slate';
 import LinkInputModal from './LinkInputModal';
 import CustomColorDropdown from './CustomColorDropdown';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -38,7 +37,7 @@ import {
   faHeading, faFillDrip, faPalette, faTextHeight, faLink,
   faImage, faCoins, faFont, faTable, faShieldHalved, faAlignCenter,
   faAlignLeft, faMinus, faBold, faItalic, faUnderline, faStrikethrough,
-  faIndent, faIcons, faPhotoFilm,
+  faIndent, faPhotoFilm,
 } from '@fortawesome/free-solid-svg-icons';
 import HeadingIconSelectModal from './HeadingIconSelectModal';
 import { insertInlineImage } from './helpers/insertInlineImage';
@@ -95,14 +94,6 @@ const DIVIDER_STYLES = [
   { label: '점 7개', value: 'dotdot' },
   { label: '슬래시', value: 'slash' },
   { label: '바', value: 'bar' },
-];
-
-const INLINE_MARKS = [
-  { label: '중점', icon: '·', color: '#888' },
-  { label: '대시', icon: '-', color: '#888' },
-  { label: '화살표', icon: '→', color: '#888' },
-  { label: '채운 삼각', icon: '▶', color: '#888' },
-  { label: '주의', icon: '⚠️', color: '#e87e21' },
 ];
 
 const INLINE_IMAGE_OPTIONS = ['업로드/선택', '링크 삽입'];
@@ -254,16 +245,6 @@ export const Toolbar: React.FC<ToolbarProps> = ({
     document.addEventListener('mousedown', handle);
     return () => document.removeEventListener('mousedown', handle);
   }, [showBgColorDropdown]);
-
-  function insertInlineMark(editor: Editor, { icon, color }: { icon: string; color: string }) {
-    const mark: InlineMarkElement = {
-      type: 'inline-mark',
-      icon,
-      color,
-      children: [{ text: '' }],
-    };
-    Transforms.insertNodes(editor, mark);
-  }
 
   const handleSelectInlineImage = (
     item: { url: string; mime_type?: string | null } | string,
@@ -687,19 +668,6 @@ export const Toolbar: React.FC<ToolbarProps> = ({
       >
         <FontAwesomeIcon icon={faIndent} />
       </button>
-
-      <DropdownButton
-        label={<FontAwesomeIcon icon={faIcons} />}
-        items={INLINE_MARKS.map((mark) => mark.icon)}
-        selectionRef={selectionRef}
-        dropdownId="inline-mark"
-        openDropdown={openDropdown}
-        setOpenDropdown={setOpenDropdown}
-        onSelect={(icon) => {
-          const mark = INLINE_MARKS.find((item) => item.icon === icon);
-          if (mark) insertInlineMark(editor, mark);
-        }}
-      />
 
       <button
         type="button"

@@ -10,7 +10,7 @@ import PriceTableReadAdapter from '@/wiki/lib/read/PriceTableReadAdapter';
 
 export function GuideIcon({ icon }: { icon?: string }) {
   if (!icon) return null;
-  return /^https?:\/\//.test(icon)
+  return /^(?:https?:\/\/|\/images\/)/i.test(icon)
     ? <ManagedImage src={cdn(icon)} alt="" width={28} height={28} />
     : <span aria-hidden>{icon}</span>;
 }
@@ -141,7 +141,7 @@ export default function GuideReader({ group, children, renderCell }: Props) {
         {expanded && !term ? '한 탭만 보기' : '전체 펼치기'}
       </button>}
     </div>}
-    {tabs && <div className="rd-tabs" role="tablist" aria-label="문서 탭" data-layout={group.tabLayout} data-numbered={!!group.numbered}>
+    {tabs && <div className="rd-tabs" role="tablist" aria-label="문서 탭" data-numbered={!!group.numbered}>
       {panels.map((panel, i) => <button type="button" role="tab" key={i}
         id={prefix + '-tab-' + i} aria-controls={prefix + '-panel-' + i}
         aria-selected={!term && !expanded && active === i} tabIndex={active === i ? 0 : -1}

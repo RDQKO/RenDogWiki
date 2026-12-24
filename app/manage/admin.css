@@ -1,0 +1,184 @@
+/* Scope these legacy manager tokens to the route, including dialogs portaled to body. */
+.rd-admin {
+  display: flow-root;
+  min-height: 100dvh;
+  background: var(--rd-page);
+  color: var(--rd-forest-ink);
+  --header-h: var(--wiki-header-height);
+  --manage-header-height: var(--wiki-header-height);
+}
+.rd-admin, body:has(.rd-admin, .rd-calc-admin) [data-rdwiki-modal] {
+  --input-bg: var(--rd-page);
+  --foreground: var(--rd-forest-ink);
+  --rd-ink: var(--rd-forest-ink);
+  --rd-ink-2: var(--rd-forest-ink);
+  --rd-ink-3: var(--rd-forest-muted);
+  --rd-line: var(--rd-sage-line);
+  --rd-line-strong: var(--rd-sage-focus);
+  --rd-panel: var(--rd-sage-panel);
+  --rd-panel-soft: var(--rd-page);
+  --rd-brand-soft: var(--rd-sage-hover);
+  --rd-brand-softer: var(--rd-sage-hover);
+  --rd-brand-strong: var(--rd-forest-brand);
+}
+.rd-admin .category-manager-container {
+  --manage-bg: var(--rd-page);
+  --manage-panel: var(--rd-sage-panel);
+  --manage-panel-soft: var(--rd-page);
+  --manage-panel-green: var(--rd-sage-hover);
+  --manage-border: var(--rd-sage-focus);
+  --manage-border-soft: var(--rd-sage-line);
+  --manage-text: var(--rd-forest-ink);
+  --manage-muted: var(--rd-forest-muted);
+  --manage-muted-2: var(--rd-forest-muted);
+  --manage-green-strong: var(--rd-forest-brand);
+  --manage-green-soft: var(--rd-sage-hover);
+  --manage-green-hover: var(--rd-sage-hover);
+}
+.rd-admin .image-manager-page {
+  --image-page-bg: var(--rd-page);
+  --image-panel: var(--rd-sage-panel);
+  --image-panel-soft: var(--rd-page);
+  --image-panel-muted: var(--rd-sage-hover);
+  --image-border: var(--rd-sage-line);
+  --image-border-strong: var(--rd-sage-focus);
+  --image-text: var(--rd-forest-ink);
+  --image-text-soft: var(--rd-forest-muted);
+  --image-text-faint: var(--rd-forest-muted);
+  --image-green-strong: var(--rd-forest-brand);
+  --image-green-soft: var(--rd-sage-hover);
+}
+:root .rd-admin :is(.category-manager-container, .image-manager-page) {
+  background: var(--rd-page);
+}
+:root .rd-admin :is(.category-sidebar, .category-doclist, .category-detail-panel, .recent-doc-rail,
+    .favorite-folder-rail, .image-explorer-sidebar, .image-explorer-content, .image-explorer-filelist-outer:not(.dragover)) {
+  background: var(--rd-sage-panel);
+  border-color: var(--rd-sage-line);
+  color: var(--rd-forest-ink);
+}
+:root .rd-admin :is(.folder-sidebar-header, .image-explorer-header-bar, .category-tree-title, .category-doclist-title) {
+  background: var(--rd-page);
+  border-color: var(--rd-sage-line);
+  color: var(--rd-forest-ink);
+}
+.rd-admin .image-manager-page .image-explorer-thumbnail:not(.selected):not(:hover) {
+  background: var(--rd-page);
+  border-color: var(--rd-sage-line);
+}
+.rd-admin .image-manager-page :is(.folder-tree-tools button, .seg-input, .folder-edit-input, .seg-btn:not(.primary,.danger)):not(:hover) {
+  background: var(--rd-sage-panel);
+  color: var(--rd-forest-ink);
+  border-color: var(--rd-sage-line);
+}
+
+/* Entity screens previously forced a separate green night palette with !important. */
+:root body[data-manage-entity]:has(.rd-admin) {
+  --entity-panel: var(--rd-sage-panel);
+  --entity-panel-soft: var(--rd-page);
+  --entity-border: var(--rd-sage-line);
+  --entity-border-strong: var(--rd-sage-focus);
+  --entity-text: var(--rd-forest-ink);
+  --entity-muted: var(--rd-forest-muted);
+  --entity-accent-soft: var(--rd-sage-hover);
+  --entity-accent-strong: var(--rd-forest-brand);
+  --entity-cream: var(--rd-page);
+  background: var(--rd-page);
+}
+:root body[data-manage-entity] .rd-admin .mgr-container {
+  margin-top: var(--wiki-header-height);
+}
+:root body[data-manage-entity] .rd-admin :is(.mgr-sidebar, .mgr-list-area, .mgr-detail-area) {
+  background: var(--rd-sage-panel) !important;
+  border-color: var(--rd-sage-line) !important;
+  color: var(--rd-forest-ink) !important;
+}
+:root body[data-manage-entity] .rd-admin :is(.mgr-pill-row, .toolbar-seg, .seg-group, .mgr-detail-empty, .mgr-empty,
+    .empty-state, .mgr-icon-cell, .npc-village-icon, .mgr-pill-value, .mgr-order) {
+  background: var(--rd-page) !important;
+  border-color: var(--rd-sage-line) !important;
+  color: var(--rd-forest-ink) !important;
+}
+:root body[data-manage-entity] .rd-admin :is(.npc-village-item, .mgr-list-item):not(.active,.selected,.is-selected,:hover) {
+  color: var(--rd-forest-ink) !important;
+  background: var(--rd-page) !important;
+  border-color: var(--rd-sage-line) !important;
+}
+:root body[data-manage-entity] .rd-admin :is(.npc-village-item,.mgr-list-item):is(.active,.selected,.is-selected,:hover) {
+  background: var(--rd-sage-hover) !important;
+  border-color: var(--rd-sage-focus) !important;
+}
+:root body:has(.rd-admin) :is(.rd-card, .rd-modal-card, .image-select-modal, .manage-delete-guard-dialog, .rd-context-menu) {
+  background: var(--rd-sage-panel) !important;
+  border-color: var(--rd-sage-line) !important;
+  color: var(--rd-forest-ink) !important;
+}
+:root body:has(.rd-admin) :is([data-rdwiki-modal], .rd-card, .rd-modal-card, .manage-delete-guard-dialog, .rd-form)
+  :is(.rd-input, .rd-textarea, .rd-num, .mgr-input, .rw-input, .manage-delete-guard-input):not(.input-error) {
+  background: var(--rd-page) !important;
+  border-color: var(--rd-sage-focus) !important;
+  color: var(--rd-forest-ink) !important;
+  caret-color: var(--rd-forest-brand);
+}
+body:has(.rd-admin) :is(.rd-form, [role="dialog"]) :is(input, textarea, select):focus-visible {
+  outline: 2px solid var(--rd-forest-brand);
+  outline-offset: 1px;
+}
+:root body:has(.rd-admin) :is([data-rdwiki-modal],.rd-card,.rd-modal-card) :is(.rd-coord-row,.rd-coord-item,.rw-row,.rd-thumb,.rd-preview,.mgr-icon-preview) {
+  background: var(--rd-page) !important;
+  border-color: var(--rd-sage-line) !important;
+  color: var(--rd-forest-ink) !important;
+}
+
+/* Logs, snapshot publication, team chat. */
+.rd-admin-page {
+  box-sizing: border-box;
+  max-width: 920px;
+  margin: auto;
+  padding: calc(var(--wiki-header-height) + 28px) 16px 20px;
+  line-height: 1.6;
+}
+.rd-admin-publications { max-width: 700px; }
+.rd-admin-publications :is(section, details) {
+  margin: 16px 0;
+  padding: 16px;
+  background: var(--rd-sage-panel);
+  border: 1px solid var(--rd-sage-line);
+  border-radius: 12px;
+}
+.rd-admin-publications summary { cursor: pointer; font-weight: 700; }
+.rd-admin-logs li:hover { background: var(--rd-sage-hover); }
+.rd-admin :is(.rd-admin-logs .rd-input, .rd-admin-publications form input, .rd-admin-publications form select, .chat-panel textarea) {
+  padding: 9px 12px;
+  border: 1px solid var(--rd-sage-focus);
+  border-radius: 9px;
+  background: var(--rd-sage-panel);
+  color: var(--rd-forest-ink);
+  font: inherit;
+}
+.rd-admin :is(.rd-admin-page,.chat-panel) :is(input,select,textarea):focus-visible {
+  outline: 2px solid var(--rd-forest-brand);
+  outline-offset: 2px;
+}
+.rd-admin .chat-page {
+  --chat-text: var(--rd-forest-ink);
+  --chat-name: var(--rd-forest-brand);
+  --chat-muted: var(--rd-forest-muted);
+  --chat-border: var(--rd-sage-line);
+  --chat-border-weak: var(--rd-sage-focus);
+  --chat-hover: var(--rd-sage-hover);
+  --chat-reply-bg: var(--rd-page);
+  --chat-reply-bg-hover: var(--rd-sage-hover);
+  --chat-menu-bg: var(--rd-sage-panel);
+}
+.rd-admin .chat-page__header { height: var(--wiki-header-height); }
+.rd-admin .chat-page__inner { box-sizing: border-box; padding-inline: 12px; }
+.rd-admin .chat-panel :is(.chat-scroller-wrap, .chat-reply-cancel) { background: var(--rd-sage-panel); }
+.rd-admin :is(.chat-reply-cancel, .chat-menu__item, .chat-reply-pill) { color: var(--rd-forest-ink); }
+.rd-admin :is(.chat-reply-cancel, .chat-menu__item):hover { background: var(--rd-sage-hover); }
+.rd-admin .chat-panel :is(.chat-reply__snippet, .text-neutral-400, .text-neutral-500) { color: var(--rd-forest-muted); }
+.rd-admin .chat-panel :is(.chat-go-bottom, textarea + button) {
+  background: var(--rd-forest-brand);
+  color: var(--rd-sage-panel);
+}
+.rd-admin .chat-panel textarea + button:disabled { opacity: .65; }

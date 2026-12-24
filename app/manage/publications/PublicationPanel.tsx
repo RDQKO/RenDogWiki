@@ -1,5 +1,7 @@
 'use client';
 
+import { useAuth } from '@/components/auth/AuthProvider';
+import WikiHeader from '@/components/common/Header';
 import { useEffect, useState } from 'react';
 
 const labels = { images: '이미지 연결', catalog: '카테고리와 문서 목록', document: '문서 본문' };
@@ -19,6 +21,7 @@ async function request(command?: Command, signal?: AbortSignal): Promise<Status>
 }
 
 export default function PublicationPanel({ channel }: { channel: 'preview' | 'production' }) {
+  const { user } = useAuth();
   const [data, setData] = useState<Status>();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
@@ -54,10 +57,11 @@ export default function PublicationPanel({ channel }: { channel: 'preview' | 'pr
   }
 
   return (
-    <main style={{ maxWidth: 700, margin: '3rem auto', padding: '0 1rem', lineHeight: 1.7 }}>
+    <main className="rd-admin-page rd-admin-publications">
+      <WikiHeader user={user} />
       <h1 style={{ marginBottom: 8 }}>공개 데이터 갱신</h1>
       <p>{channel === 'preview' ? '미리보기' : '운영 환경'} · {data ? (data.mode === 'serve' ? '파일로 제공 중' : '파일 생성만 진행') : '상태 확인 중'}</p>
-      <section style={{ margin: '1rem 0', padding: '1rem', border: '1px solid #809b8555', borderRadius: 12 }}>
+      <section>
       {data?.status.map(row => (
         <p key={row.kind} style={{ margin: '0.4rem 0' }}><strong>{labels[row.kind]}</strong><br />전체 {row.total} · 대기 {row.pending} · 재시도 {row.retrying}
           {row.oldest_pending && <><br />가장 오래된 대기 항목　{new Date(row.oldest_pending).toLocaleString('ko-KR')}</>}
@@ -81,7 +85,7 @@ export default function PublicationPanel({ channel }: { channel: 'preview' | 'pr
             {data.status.map(row => <option key={row.kind} value={row.kind}>{labels[row.kind]}</option>)}
           </select>{' '}
           {kind !== 'catalog' && <label>{kind === 'images' ? '묶음 번호(0~7)' : '문서 번호'}{' '}
-            <input style={{ border: '1px solid #809b85', borderRadius: 5, padding: 6, width: 116 }} type="number" required min={kind === 'images' ? 0 : 1} max={kind === 'images' ? 7 : 2147483647}
+            <input style={{ width: 116 }} type="number" required min={kind === 'images' ? 0 : 1} max={kind === 'images' ? 7 : 2147483647}
               value={part} onChange={event => setPart(event.target.value)} disabled={busy} />
           </label>}{' '}
           <button type="submit" className="rd-btn secondary" disabled={busy}>다시 생성</button>

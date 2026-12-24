@@ -1,7 +1,5 @@
-@import './readerTheme.css';
-
 /* Document colours and optional PR preview swatches. */
-:root:not([data-theme="dark"]) .wiki-app:not([data-palette="0"]) {
+:root:not([data-theme="dark"]) :is(.wiki-app,.wiki-editor-page):not([data-palette="0"]) {
   --rd-row-hover:#d7e9d5;
   --rd-table-line:var(--sample-edge, #cfdccf);
   --rd-table-heading:var(--sample-head, #356449);
@@ -136,52 +134,52 @@
 }
 
 /* Keep the dark reader on the same page colour as the home page. */
-:root[data-theme="dark"] .wiki-app :is(#wiki-scroll-root,.wiki-sidebar-desktop,.wiki-toc-sidebar-desktop,.wiki-content) {
+:root[data-theme="dark"] :is(.wiki-app,.wiki-editor-page) :is(#wiki-scroll-root,.wiki-sidebar-desktop,.wiki-toc-sidebar-desktop,.wiki-content) {
   background:var(--rd-page) !important;
 }
-:root[data-theme="dark"] .wiki-app .rdwiki-table-block {
+:root[data-theme="dark"] :is(.wiki-app,.wiki-editor-page) .rdwiki-table-block {
   --rdwiki-table-surface:var(--rd-sage-panel);
 }
-:root[data-theme="dark"] .wiki-app table[aria-label="아이템 시세"] {
+:root[data-theme="dark"] :is(.wiki-app,.wiki-editor-page) table[aria-label="아이템 시세"] {
   --price-surface:var(--rd-sage-panel);
   background:var(--price-surface);
 }
 
 /* Keep the strong heading fill local to tables, independent of guide cards. */
-:root:not([data-theme="dark"]) .wiki-app:not([data-palette="0"]) .rdwiki-table-block {
+:root:not([data-theme="dark"]) :is(.wiki-app,.wiki-editor-page):not([data-palette="0"]) .rdwiki-table-block {
   --rd-header-bg:var(--rd-table-heading);
   --rdwiki-table-surface:var(--rd-table-paper);
   --rdwiki-table-border:var(--rd-table-line);
   --rdwiki-table-header:var(--rd-table-heading);
 }
-:root:not([data-theme="dark"]) .wiki-app:not([data-palette="0"]) .rdwiki-table-block
+:root:not([data-theme="dark"]) :is(.wiki-app,.wiki-editor-page):not([data-palette="0"]) .rdwiki-table-block
   :is(tr:first-child > td,td[colspan]:not([colspan="1"]):only-child):not([style*="background"]) {
   color:var(--rd-table-ink);
   background-color:var(--rd-table-heading);
 }
-:root:not([data-theme="dark"]) .wiki-app:not([data-palette="0"]) .rdwiki-table-block
+:root:not([data-theme="dark"]) :is(.wiki-app,.wiki-editor-page):not([data-palette="0"]) .rdwiki-table-block
   :is(tr:first-child > td,td[colspan]:not([colspan="1"]):only-child):not([style*="background"]) :is(p[data-wiki-text],[data-default-cell-fill]) {
   color:var(--rd-table-ink) !important;
 }
-:root:not([data-theme="dark"]) .wiki-app:not([data-palette="0"]) .rdwiki-table-block
+:root:not([data-theme="dark"]) :is(.wiki-app,.wiki-editor-page):not([data-palette="0"]) .rdwiki-table-block
   :is(tr:first-child > td,td[colspan]:not([colspan="1"]):only-child):not([style*="background"]) [data-wiki-inline="link"] {
   color:var(--rd-table-ink) !important;
   text-decoration:underline !important;
   text-underline-offset:3px;
 }
-:root:not([data-theme="dark"]) .wiki-app:not([data-palette="0"]) table[aria-label="아이템 시세"] {
+:root:not([data-theme="dark"]) :is(.wiki-app,.wiki-editor-page):not([data-palette="0"]) table[aria-label="아이템 시세"] {
   --price-surface:var(--rd-table-paper);
   background:var(--rd-table-paper);
 }
-:root:not([data-theme="dark"]) .wiki-app:not([data-palette="0"]) table[aria-label="아이템 시세"] thead th {
+:root:not([data-theme="dark"]) :is(.wiki-app,.wiki-editor-page):not([data-palette="0"]) table[aria-label="아이템 시세"] thead th {
   background:var(--rd-table-heading); color:var(--rd-table-ink);
 }
 
 /* Sage paper and white lettering on the deep green column headings. */
-:root:not([data-theme="dark"]) .wiki-app:is(:not([data-palette]),[data-palette="C"]) {
+:root:not([data-theme="dark"]) :is(.wiki-app,.wiki-editor-page):is(:not([data-palette]),[data-palette="C"]) {
   --rd-table-ink:#fff;
 }
-:root:not([data-theme="dark"]) .wiki-app:is(:not([data-palette]),[data-palette="C"]) .info-box:is(.info-box--lime,.info-box--tip) {
+:root:not([data-theme="dark"]) :is(.wiki-app,.wiki-editor-page):is(:not([data-palette]),[data-palette="C"]) .info-box:is(.info-box--lime,.info-box--tip) {
   --info-box-background:#fbfff7; --info-box-border:#bad6b6;
 }
-:root:not([data-theme="dark"]) .wiki-app:is(:not([data-palette]),[data-palette="C"]) .rd-comparison > div { background:#f8fcf6; }
+:root:not([data-theme="dark"]) :is(.wiki-app,.wiki-editor-page):is(:not([data-palette]),[data-palette="C"]) .rd-comparison > div { background:#f8fcf6; }

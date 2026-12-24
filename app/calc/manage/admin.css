@@ -1,0 +1,20 @@
+/* Keep the calculator's pixel type and bevels. Only its admin route uses wiki surfaces. */
+:root .rdc:has(.rd-calc-admin) {
+  --paper: var(--rd-sage-panel);
+  --ink: var(--rd-forest-ink);
+  --mute: var(--rd-forest-muted);
+  --leaf-ink: var(--rd-forest-brand);
+  --rule: var(--rd-sage-line);
+  --field: var(--rd-page);
+  --wood: var(--rd-sage-focus);
+  --shine: var(--rd-sage-hover);
+  --shade: var(--rd-sage-line);
+  --edge: color-mix(in srgb, var(--rd-page), var(--rd-forest-brand) 52%);
+  --rd-line-strong: var(--rd-sage-focus);
+  background: var(--rd-page);
+}
+.rd-calc-admin .rc-list button[aria-current='true'] {
+  background: var(--rd-sage-hover);
+  color: var(--rd-forest-brand);
+  box-shadow: inset 3px 0 var(--rd-forest-brand);
+}

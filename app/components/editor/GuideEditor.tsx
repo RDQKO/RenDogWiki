@@ -5,10 +5,12 @@ import { createPortal } from 'react-dom';
 import { Editor, Element, Node, Path, Range, Transforms } from 'slate';
 import { ReactEditor, type RenderElementProps } from 'slate-react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faFolderPlus, faListOl, faCopy } from '@fortawesome/free-solid-svg-icons';
+import { faFolderPlus, faListOl, faCopy, faPlus, faParagraph, faArrowUp, faArrowDown, faArrowLeft, faArrowRight, faTrashCan, faLayerGroup } from '@fortawesome/free-solid-svg-icons';
 import type { GuideGroup, GuidePanel } from '@/types/slate';
 import { GuideBody, GuideIcon } from '@/components/wiki-render/GuideReader';
 import { addGroup, paragraph, panel, selectedBlocks } from './helpers/guide';
+import { runGuideAction } from './helpers/guideMenu';
+import { controlKeyDown, IconPickerButton } from './GuideControls';
 import GuideTextInput from './GuideTextInput';
 import HeadingIconSelectModal from './HeadingIconSelectModal';
 
@@ -53,8 +55,21 @@ export function GuideEditor(props: Props) {
     choose(last+1,Path.parent(at));
   }
   return <div {...attributes} className="rd-guide rd-guide-edit">
-    <div contentEditable={false} className="rd-controls" onMouseDown={event=>{if((event.target as HTMLElement).closest('button:not([draggable=true])'))event.preventDefault()}}>
-      {tabs && <div className="rd-editor-tabs" data-layout={element.tabLayout}>
+    <div contentEditable={false} className="rd-controls rd-group-tools" onKeyDown={e=>controlKeyDown(editor,e)} onMouseDown={event=>{if((event.target as HTMLElement).closest('button:not([draggable=true])'))event.preventDefault()}}>
+      <strong><FontAwesomeIcon icon={tabs?faLayerGroup:faListOl}/>{tabs?'탭':'단계별 설명'}</strong>
+      <button type="button" className="rd-add" onClick={add}><FontAwesomeIcon icon={faPlus}/>{tabs?'탭':'단계'} 추가</button>
+      {tabs && <label className="rd-search-toggle">
+        <input type="checkbox" checked={!!element.searchable}
+          onChange={event=>Transforms.setNodes(editor,{searchable:event.target.checked},{at:path()})}/>
+        검색 허용
+      </label>}
+      <button type="button" className="rd-append" onClick={()=>{
+        const at = Path.next(path());
+        Transforms.insertNodes(editor,paragraph(),{at});
+        Transforms.select(editor,Editor.start(editor,at));
+        ReactEditor.focus(editor);
+      }}><FontAwesomeIcon icon={faParagraph}/>아래에 문단 추가</button>
+      {tabs && <div className="rd-editor-tabs">
         {element.children.map((part,i)=><button type="button" key={i} aria-pressed={current===i}
           draggable title="끌어서 탭 순서 변경" onClick={()=>choose(i)}
           onDragStart={event=>{
@@ -79,23 +94,6 @@ export function GuideEditor(props: Props) {
           {element.numbered ? (i+1)+'. ' : <GuideIcon icon={part.icon}/>}{part.title||'탭'}
         </button>)}
       </div>}
-      <button type="button" onClick={add}>＋ {tabs?'탭':'단계'} 추가</button>
-      {tabs && (['numbered','searchable'] as const).map(key=><label key={key}>
-        <input type="checkbox" checked={!!element[key]} onChange={event=>Transforms.setNodes(editor,{[key]:event.target.checked},{at:path()})}/>
-        {key==='numbered'?'번호 표시':'전체 탭 검색'}
-      </label>)}
-      {tabs && <label>탭 배치
-        <select value={element.tabLayout || 'wrap'}
-          onChange={event=>Transforms.setNodes(editor,{tabLayout:event.target.value as GuideGroup['tabLayout']},{at:path()})}>
-          <option value="wrap">줄바꿈</option><option value="scroll">가로 스크롤</option>
-        </select>
-      </label>}
-      <button type="button" onClick={()=>{
-        const at = Path.next(path());
-        Transforms.insertNodes(editor,paragraph(),{at});
-        Transforms.select(editor,Editor.start(editor,at));
-        ReactEditor.focus(editor);
-      }}>아래에 문단 추가</button>
     </div>
     <SelectedTab.Provider value={{index:current,activate:setActive}}>{children}</SelectedTab.Provider>
   </div>;
@@ -146,16 +144,25 @@ function PanelEditor({element,editor,attributes,children}: Props & {element:Guid
     Transforms.select(editor,Editor.start(editor,next));
   }
   return <div {...attributes} data-accent={element.accent || 'green'} hidden={hidden} className={tab?'rd-guide-panel':'rd-step'}>
-    <div contentEditable={false} className="rd-controls" ref={ref} id={id} onKeyDown={event=>event.stopPropagation()}>
+    <div contentEditable={false} className="rd-controls rd-panel-tools" ref={ref} id={id} onKeyDown={e=>controlKeyDown(editor,e)}>
       {!tab && <span className="rd-number">{index+1}</span>}
-      <button type="button" aria-label="아이콘 선택" onClick={()=>setPicker(true)}>{element.icon?<GuideIcon icon={element.icon}/>:'아이콘'}</button>
-      <GuideTextInput aria-label={tab?'탭 소제목':'단계 제목'} maxLength={100} value={element.title} onCommit={title=>update({title})}/>
-      <button type="button" disabled={index===0} onClick={()=>move(-1)} title={tab?'왼쪽으로 이동':'위로 이동'}>{tab?'←':'↑'}</button>
-      <button type="button" disabled={index===total-1} onClick={()=>move(1)} title={tab?'오른쪽으로 이동':'아래로 이동'}>{tab?'→':'↓'}</button>
-      <button type="button" onClick={duplicate}>{tab?'탭':'단계'} 복제</button>
-      <button type="button" onClick={()=>{
-        if (window.confirm('내용까지 삭제할까요?')) Transforms.removeNodes(editor,{at:total===1?parent:at});
-      }}>삭제</button>
+      <IconPickerButton label={tab?'탭 아이콘':'단계 아이콘'} icon={element.icon} onClick={()=>setPicker(true)}/>
+      <GuideTextInput aria-label={tab?'탭 소제목':'단계 제목'} placeholder={tab?'탭 소제목':'단계 제목'} maxLength={100} value={element.title} onCommit={title=>update({title})}/>
+      <div className="rd-move-pair">
+        <button type="button" disabled={index===0} onClick={()=>move(-1)} title={tab?'왼쪽으로 이동':'위로 이동'}>
+          <FontAwesomeIcon icon={tab?faArrowLeft:faArrowUp}/>
+        </button>
+        <button type="button" disabled={index===total-1} onClick={()=>move(1)} title={tab?'오른쪽으로 이동':'아래로 이동'}>
+          <FontAwesomeIcon icon={tab?faArrowRight:faArrowDown}/>
+        </button>
+      </div>
+      {tab && <button type="button" onClick={duplicate}><FontAwesomeIcon icon={faCopy}/>탭 복제</button>}
+      <button type="button" className="rd-delete" onClick={()=>{
+        if (!window.confirm('내용까지 삭제할까요?')) return;
+        const focus = runGuideAction(editor,{block:count,path:parent,index},'remove');
+        if (tab && focus && Path.isChild(focus,parent)) activate(focus[focus.length-1]);
+        ReactEditor.focus(editor);
+      }}><FontAwesomeIcon icon={faTrashCan}/>삭제</button>
       {!tab && <div className="rd-step-tools">
         <label>본문 배치
           <select value={element.layout || 'auto'} onChange={e=>update({layout:e.target.value as GuidePanel['layout']})}>
@@ -170,9 +177,8 @@ function PanelEditor({element,editor,attributes,children}: Props & {element:Guid
             <option value="violet">보라</option><option value="amber">주황</option><option value="rose">분홍</option>
           </select>
         </label>
-        {element.layout==='horizontal' && <small>설명과 사진을 같은 단계에 넣으면 PC에서 나란히 보여요.</small>}
       </div>}
-      {!tab && element.children.map((item,i)=>item.type==='image' && <label key={i}>
+      {!tab && element.children.map((item,i)=>item.type==='image' && <label key={i} className="rd-edit-caption">
         사진 설명
         <GuideTextInput placeholder="선택 사항" maxLength={120} value={item.caption || ''}
           onCommit={caption=>Transforms.setNodes(editor,{caption},{at:[...ReactEditor.findPath(editor,element),i]})}/>

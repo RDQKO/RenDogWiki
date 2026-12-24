@@ -12,6 +12,9 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter, useParams } from 'next/navigation';
+import Link from 'next/link';
+import WikiHeader from '@/components/common/Header';
+import styles from '@/components/auth/accountRecovery.module.css';
 
 export default function VerifyPage() {
   const params = useParams<{ token: string }>();
@@ -45,15 +48,22 @@ export default function VerifyPage() {
 
   // --- UI ---
   return (
-    <div className="min-h-screen bg-zinc-900 text-white flex flex-col justify-center items-center">
-      <h1 className="text-2xl font-bold mb-4">이메일 인증</h1>
-      {status === 'loading' && <p>처리 중입니다...</p>}
-      {status !== 'loading' && <p>{message}</p>}
-      {status === 'success' && (
-        <p className="mt-2 text-sm text-gray-400">
-          (잠시 후 로그인 페이지로 이동합니다)
-        </p>
-      )}
+    <div className={styles.accountPage}>
+      <WikiHeader user={null} />
+      <main className={styles.resetMain}>
+        <section className={styles.resetCard}>
+          <h1>이메일 인증</h1>
+          <p role={status === 'error' ? 'alert' : 'status'}>
+            {status === 'loading' ? '처리 중입니다…' : message}
+          </p>
+          {status === 'success' && <p>잠시 후 로그인 페이지로 이동합니다.</p>}
+          {status === 'error' && (
+            <div className={styles.resetLinks}>
+              <Link href="/login" className="rd-btn primary" prefetch={false}>로그인으로 돌아가기</Link>
+            </div>
+          )}
+        </section>
+      </main>
     </div>
   );
 }

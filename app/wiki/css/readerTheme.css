@@ -1,6 +1,6 @@
-/* The home and reader use the same controls and surface colours.
-   Night mode changes the palette only, never the control geometry. */
-:root :is(.rd-home,.wiki-app) {
+/* Shared by all routes, including editor and dialog portals. */
+:root {
+  --rd-top:#1b4136;
   --rd-page:#edf4e9;
   --rd-sage-panel:#f5f9f1;
   --rd-sage-hover:#e1eddb;
@@ -10,7 +10,8 @@
   --rd-forest-muted:#526e5c;
   --rd-forest-brand:#356449;
 }
-:root[data-theme="dark"] :is(.rd-home,.wiki-app) {
+:root[data-theme="dark"] {
+  --rd-top:#0f1d2b;
   --rd-page:#0b1220;
   --rd-sage-panel:#131f2e;
   --rd-sage-hover:#1c3040;
@@ -20,18 +21,32 @@
   --rd-forest-muted:#b4c5d1;
   --rd-forest-brand:#91d7ac;
 }
-:root :is(.rd-home,.wiki-app:not([data-palette])) {
-  --header-bg:#1b4136;
+body {
+  --header-bg:var(--rd-top);
   --background:var(--rd-page);
+  background-color:var(--rd-page);
 }
-:root[data-theme="dark"] :is(.rd-home,.wiki-app) {
-  --header-bg:#0f1d2b;
+:root [data-rdwiki-modal] {
+  --rd-panel:var(--rd-sage-panel);
+  --rd-panel-soft:var(--rd-page);
+  --rd-line:var(--rd-sage-line);
+  --rd-line-strong:var(--rd-sage-focus);
+  --rd-ink:var(--rd-forest-ink);
+  --rd-ink-2:var(--rd-forest-ink);
+  --rd-ink-3:var(--rd-forest-muted);
+  --rd-brand-strong:var(--rd-forest-brand);
+  --rd-brand-soft:var(--rd-sage-hover);
+  --rd-btn-secondary-bg:var(--rd-page);
+  --rd-btn-secondary-fg:var(--rd-forest-ink);
+  --rd-btn-primary-bg:var(--rd-forest-brand);
+  --rd-btn-primary-fg:var(--rd-page);
+  --input-bg:var(--rd-page);
 }
-:root :is(.rd-home,.wiki-app:not([data-palette])) .wiki-site-header {
+:root .wiki-site-header {
   background:var(--header-bg);
   border-bottom-color:var(--rd-sage-line);
 }
-:root :is(.rd-home,.wiki-app:not([data-palette])) .search-wrapper {
+:root .search-wrapper {
   --search-bg:var(--rd-sage-panel);
   --search-bg-soft:var(--rd-sage-panel);
   --search-border:var(--rd-sage-line);
@@ -45,14 +60,14 @@
   --search-dropdown-soft:var(--rd-page);
   --search-item-hover:var(--rd-sage-hover);
 }
-:root :is(.rd-home,.wiki-app:not([data-palette]),.wiki-app[data-palette="E"]) .wiki-site-header :is(nav > *,button[aria-haspopup=dialog],button[aria-label="검색 닫기"]) {
+:root .wiki-site-header:not(.wiki-app[data-palette]:not([data-palette="E"]) *) :is(nav > *,button[aria-haspopup=dialog],button[aria-label="검색 닫기"]) {
   color:#f4fcf5;
 }
-:root :is(.rd-home,.wiki-app:not([data-palette]),.wiki-app[data-palette="E"]) .wiki-site-header :is(nav > :is(:hover,[aria-current]),button[aria-controls="wiki-category-drawer"][aria-expanded=true]) {
+:root .wiki-site-header:not(.wiki-app[data-palette]:not([data-palette="E"]) *) :is(nav > :is(:hover,[aria-current]),button[aria-controls="wiki-category-drawer"][aria-expanded=true]) {
   background:#ffffff21;
 }
-:root :is(.rd-home,.wiki-app:not([data-palette]),.wiki-app[data-palette="E"]) .wiki-site-header nav [aria-disabled=true] { opacity:.72; }
-:root :is(.rd-home,.wiki-app:not([data-palette]),.wiki-app[data-palette="E"]) .wiki-site-header
+:root .wiki-site-header:not(.wiki-app[data-palette]:not([data-palette="E"]) *) nav [aria-disabled=true] { opacity:.72; }
+:root :is(.wiki-site-header,.rc-header):not(.wiki-app[data-palette]:not([data-palette="E"]) *)
   :is(summary,.theme,button[aria-label="검색 열기"],button[aria-label="검색 닫기"]) {
   color:#f6fff4;
   background:transparent;
@@ -61,46 +76,46 @@
   box-sizing:border-box;
   outline-color:#d4ebc3;
 }
-:root :is(.rd-home,.wiki-app:not([data-palette]),.wiki-app[data-palette="E"]) .wiki-site-header
+:root :is(.wiki-site-header,.rc-header):not(.wiki-app[data-palette]:not([data-palette="E"]) *)
   :is(summary,.theme,button[aria-label="검색 열기"],button[aria-label="검색 닫기"]):is(:hover,:focus-visible,details[open] > summary) {
   color:#cbf59f;
 }
 /* Increase glyph size without changing the button or its touch target. */
-:root :is(.rd-home,.wiki-app) .wiki-site-header summary {
+:root :is(.wiki-site-header,.rc-header) summary {
   font-size:15px;
   font-weight:800;
   padding-inline:7px;
   gap:6px;
 }
-:root :is(.rd-home,.wiki-app) .wiki-site-header
+:root :is(.wiki-site-header,.rc-header)
   :is(summary,.theme,button[aria-label="검색 열기"],button[aria-label="검색 닫기"]) > svg {
   color:inherit;
   width:23px;
   height:23px;
   stroke-width:2.35;
 }
-:root :is(.rd-home,.wiki-app) .wiki-site-header summary > svg:last-child {
+:root :is(.wiki-site-header,.rc-header) summary > svg:last-child {
   width:16px;
   height:16px;
 }
-:root :is(.rd-home,.wiki-app) .wiki-site-header button[aria-label="검색 열기"] > svg {
+:root :is(.wiki-site-header,.rc-header) button[aria-label="검색 열기"] > svg {
   stroke:currentColor;
   stroke-width:10;
 }
 @media (max-width:768px) {
-  :root :is(.rd-home,.wiki-app) .wiki-site-header summary {
+  :root :is(.wiki-site-header,.rc-header) summary {
     gap:4px;
     padding-inline:5px;
     font-size:14px;
   }
 }
-:root :is(.rd-home,.wiki-app:not([data-palette])) .wiki-site-header details [role=group] {
+:root .wiki-site-header details [role=group] {
   --surface-elevated:var(--rd-sage-panel);
   --surface-soft:var(--rd-sage-hover);
   --border:var(--rd-sage-line);
 }
 @media (min-width:769px) {
-  :root :is(.rd-home,.wiki-app:not([data-palette]),.wiki-app[data-palette="E"]) .wiki-site-header
+  :root .wiki-site-header:not(.wiki-app[data-palette]:not([data-palette="E"]) *)
     :is(.theme,button[aria-label="검색 열기"],button[aria-label="검색 닫기"]) {
     width:36px; min-width:36px; height:36px;
   }

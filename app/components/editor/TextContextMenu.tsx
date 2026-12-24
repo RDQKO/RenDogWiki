@@ -426,6 +426,10 @@ export default function TextContextMenu({ editor }: Props) {
   useEffect(() => {
     const onContextMenu = (event: MouseEvent) => {
       const targetElement = getEventElement(event.target);
+      if (targetElement?.closest('.rd-controls,.rd-comparison-edit')) {
+        setMenu(null);
+        return;
+      }
       if (menuRef.current && targetElement && menuRef.current.contains(targetElement)) {
         event.preventDefault();
         return;

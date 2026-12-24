@@ -8,20 +8,20 @@
  * ============================================= */
 
 :root {
-  --editor-page-background: #f7faf6;
-  --editor-panel: #fbfdf9;
-  --editor-panel-elevated: #ffffff;
-  --editor-panel-soft: #f1f7ef;
-  --editor-canvas: #ffffff;
-  --editor-border: rgba(96, 139, 99, 0.2);
-  --editor-border-strong: rgba(74, 139, 82, 0.36);
-  --editor-text: #1b291e;
-  --editor-muted: #68766b;
-  --editor-muted-soft: #91a095;
-  --editor-accent: #519b5d;
-  --editor-accent-strong: #337c42;
-  --editor-accent-soft: #e8f4e4;
-  --editor-accent-softer: #f1f8ee;
+  --editor-page-background:var(--rd-page);
+  --editor-panel:var(--rd-sage-panel);
+  --editor-panel-elevated:var(--rd-sage-panel);
+  --editor-panel-soft:var(--rd-page);
+  --editor-canvas:var(--rd-page);
+  --editor-border:var(--rd-sage-line);
+  --editor-border-strong:var(--rd-sage-focus);
+  --editor-text:var(--rd-forest-ink);
+  --editor-muted:var(--rd-forest-muted);
+  --editor-muted-soft:var(--rd-forest-muted);
+  --editor-accent:var(--rd-forest-brand);
+  --editor-accent-strong:var(--rd-forest-brand);
+  --editor-accent-soft:var(--rd-sage-hover);
+  --editor-accent-softer:var(--rd-page);
   --editor-danger: #c64f58;
   --editor-danger-soft: #fff0f1;
   --editor-focus-ring: rgba(81, 155, 93, 0.18);
@@ -35,20 +35,6 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --editor-page-background: #0b1220;
-  --editor-panel: #101a29;
-  --editor-panel-elevated: #111c2b;
-  --editor-panel-soft: #142133;
-  --editor-canvas: #0f1928;
-  --editor-border: rgba(120, 174, 128, 0.17);
-  --editor-border-strong: rgba(123, 201, 137, 0.32);
-  --editor-text: #e7f0e9;
-  --editor-muted: #aab9ae;
-  --editor-muted-soft: #7f9184;
-  --editor-accent: #7bc989;
-  --editor-accent-strong: #9cdaa7;
-  --editor-accent-soft: rgba(91, 164, 104, 0.16);
-  --editor-accent-softer: rgba(91, 164, 104, 0.09);
   --editor-danger: #f08b92;
   --editor-danger-soft: rgba(198, 79, 88, 0.13);
   --editor-focus-ring: rgba(123, 201, 137, 0.16);
@@ -65,15 +51,9 @@
   min-height: 100vh;
   padding: 92px clamp(18px, 3vw, 52px) 32px;
   color: var(--editor-text);
-  background:
-    radial-gradient(
-      circle at 18% 0%,
-      color-mix(in srgb, var(--editor-accent-soft) 64%, transparent),
-      transparent 30%
-    ),
-    var(--editor-page-background);
-
-  /* 공통 문서 렌더러도 에디터와 동일한 초록 계열 토큰을 사용한다. */
+  background:var(--editor-page-background);
+  font-family:var(--wiki-reading-font);
+  --foreground:var(--editor-text);
   --accent: var(--editor-accent);
   --accent-hover: var(--editor-accent-strong);
   --accent-soft: var(--editor-accent-soft);
@@ -320,7 +300,7 @@
 
 .editor-btn-save:hover,
 .meta-save:hover {
-  color: #fff;
+  color: var(--rd-page);
   background: var(--editor-accent);
   border-color: var(--editor-accent);
   box-shadow:

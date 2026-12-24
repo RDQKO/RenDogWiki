@@ -62,7 +62,7 @@ export default function ResetPasswordPage() {
     }
   };
   return (
-    <>
+    <div className={styles.accountPage}>
       <WikiHeader user={auth.user} />
       <main className={styles.resetMain}>
         <section className={styles.resetCard}>
@@ -145,6 +145,6 @@ export default function ResetPasswordPage() {
         </section>
       </main>
       {recovery && <AccountRecoveryModal kind="password" onClose={() => setRecovery(false)} />}
-    </>
+    </div>
   );
 }

@@ -1,7 +1,8 @@
 .rd-review-bar { display:flex; align-items:center; gap:18px; justify-content:center; padding:8px 12px;
-  height:64px; background:var(--surface-elevated); border-bottom:1px solid var(--border); }
-.rd-review-bar span { color:var(--muted); font-size:14px; }
-.rd-review-bar > button:first-of-type { font:inherit; background:#33774e; color:white; padding:8px 15px; border-radius:9px; border:none; cursor:pointer; }
+  height:64px; background:var(--rd-top); color:#f4fcf5; border-bottom:1px solid var(--rd-sage-line); }
+.rd-review-bar span { color:#d4e6d9; font-size:14px; }
+.rd-review-bar > button:not(.theme) { font:inherit; background:var(--rd-sage-hover); color:var(--rd-forest-ink); padding:8px 15px; border-radius:9px; border:none; cursor:pointer; }
+.rd-review-bar > button.theme { color:inherit; background:transparent; border:0; }
 #wiki-scroll-root.rd-review-scroll { height:calc(100dvh - 64px); overflow:auto; }
 .rd-review-content { display:grid; margin:auto; max-width:1160px; grid-template-columns:minmax(0,1fr) 260px; gap:32px; padding:32px 20px 25vh; }
 .rd-review-content > main.wiki-content-body { width:100%; min-width:0; padding:0; }

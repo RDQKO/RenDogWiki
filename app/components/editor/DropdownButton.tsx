@@ -32,17 +32,12 @@ type DropdownButtonProps = {
 };
 
 type ToolbarActionMeta = {
-  action: 'symbol' | 'wiki-reference';
+  action: 'wiki-reference';
   title: string;
   glyph: string;
 };
 
 const TOOLBAR_ACTION_META: Record<string, ToolbarActionMeta> = {
-  'inline-mark': {
-    action: 'symbol',
-    title: '기호 삽입',
-    glyph: 'Ω',
-  },
   'wiki-ref': {
     action: 'wiki-reference',
     title: '퀘스트·NPC·FAQ 할당',
