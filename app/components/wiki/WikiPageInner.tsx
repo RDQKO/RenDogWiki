@@ -4,6 +4,7 @@
 //  + 문서 제목 오른쪽 링크 복사 버튼: 클릭 시 ✔ 애니메이션)
 // =============================================
 'use client';
+import { useDocumentReview } from './DocumentReview';
 import DocumentMetaBar from '@/components/wiki/DocumentMetaBar';
 import ManagedImage from '@/components/common/ManagedImage';
 
@@ -301,10 +302,16 @@ export default function WikiPageInner({ user: initialUser }: Props) {
     number[] | null
   >(null);
 
-  const [docContent, setDocContent] = useState<Descendant[] | null>(null);
-  const [tableOfContents, setTableOfContents] = useState<
+  const [liveContent, setDocContent] = useState<Descendant[] | null>(null);
+  const [liveHeadings, setTableOfContents] = useState<
     { id: string; text: string; icon?: string; level: 1 | 2 | 3 }[]
   >([]);
+
+  // The review copy only drives the reader. Keep editing and navigation on the live document.
+  const review = useDocumentReview(auth.isAdmin, selectedDocId);
+  const docContent = liveContent && review.content ? review.content : liveContent;
+  const tableOfContents = useMemo(() => review.content ? extractHeadings(review.content) : liveHeadings,
+    [review.content, liveHeadings]);
 
   const [openPaths, setOpenPaths] = useState<number[][]>([]);
   const [closingMap, setClosingMap] = useState<Record<string, boolean>>({});
@@ -2735,6 +2742,7 @@ export default function WikiPageInner({ user: initialUser }: Props) {
                   </div>
 
                   <div className="wiki-doc-header-actions">
+                    {review.controls}
                     {selectedDocId && <DocumentMetaBar key={selectedDocId} documentId={selectedDocId} title={selectedDocTitle || '렌독 위키'} updatedAt={currentDoc?.updated_at} />}
                     {isFaq && canWrite && <FaqAddButton onClick={() => setShowNewFaq(true)} />}
                   </div>
@@ -2875,7 +2883,7 @@ export default function WikiPageInner({ user: initialUser }: Props) {
                 ) : Array.isArray(docContent) && docContent.length > 0 ? (
                   <div className="wiki-read-mobile-scope">
                     <WikiReadRenderer
-                      key={selectedDocId}
+                      key={review.content ? 'original-' + selectedDocId : selectedDocId}
                       documentId={selectedDocId}
                       content={docContent}
                       readOnly
@@ -2928,6 +2936,7 @@ export default function WikiPageInner({ user: initialUser }: Props) {
         {/* ✅ 데스크톱 전용 TOC */}
         <aside className="wiki-toc-sidebar wiki-toc-sidebar-desktop">
           <TableOfContents
+            key={review.content ? "before" : "after"}
             headings={tableOfContents}
             scrollRootSelector="#wiki-scroll-root"
             docTitle={currentDoc?.title}
@@ -2938,6 +2947,7 @@ export default function WikiPageInner({ user: initialUser }: Props) {
         {/* ✅ 모바일 우하단 탐색 버튼 */}
         {!hideDocChrome && (
           <MobileWikiNav
+            key={review.content ? "before" : "after"}
             headings={tableOfContents}
             docTitle={selectedDocTitle}
             docIcon={findDocumentMetaById(selectedDocId)?.icon ?? null}

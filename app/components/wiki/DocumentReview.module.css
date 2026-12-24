@@ -1,0 +1,21 @@
+.box { position:relative; }
+.switch {
+  display:inline-flex; align-items:center; padding:3px; gap:2px;
+  border:1px solid var(--rd-sage-line); background:var(--rd-sage-panel); border-radius:99px;
+}
+.switch button {
+  border:0; background:transparent; border-radius:99px; cursor:pointer;
+  color:var(--rd-forest-muted); font:inherit; font-size:13px; font-weight:750;
+  line-height:1.5; padding:4px 11px; white-space:nowrap;
+}
+.switch button:hover { background:var(--rd-sage-hover); }
+.switch button[aria-pressed=true] { background:var(--rd-forest-brand); color:var(--background); }
+.switch button:disabled { cursor:progress; }
+.box small {
+  position:absolute; top:100%; right:0; width:210px; padding:6px; z-index:5;
+  color:var(--rd-forest-ink); background:var(--rd-sage-panel); border:1px solid var(--rd-sage-line); border-radius:8px;
+}
+@media(max-width:768px) {
+  :global(#wiki-scroll-root .wiki-doc-header-actions):has(.box) { display:flex; flex-wrap:wrap; }
+  .box small { left:0; }
+}
