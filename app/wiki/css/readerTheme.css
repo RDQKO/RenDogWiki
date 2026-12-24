@@ -54,20 +54,45 @@
 :root :is(.rd-home,.wiki-app:not([data-palette]),.wiki-app[data-palette="E"]) .wiki-site-header nav [aria-disabled=true] { opacity:.72; }
 :root :is(.rd-home,.wiki-app:not([data-palette]),.wiki-app[data-palette="E"]) .wiki-site-header
   :is(summary,.theme,button[aria-label="검색 열기"],button[aria-label="검색 닫기"]) {
-  color:#eff8eb;
-  background:#e6f7dc14;
-  border:1px solid #e6f7dc36;
-  border-radius:10px;
+  color:#f6fff4;
+  background:transparent;
+  border:0;
+  border-radius:6px;
   box-sizing:border-box;
   outline-color:#d4ebc3;
 }
 :root :is(.rd-home,.wiki-app:not([data-palette]),.wiki-app[data-palette="E"]) .wiki-site-header
   :is(summary,.theme,button[aria-label="검색 열기"],button[aria-label="검색 닫기"]):is(:hover,:focus-visible,details[open] > summary) {
-  background:#e6f7dc29;
-  border-color:#e6f7dc6b;
+  color:#cbf59f;
 }
-:root :is(.rd-home,.wiki-app:not([data-palette]),.wiki-app[data-palette="E"]) .wiki-site-header summary svg {
+/* Increase glyph size without changing the button or its touch target. */
+:root :is(.rd-home,.wiki-app) .wiki-site-header summary {
+  font-size:15px;
+  font-weight:800;
+  padding-inline:7px;
+  gap:6px;
+}
+:root :is(.rd-home,.wiki-app) .wiki-site-header
+  :is(summary,.theme,button[aria-label="검색 열기"],button[aria-label="검색 닫기"]) > svg {
   color:inherit;
+  width:23px;
+  height:23px;
+  stroke-width:2.35;
+}
+:root :is(.rd-home,.wiki-app) .wiki-site-header summary > svg:last-child {
+  width:16px;
+  height:16px;
+}
+:root :is(.rd-home,.wiki-app) .wiki-site-header button[aria-label="검색 열기"] > svg {
+  stroke:currentColor;
+  stroke-width:10;
+}
+@media (max-width:768px) {
+  :root :is(.rd-home,.wiki-app) .wiki-site-header summary {
+    gap:4px;
+    padding-inline:5px;
+    font-size:14px;
+  }
 }
 :root :is(.rd-home,.wiki-app:not([data-palette])) .wiki-site-header details [role=group] {
   --surface-elevated:var(--rd-sage-panel);
