@@ -1,0 +1,74 @@
+/* Only the wiki reader uses these colours. Preview swatches can override
+   individual values, with 0 reserved for the original white view. */
+:root:not([data-theme="dark"]) .wiki-app:not([data-palette="0"]) {
+  --header-bg:var(--sample-top, #1b4136);
+  --background:var(--sample-paper, #edf4e9);
+  --rd-table-line:var(--sample-edge, #cfdccf);
+  --rd-table-heading:var(--sample-head, #356449);
+  --rd-table-ink:var(--sample-head-text, #214f37);
+  --rd-table-paper:var(--sample-row, #fff);
+}
+:root:not([data-theme="dark"]) .wiki-app:not([data-palette="0"]) .wiki-site-header {
+  background:var(--header-bg);
+  border-bottom-color:var(--rd-table-line);
+}
+:root:not([data-theme="dark"]) .wiki-app:not([data-palette="0"]) :is(#wiki-scroll-root,.wiki-sidebar-desktop,.wiki-toc-sidebar-desktop,.wiki-content) {
+  --wiki-chrome-panel:#fff;
+  --wiki-chrome-panel-soft:var(--sample-title, #fafdf6);
+  --wiki-chrome-border:var(--rd-table-line);
+  background:var(--background) !important;
+}
+:root:not([data-theme="dark"]) .wiki-app:not([data-palette="0"]) .rd-outline {
+  border-color:var(--rd-table-line) !important;
+}
+
+/* Forest header. Leave search results and open dropdowns on their light surfaces. */
+:root:not([data-theme="dark"]) .wiki-app:is(:not([data-palette]),[data-palette="E"]) .wiki-site-header :is(nav > *,button[aria-haspopup=dialog],button[aria-label="검색 닫기"]) {
+  color:#f4fcf5;
+}
+:root:not([data-theme="dark"]) .wiki-app:is(:not([data-palette]),[data-palette="E"]) .wiki-site-header :is(nav > :is(:hover,[aria-current]),button[aria-controls="wiki-category-drawer"][aria-expanded=true]) {
+  background:#ffffff21;
+}
+:root:not([data-theme="dark"]) .wiki-app:is(:not([data-palette]),[data-palette="E"]) .wiki-site-header nav [aria-disabled=true] { opacity:.72; }
+:root:not([data-theme="dark"]) .wiki-app:is(:not([data-palette]),[data-palette="E"]) .wiki-site-header :is(summary,.theme:hover,button[aria-label="검색 열기"]:hover) {
+  color:#184331; background:#f4faf1; border-color:transparent;
+}
+
+/* Keep the strong heading fill local to tables, independent of guide cards. */
+:root:not([data-theme="dark"]) .wiki-app:not([data-palette="0"]) .rdwiki-table-block {
+  --rd-header-bg:var(--rd-table-heading);
+  --rdwiki-table-surface:var(--rd-table-paper);
+  --rdwiki-table-border:var(--rd-table-line);
+  --rdwiki-table-header:var(--rd-table-heading);
+}
+:root:not([data-theme="dark"]) .wiki-app:not([data-palette="0"]) .rdwiki-table-block
+  :is(tr:first-child > td,td[colspan]:not([colspan="1"]):only-child):not([style*="background"]) {
+  color:var(--rd-table-ink);
+  background-color:var(--rd-table-heading);
+}
+:root:not([data-theme="dark"]) .wiki-app:not([data-palette="0"]) .rdwiki-table-block
+  :is(tr:first-child > td,td[colspan]:not([colspan="1"]):only-child):not([style*="background"]) :is(p[data-wiki-text],[data-default-cell-fill]) {
+  color:var(--rd-table-ink) !important;
+}
+:root:not([data-theme="dark"]) .wiki-app:not([data-palette="0"]) .rdwiki-table-block
+  :is(tr:first-child > td,td[colspan]:not([colspan="1"]):only-child):not([style*="background"]) [data-wiki-inline="link"] {
+  color:var(--rd-table-ink) !important;
+  text-decoration:underline !important;
+  text-underline-offset:3px;
+}
+:root:not([data-theme="dark"]) .wiki-app:not([data-palette="0"]) table[aria-label="아이템 시세"] {
+  --price-surface:var(--rd-table-paper);
+  background:var(--rd-table-paper);
+}
+:root:not([data-theme="dark"]) .wiki-app:not([data-palette="0"]) table[aria-label="아이템 시세"] thead th {
+  background:var(--rd-table-heading); color:var(--rd-table-ink);
+}
+
+/* Sage paper and white lettering on the deep green column headings. */
+:root:not([data-theme="dark"]) .wiki-app:is(:not([data-palette]),[data-palette="C"]) {
+  --rd-table-ink:#fff;
+}
+:root:not([data-theme="dark"]) .wiki-app:is(:not([data-palette]),[data-palette="C"]) .info-box:is(.info-box--lime,.info-box--tip) {
+  --info-box-background:#fbfff7; --info-box-border:#bad6b6;
+}
+:root:not([data-theme="dark"]) .wiki-app:is(:not([data-palette]),[data-palette="C"]) .rd-comparison > div { background:#f8fcf6; }

@@ -10,6 +10,7 @@ const samples = [
   ['C', '세이지', '연녹색 본문과 짙은 녹색 표 머리글'],
   ['D', '연두', '연두색 헤더와 흰 본문'],
   ['E', '숲', '짙은 숲색 헤더와 밝은 회백색 본문'],
+  ['F', '숲·세이지', '숲색 헤더와 세이지 본문·표'],
 ] as const;
 
 // The preview is opt-in. Never persist a trial palette as a user's theme.
@@ -20,7 +21,7 @@ export default function PalettePreview({children}:{children:React.ReactNode}) {
     const key = new URLSearchParams(window.location.search).get('palette')?.toUpperCase();
     if (samples.some(([code])=>code===key)) setChoice(key);
   },[]);
-  return <div className="wiki-app" data-palette={choice === '0' ? undefined : choice}>
+  return <div className="wiki-app" data-palette={choice === 'F' ? undefined : choice}>
     {children}
     {choice && <aside aria-label="배경색 비교" className="rd-palette" data-compact={compact}>
       <div role="group" aria-label="색상 시안">

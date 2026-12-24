@@ -20,64 +20,12 @@
   --sample-top:#1b4136; --sample-paper:#f6f8f5; --sample-edge:#d8e2da;
   --sample-head:#deebe2; --sample-row:#fff; --sample-title:#f6faf7;
 }
-:root:not([data-theme="dark"]) .wiki-app[data-palette] {
-  --header-bg:var(--sample-top);
-  --background:var(--sample-paper);
-  --rd-header-bg:var(--sample-head);
-  --rd-table-line:var(--sample-edge);
-  --sample-ink:var(--sample-head-text,#214f37);
-}
-:root:not([data-theme="dark"]) .wiki-app[data-palette] .wiki-site-header {
-  background:var(--sample-top); border-bottom-color:var(--sample-edge);
-}
-:root:not([data-theme="dark"]) .wiki-app[data-palette] :is(#wiki-scroll-root, .wiki-sidebar-desktop, .wiki-toc-sidebar-desktop, .wiki-content) {
-  --wiki-chrome-panel:#fff;
-  --wiki-chrome-panel-soft:var(--sample-title);
-  --wiki-chrome-border:var(--sample-edge);
-  background:var(--sample-paper) !important;
-}
-:root:not([data-theme="dark"]) .wiki-app[data-palette] .rd-outline {
-  border-color:var(--sample-edge) !important;
-}
-:root:not([data-theme="dark"]) .wiki-app[data-palette] .rdwiki-table-block {
-  --rdwiki-table-surface:var(--sample-row); --rdwiki-table-border:var(--sample-edge);
-  --rdwiki-table-header:var(--sample-head);
-}
-:root:not([data-theme="dark"]) .wiki-app[data-palette] .rdwiki-table-block tbody > tr:first-child > td,
-:root:not([data-theme="dark"]) .wiki-app[data-palette] .rdwiki-table-block tbody > tr > td[colspan]:not([colspan="1"]):only-child {
-  color:var(--sample-ink);
-}
-:root:not([data-theme="dark"]) .wiki-app[data-palette] .rdwiki-table-block :is(tr:first-child > td,td[colspan]:not([colspan="1"]):only-child):not([style*="background"]) :is(p[data-wiki-text],[data-default-cell-fill]) {
-  color:var(--sample-ink) !important;
-}
-:root:not([data-theme="dark"]) .wiki-app[data-palette] table[aria-label="아이템 시세"] {
-  --price-surface:var(--sample-row);
-  background:var(--sample-row);
-}
-:root:not([data-theme="dark"]) .wiki-app[data-palette] table[aria-label="아이템 시세"] thead th {
-  background:var(--sample-head); color:var(--sample-ink);
-}
-:root:not([data-theme="dark"]) .wiki-app[data-palette="E"] .wiki-site-header :is(nav > *,button[aria-haspopup=dialog],button[aria-label="검색 닫기"]) {
-  color:#f4fcf5;
-}
-:root:not([data-theme="dark"]) .wiki-app[data-palette="E"] .wiki-site-header nav > :is(:hover,[aria-current]) {
-  background:#ffffff21;
+[data-swatch="F"] {
+  --sample-top:#1b4136; --sample-paper:#edf4e9; --sample-head:#356449;
 }
 :root:not([data-theme="dark"]) .wiki-app[data-palette="D"] .wiki-site-header nav > :is(:hover,[aria-current]) {
   background:#fff9;
 }
-/* Preserve author fills, and do not lose the column title when hovering a section header. */
-:root:not([data-theme="dark"]) .wiki-app[data-palette="C"] .rdwiki-table-block tbody > tr > td[style*="background"] { color:var(--foreground); }
-:root:not([data-theme="dark"]) .wiki-app[data-palette="C"] .rdwiki-table-block tbody > tr:hover > td[colspan]:not([colspan="1"]):only-child {
-  background-color:var(--sample-head);
-}
-:root:not([data-theme="dark"]) .wiki-app[data-palette="C"] .info-box:is(.info-box--lime,.info-box--tip) {
-  --info-box-background:#fbfff7; --info-box-border:#bad6b6;
-}
-:root:not([data-theme="dark"]) .wiki-app[data-palette="E"] .wiki-site-header summary {
-  background:#f4faf1; color:#184331; border-color:transparent;
-}
-:root:not([data-theme="dark"]) .wiki-app[data-palette="E"] .wiki-site-header nav [aria-disabled=true] { opacity:.72; }
 .rd-palette {
   position:fixed; left:50%; transform:translateX(-50%); bottom:max(18px,env(safe-area-inset-bottom));
   display:flex; gap:6px; align-items:center; width:max-content; max-width:98vw; padding:6px; z-index:925;
@@ -99,10 +47,10 @@
 .rd-palette small, .rd-palette[data-compact=true] [role=group],
 :root[data-theme="dark"] .rd-palette [role=group] { display:none; }
 :root[data-theme="dark"] .rd-palette[data-compact=false] small { display:block; padding-left:10px; }
-@media(max-width:760px) {
+@media(max-width:860px) {
   .rd-palette { bottom:max(10px,env(safe-area-inset-bottom)); gap:1px; padding:4px; }
   .rd-palette button span { display:none; }
   .rd-palette button { min-width:36px; padding:8px 5px; }
   .rd-palette [role=group] { gap:2px; }
 }
-@media(max-width:365px) { .rd-palette i { display:none; } }
+@media(max-width:406px) { .rd-palette i { display:none; } }

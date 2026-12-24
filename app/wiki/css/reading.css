@@ -1,4 +1,5 @@
 @import './guide.css';
+@import './documentPalette.css';
 @import 'pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css';
 
 .wiki-content-body [data-wiki-text="body"], .rd-guide, .rd-outline, #editor-toolbar {
