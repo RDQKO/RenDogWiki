@@ -29,12 +29,10 @@
 
 /* ?rows=… uses the current forest header and sage page for every sample.
    Change the inherited fill so custom cell colours and heading styles survive. */
+:is([data-rows="0"],[data-row-swatch="0"]) { --sample-row:#fff; }
 :is([data-rows="A"],[data-row-swatch="A"]) { --sample-row:#f5f9f0; }
 :is([data-rows="B"],[data-row-swatch="B"]) { --sample-row:#f7faf4; --sample-alt:#e3efde; }
 :is([data-rows="C"],[data-row-swatch="C"]) { --sample-row:var(--background); }
-:root:not([data-theme="dark"]) .wiki-app[data-rows]:not([data-rows="0"]) .rdwiki-table-block {
-  --rd-row-hover:#d7e9d5;
-}
 /* The first row of a wiki table is its header. Price tables have a separate thead. */
 :root:not([data-theme="dark"]) .wiki-app[data-rows="B"] .rdwiki-table-block tbody > tr:nth-child(2n+3) {
   --rdwiki-table-surface:var(--sample-alt);
