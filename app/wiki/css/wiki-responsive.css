@@ -1,5 +1,5 @@
 /* Keep the reading column useful before switching to compact navigation. */
-@media (max-width: 1679px) {
+@media (max-width: 1439px) {
   .wiki-sidebar-desktop { display: none; }
   #wiki-scroll-root .wiki-content { padding-inline: clamp(24px, 3vw, 40px); }
 }

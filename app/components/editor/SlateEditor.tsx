@@ -18,6 +18,7 @@ import isHotkey from 'is-hotkey';
 
 import { Toolbar } from './Toolbar';
 import Leaf from './Leaf';
+import { withGuides, selectedBlocks, pasteIntoInfoBox } from './helpers/guide';
 import { withCollapsible } from './helpers/collapsible';
 import ElementRenderer from './Element';
 import TableOfContents from './TableOfContents';
@@ -25,6 +26,7 @@ import { extractHeadings } from './helpers/extractHeadings';
 import type { CustomElement } from '@/types/slate';
 import ImageSelectModal from '@/components/image/ImageSelectModal';
 import '@/wiki/css/editor.css';
+import '@/wiki/css/reading.css';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faImage } from '@fortawesome/free-solid-svg-icons';
 import TableContextMenu from './TableContextMenu';
@@ -63,6 +65,7 @@ const EMPTY_INITIAL_VALUE: Descendant[] = [{ type: 'paragraph', children: [{ tex
 type Props = {
   initialDoc: DocState | null;
   isMain?: boolean;
+  onPreview?: (content: Descendant[]) => void;
 };
 
 type FootnoteEditState = {
@@ -81,6 +84,7 @@ const AUTO_DRAFT_DELAY_MS = 2500;
 
 // 커서 진입 불가 블럭
 const VOID_BLOCK_TYPES = new Set([
+  'guide-comparison',
   'image',
   'divider',
   'price-table-card',
@@ -111,6 +115,7 @@ function withWeaponBlocks(editor: Editor): Editor {
         SlateElement.isElement(n) &&
         ((n as any).type === 'banner-card-row' ||
           (n as any).type === 'weapon-card' ||
+          (n as any).type === 'guide-comparison' ||
           (n as any).type === 'price-table-card' ||
           (n as any).type === 'quest-embed' ||
           (n as any).type === 'npc-embed' ||
@@ -177,6 +182,7 @@ function withWeaponBlocks(editor: Editor): Editor {
 export default function SlateEditor({
   initialDoc,
   isMain = false,
+  onPreview,
 }: Props) {
   if (!initialDoc) return <div>잘못된 접근입니다.</div>;
 
@@ -184,6 +190,7 @@ export default function SlateEditor({
     <SlateEditorContent
       initialDoc={initialDoc}
       isMain={isMain}
+      onPreview={onPreview}
     />
   );
 }
@@ -191,9 +198,11 @@ export default function SlateEditor({
 function SlateEditorContent({
   initialDoc,
   isMain = false,
+  onPreview,
 }: {
   initialDoc: DocState;
   isMain?: boolean;
+  onPreview?: (content: Descendant[]) => void;
 }) {
   // ── 개발 중 스크롤 로깅(원하면 삭제) ──────────────────────────
   useEffect(() => {
@@ -297,38 +306,7 @@ function SlateEditorContent({
       withCollapsible(withCustomInline(withHistory(withReact(createEditor()))))
     );
 
-    const { normalizeNode } = e;
-    e.normalizeNode = ([node, path]) => {
-      if (SlateElement.isElement(node) && node.type === 'info-box') {
-        // 1) children이 비어있으면 최소 텍스트 1개 보장
-        if (!node.children || node.children.length === 0) {
-          Transforms.insertNodes(e, { text: '' } as any, { at: [...path, 0] });
-          return;
-        }
-
-        // 2) ✅ info-box 안에 element(예: inline-image)가 있으면 "합치기(merge)" 금지
-        const hasElementChild = node.children.some((ch: any) =>
-          SlateElement.isElement(ch)
-        );
-
-        // 3) 텍스트만 있을 때에만 기존처럼 여러 텍스트를 1개로 합침
-        if (!hasElementChild) {
-          const text = Node.string(node);
-          if (text === '') return;
-
-          if (node.children.length > 1) {
-            const merged = { ...node, children: [{ text }] };
-            Transforms.removeNodes(e, { at: path });
-            Transforms.insertNodes(e, merged as any, { at: path });
-            return;
-          }
-        }
-      }
-
-      normalizeNode([node, path]);
-    };
-
-    return e;
+    return withGuides(e);
   }, []);
 
   // ✅ FIX: 안전한 Path 체크/셀렉트 헬퍼 (드래그 삭제로 path가 날아가면 여기서 방어)
@@ -424,9 +402,10 @@ function SlateEditorContent({
   }, []);
 
   const draftSessionKey = useMemo(() => {
+    if(onPreview)return '';
     if (typeof window === 'undefined') return '';
     return `rdwiki:auto-draft:session:${window.location.pathname}${window.location.search}`;
-  }, []);
+  }, [onPreview]);
 
   const draftDocKey = useMemo(() => {
     if (typeof window === 'undefined') return '';
@@ -754,6 +733,7 @@ function SlateEditorContent({
   const pendingSaveRef = useRef<DocumentSaveAttempt | null>(null);
   const [saving, setSaving] = useState(false);
   const handleSave = async () => {
+    if (onPreview) { onPreview(editor.children); return; }
     if (saveInFlightRef.current) return;
     const titleTrim = String(doc.title ?? '').trim();
     if (!titleTrim) { alert('문서 제목을 입력해주세요.'); return; }
@@ -836,7 +816,19 @@ function SlateEditorContent({
     }
 
     // 2) 한 셀 안의 일반 드래그 선택도 table-cell 블록을 제외한다.
-    if (!isSelectionInsideTable()) return;
+    if (!isSelectionInsideTable()) {
+      if (e.type !== 'copy') return;
+      const blocks = selectedBlocks(editor);
+      if (!blocks.length) return;
+      const fragment = window.btoa(encodeURIComponent(JSON.stringify(blocks)));
+      const plainText = blocks.map(node=>Node.string(node)).join('\n');
+      const container = document.createElement('div');
+      container.dataset.slateFragment = fragment;
+      container.textContent = plainText;
+      setTableClipboardData(e.clipboardData,{plainText,html:container.outerHTML,slateFragment:fragment});
+      e.preventDefault();
+      return;
+    }
 
     const { selection } = editor;
     if (!selection) return;
@@ -857,6 +849,11 @@ function SlateEditorContent({
   }, [editor, isSelectionInsideTable]);
 
   const onPasteTableSafe = useCallback((e: React.ClipboardEvent) => {
+    if (pasteIntoInfoBox(editor, e.clipboardData.getData('text/plain'))) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
     if (!isSelectionInsideTable()) return;
 
     // ✅ 1) Slate fragment가 있으면 "그대로 통과" (inline-image 포함 복원됨)
@@ -1255,9 +1252,9 @@ function SlateEditorContent({
             </div>
 
             {/* 저장 */}
-            <button className="meta-save" onClick={handleSave} disabled={saving} aria-busy={saving}>{saving ? '저장 중...' : '저장'}</button>
+            <button className="meta-save" onClick={handleSave} disabled={saving} aria-busy={saving}>{onPreview ? '읽기 미리보기' : saving ? '저장 중...' : '저장'}</button>
 
-            <div className="meta-drafts">
+            {!onPreview && <div className="meta-drafts">
               <div className="meta-drafts-title">
                 자동 임시 저장
               </div>
@@ -1284,7 +1281,7 @@ function SlateEditorContent({
                   );
                 })}
               </div>
-            </div>
+            </div>}
           </div>
         </div>
 

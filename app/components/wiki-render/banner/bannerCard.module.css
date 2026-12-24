@@ -7,14 +7,14 @@ a.card:focus-visible { outline: 3px solid #79ab65; outline-offset: 3px; }
 .accented { --banner-bg: var(--banner-light-background); --banner-text: var(--banner-light-text); --banner-muted: var(--banner-light-muted); --banner-border: var(--banner-light-border); --banner-badge: var(--banner-light-badge); --banner-badge-text: var(--banner-light-badgeText); }
 .featured { min-height: 132px; padding: 18px 24px; }
 .art { position: absolute; inset: 0 0 0 auto; width: 65%; z-index: 0; overflow: hidden; border-radius: 0 16px 16px 0; pointer-events: none; mask-image: linear-gradient(90deg, transparent, #0003 17%, black 48%); }
-.featured .art { width: 60%; }
+.featured .art { width: 100%; mask-image: linear-gradient(90deg,transparent 4%,#0001 22%,#000b 57%,#000 83%); }
 .art img { display: block; width: 100%; height: 100%; object-fit: cover; image-rendering: auto; border-radius: inherit; }
 .headline { position: relative; z-index: 1; display: flex; align-items: center; gap: 12px; min-width: 0; max-width: 90%; }
 .icon { display: block; flex: 0 0 48px; width: 48px; height: 48px; object-fit: contain; image-rendering: pixelated; }
-.featured .icon { width: 55px; height: 55px; flex-basis: 55px; }
+.featured .icon { width: 62px; height: 62px; flex-basis: 62px; }
 .copy { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
 .title { display: block; color: var(--banner-text); font-family: 'NanumSquareNeo', system-ui, sans-serif; font-size: 26px; font-weight: 900; line-height: 1.3; letter-spacing: -.7px; overflow-wrap: anywhere; }
-.featured .title { font-size: 31px; }
+.featured .title { font-size: 34px; }
 .subtitle { display: block; margin-top: 4px; color: var(--banner-muted); font-size: 15px; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
 .featured .subtitle { font-size: 16px; }
 .badge { display: block; margin: 0 0 7px; padding: 4px 10px; border-radius: 4px; background: var(--banner-badge); color: var(--banner-badge-text); font-size: 13px; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
@@ -41,3 +41,8 @@ a.card:focus-visible { outline: 3px solid #79ab65; outline-offset: 3px; }
   .badge { margin-bottom: 5px; padding: 3px 7px; font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  .art img { transition: transform .24s ease-out; transform-origin: 75% 50%; }
+  a.card:is(:hover,:focus-visible) .art img { transform: scale(1.065); }
+}

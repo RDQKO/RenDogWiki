@@ -2876,6 +2876,7 @@ export default function WikiPageInner({ user: initialUser }: Props) {
                   <div className="wiki-read-mobile-scope">
                     <WikiReadRenderer
                       key={selectedDocId}
+                      documentId={selectedDocId}
                       content={docContent}
                       readOnly
                       onWikiRefClick={handleWikiRefClick}

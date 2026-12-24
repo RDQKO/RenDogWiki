@@ -37,8 +37,9 @@ function toHeadingIdFromText(text: string): string {
   return `heading-${slug}`;
 }
 
-export function extractHeadings(value: Descendant[]): Heading[] {
+export function extractHeadings(value: Descendant[], targets?: WeakMap<object, string>): Heading[] {
   const result: Heading[] = [];
+  let tab = 0;
 
   const counts = new Map<string, number>();
 
@@ -46,6 +47,11 @@ export function extractHeadings(value: Descendant[]): Heading[] {
     for (const node of nodes) {
       if (!SlateElement.isElement(node)) continue;
 
+      if (node.type === 'guide-tab') {
+        const id = 'rd-tab-' + tab++;
+        targets?.set(node, id);
+        if (!node.originalHeading || node.children[0]?.type !== 'heading-two') result.push({ id, domId: id, occ: 0, level: 2, text: node.title || '탭', icon: node.icon || '' });
+      }
       if (
         node.type === "heading-one" ||
         node.type === "heading-two" ||
@@ -67,6 +73,7 @@ export function extractHeadings(value: Descendant[]): Heading[] {
         // ✅ DOM에 붙일 고유 id
         const domId = `${id}--${occ}`;
 
+        targets?.set(node, domId);
         const icon = String((node as any).icon ?? ""); // ✅ 항상 string
 
         result.push({ id, domId, occ, level, text, icon });

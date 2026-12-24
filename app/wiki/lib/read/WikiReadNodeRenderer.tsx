@@ -1,4 +1,5 @@
 import React from 'react';
+import GuideReader, { GuideBody } from '@/components/wiki-render/GuideReader';
 import BannerCardRow from '@/components/wiki-render/banner/BannerCardRow';
 import CollapsibleBlock from '@/components/wiki-render/collapsible/CollapsibleBlock';
 import { Text } from 'slate';
@@ -28,6 +29,8 @@ import {
   ImageReadAdapter,
   VideoReadAdapter,
 } from './MediaReadAdapter';
+import { mergePriceRows } from '@/components/wiki-render/price-table/priceGroups';
+import { Comparison, CommandText } from '@/components/wiki-render/GuideExtras';
 import PriceTableReadAdapter from './PriceTableReadAdapter';
 import {
   TableCellReadAdapter,
@@ -53,7 +56,8 @@ function renderReadLeaf(
       leaf={node}
       env={env}
     >
-      {String(node?.text ?? '')}
+      {env?.commandText && typeof node.text === 'string' && node.text.includes('/') ?
+        <CommandText text={node.text}/> : String(node?.text ?? '')}
     </LeafRenderer>
   );
 }
@@ -69,25 +73,41 @@ export function renderReadNode(
     return renderReadLeaf(node, key, env);
   }
 
-  const children = node.children?.map(
+  const panelId = node.type === 'guide-tab' ? ctx?.targets.get(node) : undefined;
+
+  // Table cells render descendants with their own table environment.
+  const childNodes = node.type === 'guide-tab' || node.type === 'guide-step'
+    ? mergePriceRows(node.children ?? []) : node.children;
+  const children = ['table-cell','info-box','heading-one','heading-two','heading-three'].includes(node.type) ? null : childNodes?.map(
     (child: any, index: number) =>
       renderReadNode(
         child,
-        key ? `${key}-${index}` : index,
+        key != null ? `${key}-${index}` : index,
         ctx,
         handlers,
-        env,
+        node.type === 'paragraph' ? {...env, commandText: true} : env,
       ),
   );
 
   switch (node.type) {
+    case 'guide-tabs':
+    case 'guide-steps':
+      return <GuideReader key={key} group={node}
+        renderCell={(cell, i) => renderReadNode(cell, i, undefined, handlers, env)}>
+        {children}
+      </GuideReader>;
+    case 'guide-tab':
+    case 'guide-step':
+      return <GuideBody key={key} id={panelId} panel={node}>{children}</GuideBody>;
+    case 'guide-comparison':
+      return <Comparison key={key} value={node}/>;
     case 'banner-card-row':
       return <BannerCardRow key={key} value={node} onWikiNavigate={env?.onWikiNavigate} />;
     case 'collapsible':
-      return <CollapsibleBlock title={node.title} defaultOpen={node.defaultOpen !== false}>{children}</CollapsibleBlock>;
+      return <CollapsibleBlock key={key} title={node.title} defaultOpen={node.defaultOpen !== false}>{children}</CollapsibleBlock>;
     case 'paragraph': {
       return (
-        <ParagraphReadAdapter
+        <ParagraphReadAdapter key={key}
           node={node}
           env={env}
         >
@@ -100,7 +120,7 @@ export function renderReadNode(
     case 'heading-two':
     case 'heading-three': {
       return (
-        <HeadingReadAdapter
+        <HeadingReadAdapter key={key}
           node={node}
           keyProp={key}
           ctx={ctx}
@@ -113,7 +133,7 @@ export function renderReadNode(
 
     case 'link': {
       return (
-        <InlineLinkReadAdapter
+        <InlineLinkReadAdapter key={key}
           node={node}
           onWikiNavigate={env?.onWikiNavigate}
         >
@@ -123,12 +143,12 @@ export function renderReadNode(
     }
 
     case 'divider': {
-      return <DividerReadAdapter node={node} />;
+      return <DividerReadAdapter key={key} node={node} />;
     }
 
     case 'link-block': {
       return (
-        <LinkBlockReadAdapter
+        <LinkBlockReadAdapter key={key}
           node={node}
           env={env}
         >
@@ -139,7 +159,7 @@ export function renderReadNode(
 
     case 'link-block-row': {
       return (
-        <LinkBlockRowReadAdapter
+        <LinkBlockRowReadAdapter key={key}
           node={node}
           keyProp={key}
           ctx={ctx}
@@ -152,7 +172,7 @@ export function renderReadNode(
 
     case 'info-box': {
       return (
-        <InfoBoxReadAdapter
+        <InfoBoxReadAdapter key={key}
           node={node}
           keyProp={key}
           ctx={ctx}
@@ -164,20 +184,20 @@ export function renderReadNode(
     }
 
     case 'image': {
-      return <ImageReadAdapter node={node} />;
+      return <ImageReadAdapter key={key} node={node} />;
     }
 
     case 'video': {
-      return <VideoReadAdapter node={node} />;
+      return <VideoReadAdapter key={key} node={node} />;
     }
 
     case 'inline-image': {
-      return <InlineImageReadAdapter node={node} />;
+      return <InlineImageReadAdapter key={key} node={node} />;
     }
 
     case 'inline-mark': {
       return (
-        <InlineMarkReadAdapter node={node}>
+        <InlineMarkReadAdapter key={key} node={node}>
           {children}
         </InlineMarkReadAdapter>
       );
@@ -185,14 +205,14 @@ export function renderReadNode(
 
     case 'footnote': {
       return (
-        <FootnoteReadAdapter
+        <FootnoteReadAdapter key={key}
           node={node}
         />
       );
     }
 
     case 'price-table-card': {
-      return <PriceTableReadAdapter node={node} />;
+      return <PriceTableReadAdapter key={key} node={node} />;
     }
 
     case 'weapon-card': {
@@ -209,7 +229,7 @@ export function renderReadNode(
 
     case 'table': {
       return (
-        <TableReadAdapter node={node}>
+        <TableReadAdapter key={key} node={node}>
           {children}
         </TableReadAdapter>
       );
@@ -217,7 +237,7 @@ export function renderReadNode(
 
     case 'table-row': {
       return (
-        <TableRowReadAdapter>
+        <TableRowReadAdapter key={key}>
           {children}
         </TableRowReadAdapter>
       );
@@ -225,7 +245,7 @@ export function renderReadNode(
 
     case 'table-cell': {
       return (
-        <TableCellReadAdapter
+        <TableCellReadAdapter key={key}
           node={node}
           keyProp={key}
           ctx={ctx}
@@ -238,7 +258,7 @@ export function renderReadNode(
 
     case 'wiki-ref': {
       return (
-        <WikiRefReadAdapter
+        <WikiRefReadAdapter key={key}
           node={node}
           handlers={handlers}
         >

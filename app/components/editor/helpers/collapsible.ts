@@ -35,7 +35,7 @@ export function wrapInCollapsible(editor: Editor, selection: Range | null, optio
     // Wrap sibling blocks in the nearest block container, never table rows/cells themselves.
     while (parent.length) {
       const node = Node.get(editor, parent);
-      if (Element.isElement(node) && (node.type === 'collapsible' || node.type === 'table-cell')) break;
+      if (Element.isElement(node) && (node.type === 'collapsible' || node.type === 'table-cell' || node.type === 'guide-tab' || node.type === 'guide-step')) break;
       parent = Path.parent(parent);
     }
     const depth = parent.length + 1;

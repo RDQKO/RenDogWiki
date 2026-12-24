@@ -13,6 +13,7 @@ import React, {
   useEffect,
   useId,
   useState,
+  useSyncExternalStore,
 } from 'react';
 
 import {
@@ -20,6 +21,7 @@ import {
 } from '@lib/cdn';
 
 import NpcPictureSlider from './NpcPictureSlider';
+import QuestDetailModal from './QuestDetailModal';
 
 import '@/wiki/css/wiki-detail-modal.css';
 import '@/wiki/css/document-components/quest-detail-modal.css';
@@ -66,6 +68,18 @@ function isRemoteImage(
   );
 }
 
+const mobileQuery = '(max-width: 768px)';
+
+function subscribeToViewport(onChange: () => void) {
+  const viewport = window.matchMedia(mobileQuery);
+  viewport.addEventListener('change', onChange);
+  return () => viewport.removeEventListener('change', onChange);
+}
+
+function isMobileViewport() {
+  return window.matchMedia(mobileQuery).matches;
+}
+
 export default function NpcDetailModal({
   npc,
   onClose,
@@ -83,7 +97,11 @@ export default function NpcDetailModal({
   const isQuest =
     mode === 'quest';
 
+  const isMobile = useSyncExternalStore(subscribeToViewport, isMobileViewport, () => false);
+  const showMobileQuest = isQuest && isMobile;
+
   useEffect(() => {
+    if (showMobileQuest) return;
     document.body.classList.add(
       'rd-modal-open',
     );
@@ -111,7 +129,18 @@ export default function NpcDetailModal({
         handleKeyDown,
       );
     };
-  }, [onClose]);
+  }, [onClose, showMobileQuest]);
+
+  if (showMobileQuest) {
+    return (
+      <QuestDetailModal
+        key={npc.id}
+        npc={npc}
+        village={resolvedVillage}
+        onClose={onClose}
+      />
+    );
+  }
 
   const rewards =
     Array.isArray(npc.rewards)
@@ -401,7 +430,7 @@ export default function NpcDetailModal({
         <button
           type="button"
           className="npc-modal-close-btn"
-          aria-label="퀘스트 상세 정보 닫기"
+          aria-label={isQuest ? '퀘스트 상세 정보 닫기' : 'NPC 상세 정보 닫기'}
           onClick={onClose}
         >
           <svg

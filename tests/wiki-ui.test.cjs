@@ -110,6 +110,22 @@ function button(text) { return [...document.querySelectorAll('button')].find(el 
 function drop(target, files) { const event = new Event('drop', { bubbles: true, cancelable: true }); Object.defineProperty(event, 'dataTransfer', { value: { files } }); target.dispatchEvent(event); }
 after(async () => { await cleanup(); dom.window.close(); });
 
+test('the reader reserves compact paragraph spacing for blank text only', () => {
+  const { renderReadNode } = load('app/wiki/lib/read/WikiReadNodeRenderer.tsx');
+  const { compactReadContent } = load('app/wiki/lib/readRendererUtils.ts');
+  const render = text => renderToString(renderReadNode({ type: 'paragraph', children: [{ text }] }));
+  const command = render('서버에서 [/충전] 명령어를 통해 직접 캐시를 충전할 수 있습니다.');
+  assert.match(command, /class="rd-chat-command"/);
+  assert.doesNotMatch(command, /data-wiki-empty/);
+  assert.doesNotMatch(render('구매/판매'), /data-wiki-empty/);
+  assert.match(render(' \u200B '), /data-wiki-empty="true"/);
+
+  const icon = { type: 'inline-image', url: '/images/item.png', children: [{ text: '' }] };
+  const imageOnly = { type: 'paragraph', children: [{ text: '' }, icon, { text: '' }] };
+  const link = { type: 'link-block', children: [{ text: '관련 글' }] };
+  assert.equal(compactReadContent([link, imageOnly, link])[1], imageOnly);
+});
+
 test('legacy reader URLs become ID-only and the title offers only link copy, preserving heading targets', async () => {
   await cleanup();
   window.history.replaceState({}, '', '/wiki?path=34&title=미니보스&mode=마인팜');

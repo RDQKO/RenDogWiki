@@ -70,14 +70,14 @@ function HeadingIcon({
   level: HeadingLevel;
   onIconClick?: () => void;
 }) {
-  const [imageFailed, setImageFailed] = React.useState(false);
+  const [failedIcon, setFailedIcon] = React.useState('');
 
   const safeIcon = String(icon ?? '').trim();
 
-  if (!safeIcon) return null;
+  if (!safeIcon || (failedIcon === safeIcon && mode === 'read')) return null;
 
   const shouldRenderAsImage =
-    looksLikeImageIcon(safeIcon) && !imageFailed;
+    looksLikeImageIcon(safeIcon) && failedIcon !== safeIcon;
 
   const canEditIcon = mode === 'edit' && Boolean(onIconClick);
   const imageRequestSize = getImageRequestSize(level);
@@ -116,12 +116,12 @@ function HeadingIcon({
           alt=""
           width={imageRequestSize}
           height={imageRequestSize}
-          onError={() => setImageFailed(true)}
+          onError={() => setFailedIcon(safeIcon)}
           className="wiki-heading-icon-image"
         />
       ) : (
         <span className="wiki-heading-icon-text">
-          {safeIcon}
+          {failedIcon === safeIcon ? (canEditIcon ? '＋' : null) : safeIcon}
         </span>
       )}
     </span>

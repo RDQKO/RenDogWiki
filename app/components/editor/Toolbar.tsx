@@ -8,6 +8,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useSlate, ReactEditor } from 'slate-react';
 import { Editor, Range, Transforms, Element as SlateElement } from 'slate';
 
+import { ComparisonButton } from './ComparisonEditor';
+import { GuideButtons } from './GuideEditor';
 import CollapsibleInsertControl from './CollapsibleInsertControl';
 import BannerCardInsertControl from './BannerCardInsertControl';
 import MarkButton from './MarkButton';
@@ -34,9 +36,9 @@ import CustomColorDropdown from './CustomColorDropdown';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faHeading, faFillDrip, faPalette, faTextHeight, faLink,
-  faImage, faDollarSign, faFont, faTable,
+  faImage, faCoins, faFont, faTable, faShieldHalved, faAlignCenter,
   faAlignLeft, faMinus, faBold, faItalic, faUnderline, faStrikethrough,
-  faGripLinesVertical, faIcons, faPhotoFilm,
+  faIndent, faIcons, faPhotoFilm,
 } from '@fortawesome/free-solid-svg-icons';
 import HeadingIconSelectModal from './HeadingIconSelectModal';
 import { insertInlineImage } from './helpers/insertInlineImage';
@@ -549,7 +551,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
 
         return (
           <DropdownButton
-            label={<FontAwesomeIcon icon={faImage} />}
+            label={<FontAwesomeIcon icon={faAlignCenter} />}
             items={IMAGE_ALIGNMENTS.map((alignment) => alignment.label)}
             selectionRef={selectionRef}
             dropdownId="image-align"
@@ -683,7 +685,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
         }}
         title="왼쪽 라인 들여쓰기 토글"
       >
-        <FontAwesomeIcon icon={faGripLinesVertical} />
+        <FontAwesomeIcon icon={faIndent} />
       </button>
 
       <DropdownButton
@@ -740,7 +742,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           setShowPriceTableInsertModal(true);
         }}
       >
-        <FontAwesomeIcon icon={faDollarSign} />
+        <FontAwesomeIcon icon={faCoins} />
       </button>
 
       <PriceTableInsertModal
@@ -792,10 +794,12 @@ export const Toolbar: React.FC<ToolbarProps> = ({
           insertWeaponInfo(editor);
         }}
       >
-        <FontAwesomeIcon icon={faFont} />
+        <FontAwesomeIcon icon={faShieldHalved} />
       </button>
 
       <BannerCardInsertControl editor={editor} selectionRef={selectionRef} />
+      <GuideButtons editor={editor} selectionRef={selectionRef} />
+      <ComparisonButton editor={editor} selectionRef={selectionRef} />
       <CollapsibleInsertControl editor={editor} selectionRef={selectionRef} />
 
       <TablePicker

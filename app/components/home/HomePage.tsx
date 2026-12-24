@@ -12,6 +12,7 @@ import NpcDetailModal, { type Npc } from '@/components/wiki/NpcDetailModal';
 import { normalizeNpcPayload } from './homeNpcDetails';
 import { categoryImages, sceneryImages } from './homeImages';
 import HomeAtmosphere from './HomeAtmosphere';
+import '@/wiki/css/readerTheme.css';
 import styles from './home.module.css';
 
 const scenery = Object.fromEntries(Object.entries(sceneryImages).map(([key, image]) => [
@@ -54,7 +55,7 @@ export default function HomePage() {
     finally { if (!controller.signal.aborted) setNpcLoading(false); }
   }, []);
 
-  return <div className={styles.page} style={scenery}>
+  return <div className={`rd-home ${styles.page}`} style={scenery}>
     <WikiHeader user={user} onQuestNpcClick={openNpc} />
     <HomeAtmosphere />
     <aside className={`${styles.rail} ${styles.leftRail}`} aria-hidden="true" data-home-rail="left" />
@@ -71,7 +72,7 @@ export default function HomePage() {
       </section>
       <section className={styles.categories} aria-labelledby="home-categories-title">
         <div className={styles.sectionHeading}>
-          <h2 id="home-categories-title"><svg viewBox="0 0 20 20" width="19" height="19" aria-hidden="true"><path fill="#72a954" d="M1 1h7v7H1Zm11 0h7v7h-7ZM1 12h7v7H1Zm11 0h7v7h-7Z" /></svg>카테고리 바로가기</h2>
+          <h2 id="home-categories-title"><svg viewBox="0 0 20 20" width="19" height="19" aria-hidden="true"><path fill="currentColor" d="M1 1h7v7H1Zm11 0h7v7h-7ZM1 12h7v7H1Zm11 0h7v7h-7Z" /></svg>카테고리 바로가기</h2>
           <Link href="/wiki?id=355" prefetch={false} className={styles.allDocuments}>전체 문서 보기 <span aria-hidden="true">›</span></Link>
         </div>
         <div className={styles.categoryGrid}>

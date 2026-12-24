@@ -112,6 +112,11 @@ export function useRefreshImageReplacements() {
 }
 
 export function useImageStyle() {
-  const { style, setStyle } = useContext(Context);
-  return { style, setStyle };
+  const { style, setStyle, variants, aliases } = useContext(Context);
+  const samples = useMemo(() => {
+    const item = 'https://d1y7k8qotewoph.cloudfront.net/images/67/1754948828064_0pt83la0zx3.png';
+    const example = (mode: ImageStyle) => cdn(resolveImageVariant(item, { aliases, variants }, mode));
+    return { vanilla: example('vanilla'), '2d': example('2d'), '3d': example('3d') };
+  }, [variants, aliases]);
+  return { style, setStyle, samples };
 }

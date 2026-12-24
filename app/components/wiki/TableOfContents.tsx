@@ -14,12 +14,13 @@
 //   → 다시 해당 위치로 끌어당기는 현상 방지
 // =============================================
 'use client';
+import { tocBranches } from './tocBranches';
 import ManagedImage from '@/components/common/ManagedImage';
 
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faAlignLeft } from '@fortawesome/free-solid-svg-icons';
+import { faListUl } from '@fortawesome/free-solid-svg-icons';
 import { toProxyUrl } from '@lib/cdn';
 
 type Heading = {
@@ -117,14 +118,36 @@ export default function TableOfContents({
 
   // 동일 id에 발생 순번 부여
   const indexed = useMemo(() => {
+    let chapter = 0;
     const seen: Record<string, number> = {};
     return headings.map((h) => {
       const occ = h.occ ?? (seen[h.id] ?? 0);
       seen[h.id] = occ + 1;
       const domId = h.domId ?? `${h.id}--${occ}`;
-      return { ...h, occ, domId };
+      return { ...h, occ, domId, chapter: h.level === 1 ? String(++chapter).padStart(2, '0') : undefined };
     });
   }, [headings]);
+
+  const branches = useMemo(() => tocBranches(indexed), [indexed]);
+
+  const [progress, setProgress] = useState(0);
+  useEffect(() => {
+    if (embedded) return;
+    const root = scrollRootSelector ? document.querySelector<HTMLElement>(scrollRootSelector) : null;
+    const surface = root ?? document.documentElement;
+    const update = () => {
+      const distance = surface.scrollHeight - surface.clientHeight;
+      setProgress(distance > 0 ? Math.min(100, Math.max(0, Math.round(surface.scrollTop / distance * 100))) : 0);
+    };
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(update) : null;
+    observer?.observe(surface);
+    const content = surface.querySelector('.wiki-content, .rd-review-content');
+    if (content) observer?.observe(content);
+    const source = root ?? window;
+    source.addEventListener('scroll', update, { passive: true });
+    update();
+    return () => { source.removeEventListener('scroll', update); observer?.disconnect(); };
+  }, [embedded, indexed, scrollRootSelector]);
 
   const [activeDomId, setActiveDomId] = useState('');
 
@@ -609,6 +632,22 @@ export default function TableOfContents({
         rootRef.current = root;
       }
 
+      // A short final section can never reach the usual heading threshold.
+      const surface = root ?? document.documentElement;
+      const bottom = surface.scrollHeight - surface.clientHeight;
+      if (bottom > 2 && surface.scrollTop >= bottom - 2) {
+        for (let i = indexed.length - 1; i >= 0; i--) {
+          const id = indexed[i].domId;
+          const target = document.getElementById(id);
+          if (!target || !target.getClientRects().length) continue;
+          if (isProgrammaticScrollingRef.current) stopProgrammaticScrollSession();
+          setActiveDomId(id);
+          setActiveId(id);
+          setActiveIndex(i);
+          return;
+        }
+      }
+
       // 목차 클릭으로 이동 중이면 스크롤 기반 active가 중간에 target을 덮어쓰지 못하게 막는다.
       if (isProgrammaticScrollingRef.current) {
         const targetDomId = programmaticTargetDomIdRef.current;
@@ -659,7 +698,7 @@ export default function TableOfContents({
       for (let i = 0; i < indexed.length; i++) {
         const domId = indexed[i].domId!;
         const el = document.getElementById(domId);
-        if (!el) continue;
+        if (!el || !el.getClientRects().length) continue;
 
         const y = getYInScrollRoot(el, root);
         const delta = y - baseLine;
@@ -691,6 +730,11 @@ export default function TableOfContents({
       raf = requestAnimationFrame(apply);
     };
 
+    const content = document.querySelector('.wiki-content-body');
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onAnyScroll) : null;
+    if (content) observer?.observe(content);
+    window.addEventListener('resize', onAnyScroll);
+    window.addEventListener('rdwiki:tab-change', onAnyScroll);
     document.addEventListener('scroll', onAnyScroll, { passive: true, capture: true });
     window.addEventListener('wheel', onAnyScroll, { passive: true });
     window.addEventListener('touchmove', onAnyScroll, { passive: true });
@@ -700,6 +744,9 @@ export default function TableOfContents({
     return () => {
       cancelAnimationFrame(r1);
       cancelAnimationFrame(raf);
+      observer?.disconnect();
+      window.removeEventListener('resize', onAnyScroll);
+      window.removeEventListener('rdwiki:tab-change', onAnyScroll);
       document.removeEventListener('scroll', onAnyScroll, true);
       window.removeEventListener('wheel', onAnyScroll);
       window.removeEventListener('touchmove', onAnyScroll);
@@ -858,8 +905,9 @@ export default function TableOfContents({
         }}
       >
         {!embedded && <p style={titleStyle}>
-          <FontAwesomeIcon icon={faAlignLeft} />
+          <FontAwesomeIcon icon={faListUl} />
           &nbsp;&nbsp;{title}
+          <span className="rd-progress" aria-label={`읽기 진행도 ${progress}%`}>{progress}%</span>
         </p>}
 
         {hasDocTitle ? (
@@ -935,14 +983,16 @@ export default function TableOfContents({
       ref={tocRef}
       role="navigation"
       aria-label="Table of contents"
+      className={embedded ? undefined : 'rd-outline'}
       style={boxStyle}
     >
       {!embedded && <p style={titleStyle}>
-        <FontAwesomeIcon icon={faAlignLeft} />
+        <FontAwesomeIcon icon={faListUl} />
         &nbsp;&nbsp;{title}
+          <span className="rd-progress" aria-label={`읽기 진행도 ${progress}%`}>{progress}%</span>
       </p>}
 
-      <ul style={listStyle}>
+      <ul className="rd-outline-doc" style={{ ...listStyle, '--reading': progress + '%' } as React.CSSProperties}>
         {hasDocTitle && (
           <li key="__doc-title" style={{ marginBottom: 6 }}>
             <button
@@ -1017,7 +1067,7 @@ export default function TableOfContents({
           marginTop: hasDocTitle ? 4 : 0,
         }}
       >
-        {indicatorHeight > 0 && (
+        {embedded && indicatorHeight > 0 && (
           <div
             aria-hidden
             style={{
@@ -1044,8 +1094,13 @@ export default function TableOfContents({
           return (
             <li
               key={h.domId}
+              data-depth={embedded ? undefined : h.level}
               style={{ position: 'relative', zIndex: 1 }}
             >
+              {!embedded && h.level > 1 && (
+                <span aria-hidden="true" className="rd-toc-branch"
+                  data-through={branches[i].through} data-parent={branches[i].parent}/>
+              )}
               <button
                 type="button"
                 data-toc-index={i}
@@ -1054,6 +1109,7 @@ export default function TableOfContents({
                   onNavigate?.();
                 }}
                 title={h.text}
+                data-chapter={embedded ? undefined : h.chapter}
                 data-toc-level={h.level}
                 aria-current={active ? 'true' : undefined}
                 style={{
@@ -1082,6 +1138,8 @@ export default function TableOfContents({
                   {h.icon?.startsWith('http') ? (
                     <ManagedImage
                       src={toProxyUrl(h.icon)}
+                      onError={e => { e.currentTarget.style.visibility = 'hidden'; }}
+                      onLoad={e => { e.currentTarget.style.visibility = 'visible'; }}
                       alt=""
                       width={36}
                       height={36}

@@ -65,6 +65,12 @@ const TOOLBAR_ACTION_META: Record<string, ToolbarActionMeta> = {
   },
 };
 
+const TOOL_TITLES: Record<string,string> = {
+  fontSize:'글자 크기',fontFamily:'글꼴',heading:'소제목',align:'문단 정렬',
+  'image-align':'사진 및 영상 정렬',divider:'구분선',info:'안내 박스',
+  'block-image':'사진 및 영상 삽입','insert-inline-image':'글 중간에 이미지 삽입',
+};
+
 const DEFAULT_MENU_EST_WIDTH = 260; // 오른쪽 오버플로우 감지용 기본 값
 
 const DropdownButton = ({
@@ -200,8 +206,8 @@ const DropdownButton = ({
       <button
         ref={btnRef}
         type="button"
-        title={toolbarAction?.title}
-        aria-label={toolbarAction?.title}
+        title={toolbarAction?.title ?? TOOL_TITLES[dropdownId]}
+        aria-label={toolbarAction?.title ?? TOOL_TITLES[dropdownId]}
         data-toolbar-action={toolbarAction?.action}
         disabled={!!disabled}
         onMouseDown={(e) => {

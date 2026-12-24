@@ -1,4 +1,7 @@
+'use client';
+
 import React from 'react';
+import { GuideTerm, markGuideText } from '../GuideMatch';
 
 type LeafEnv = {
   isMobile?: boolean;
@@ -112,7 +115,9 @@ export default function LeafRenderer({
   attributes,
   useDefaultFontFamily,
 }: LeafRendererProps) {
-  let renderedChildren = children ?? String(leaf?.text ?? '');
+  const query = React.useContext(GuideTerm);
+  const value = children ?? String(leaf?.text ?? '');
+  let renderedChildren: React.ReactNode = mode === 'read' && typeof value === 'string' ? markGuideText(value,query) : value;
 
   if (leaf?.bold) {
     renderedChildren = <strong>{renderedChildren}</strong>;
@@ -163,9 +168,9 @@ export default function LeafRenderer({
     familyKey = String(rawFamily).trim();
     style.fontFamily = familyKey;
   } else if (shouldApplyDefaultFamily) {
-    familyKey = 'NanumSquareRound';
+    familyKey = 'Pretendard Variable';
     style.fontFamily =
-      "'NanumSquareRound', -apple-system, BlinkMacSystemFont, system-ui, sans-serif";
+      "var(--wiki-reading-font, 'Pretendard Variable', system-ui, sans-serif)";
   }
 
   const hasCustomFontSize =
@@ -198,6 +203,8 @@ export default function LeafRenderer({
 
   const extraProps: Record<string, string> = {};
 
+  if (!hasFamily) extraProps['data-default-family'] = 'true';
+  if (leaf?.backgroundColor?.toLowerCase?.() === '#f1f5f9') extraProps['data-default-cell-fill'] = 'true';
   if (hasCustomFontSize) {
     extraProps['data-wiki-inline-font'] = 'custom';
 
