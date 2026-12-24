@@ -1,3 +1,4 @@
+import { publicReview, originalBody } from '@/wiki/lib/reviewReader';
 import { serving } from '@/wiki/lib/publicationConfig';
 import { withTx } from '@/wiki/lib/db';
 import { deleteDocumentsUsing } from '@/wiki/lib/documentMutation';
@@ -293,7 +294,24 @@ export async function GET(req: NextRequest) {
   const titleRaw = searchParams.get('title');
   const idRaw = searchParams.get('id');
 
-  // 편집기는 fresh=1로 최신 본문·수정 시각을 함께 읽고, 열람은 공유 캐시를 사용합니다.
+  async function readDocument(id: number) {
+    const review = await publicReview();
+    const entry = review?.entries.find(row => row.document_id === id);
+    // Only an authorized editor may load a pending revision here. A timestamp
+    // query or legacy URL must not select a different published version.
+    if (review && entry && searchParams.get('fresh') === '1') {
+      const gate = await requireRole(['writer', 'admin']);
+      if (!gate.ok) return NextResponse.json({ error: gate.error }, { status: gate.status, headers: noStoreHeaders() });
+    }
+    const editing = searchParams.get('fresh') === '1';
+    const data = await (bypassMetadataCache && (!entry || editing)
+      ? getDocumentByIdFresh(id) : getCachedDocumentById(id));
+    if (!data) return new NextResponse(null, { status: 204, headers: noStoreHeaders() });
+    const result = review && entry && !editing
+      ? { ...data, content: await originalBody(review, entry) } : data;
+    return NextResponse.json(result, { headers: noStoreHeaders() });
+  }
+
   if (idRaw) {
     try {
       const id = Number(idRaw);
@@ -305,18 +323,7 @@ export async function GET(req: NextRequest) {
         );
       }
 
-      const data = await (bypassMetadataCache ? getDocumentByIdFresh(id) : getCachedDocumentById(id));
-
-      if (!data) {
-        return new NextResponse(null, {
-          status: 204,
-          headers: noStoreHeaders(),
-        });
-      }
-
-      return NextResponse.json(data, {
-        headers: noStoreHeaders(),
-      });
+      return await readDocument(id);
     } catch (error) {
       console.error('[documents GET by id] error:', error);
 
@@ -413,20 +420,7 @@ export async function GET(req: NextRequest) {
       });
     }
 
-    const data = bypassMetadataCache && serving('document')
-      ? await getDocumentByIdFresh(Number(documentId))
-      : await getCachedDocumentById(Number(documentId));
-
-    if (!data) {
-      return new NextResponse(null, {
-        status: 204,
-        headers: noStoreHeaders(),
-      });
-    }
-
-    return NextResponse.json(data, {
-      headers: noStoreHeaders(),
-    });
+    return await readDocument(Number(documentId));
   } catch (error) {
     console.error('[documents GET by path/title] error:', error);
 
