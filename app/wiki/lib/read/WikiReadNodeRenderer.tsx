@@ -79,11 +79,12 @@ export function renderReadNode(
     panelId = 'rd-tab-' + ordinal;
   }
 
-  const children = node.children?.map(
+  // Table cells render descendants with their own table environment.
+  const children = node.type === 'table-cell' ? null : node.children?.map(
     (child: any, index: number) =>
       renderReadNode(
         child,
-        key ? `${key}-${index}` : index,
+        key != null ? `${key}-${index}` : index,
         ctx,
         handlers,
         env,
@@ -100,10 +101,10 @@ export function renderReadNode(
     case 'banner-card-row':
       return <BannerCardRow key={key} value={node} onWikiNavigate={env?.onWikiNavigate} />;
     case 'collapsible':
-      return <CollapsibleBlock title={node.title} defaultOpen={node.defaultOpen !== false}>{children}</CollapsibleBlock>;
+      return <CollapsibleBlock key={key} title={node.title} defaultOpen={node.defaultOpen !== false}>{children}</CollapsibleBlock>;
     case 'paragraph': {
       return (
-        <ParagraphReadAdapter
+        <ParagraphReadAdapter key={key}
           node={node}
           env={env}
         >
@@ -116,7 +117,7 @@ export function renderReadNode(
     case 'heading-two':
     case 'heading-three': {
       return (
-        <HeadingReadAdapter
+        <HeadingReadAdapter key={key}
           node={node}
           keyProp={key}
           ctx={ctx}
@@ -129,7 +130,7 @@ export function renderReadNode(
 
     case 'link': {
       return (
-        <InlineLinkReadAdapter
+        <InlineLinkReadAdapter key={key}
           node={node}
           onWikiNavigate={env?.onWikiNavigate}
         >
@@ -144,7 +145,7 @@ export function renderReadNode(
 
     case 'link-block': {
       return (
-        <LinkBlockReadAdapter
+        <LinkBlockReadAdapter key={key}
           node={node}
           env={env}
         >
@@ -155,7 +156,7 @@ export function renderReadNode(
 
     case 'link-block-row': {
       return (
-        <LinkBlockRowReadAdapter
+        <LinkBlockRowReadAdapter key={key}
           node={node}
           keyProp={key}
           ctx={ctx}
@@ -168,7 +169,7 @@ export function renderReadNode(
 
     case 'info-box': {
       return (
-        <InfoBoxReadAdapter
+        <InfoBoxReadAdapter key={key}
           node={node}
           keyProp={key}
           ctx={ctx}
@@ -193,7 +194,7 @@ export function renderReadNode(
 
     case 'inline-mark': {
       return (
-        <InlineMarkReadAdapter node={node}>
+        <InlineMarkReadAdapter key={key} node={node}>
           {children}
         </InlineMarkReadAdapter>
       );
@@ -201,7 +202,7 @@ export function renderReadNode(
 
     case 'footnote': {
       return (
-        <FootnoteReadAdapter
+        <FootnoteReadAdapter key={key}
           node={node}
         />
       );
@@ -225,7 +226,7 @@ export function renderReadNode(
 
     case 'table': {
       return (
-        <TableReadAdapter node={node}>
+        <TableReadAdapter key={key} node={node}>
           {children}
         </TableReadAdapter>
       );
@@ -233,7 +234,7 @@ export function renderReadNode(
 
     case 'table-row': {
       return (
-        <TableRowReadAdapter>
+        <TableRowReadAdapter key={key}>
           {children}
         </TableRowReadAdapter>
       );
@@ -241,7 +242,7 @@ export function renderReadNode(
 
     case 'table-cell': {
       return (
-        <TableCellReadAdapter
+        <TableCellReadAdapter key={key}
           node={node}
           keyProp={key}
           ctx={ctx}
@@ -254,7 +255,7 @@ export function renderReadNode(
 
     case 'wiki-ref': {
       return (
-        <WikiRefReadAdapter
+        <WikiRefReadAdapter key={key}
           node={node}
           handlers={handlers}
         >

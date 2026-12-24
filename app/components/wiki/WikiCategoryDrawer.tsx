@@ -16,7 +16,7 @@ export default function WikiCategoryDrawer({ open, onClose, onCollapse, children
   useEffect(() => {
     if (open) { setPresent(true); setClosing(false); return; }
     if (!present) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || window.matchMedia('(min-width: 1680px)').matches) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || window.matchMedia('(min-width: 1440px)').matches) {
       setPresent(false); setClosing(false); return;
     }
     setClosing(true);
@@ -27,7 +27,7 @@ export default function WikiCategoryDrawer({ open, onClose, onCollapse, children
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
   useEffect(() => {
-    const desktop = window.matchMedia('(min-width: 1680px)');
+    const desktop = window.matchMedia('(min-width: 1440px)');
     const closeOnDesktop = () => { if (desktop.matches) closeRef.current(); };
     closeOnDesktop();
     desktop.addEventListener('change', closeOnDesktop);

@@ -138,7 +138,7 @@ export default function TableOfContents({
     };
     const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(update) : null;
     observer?.observe(surface);
-    const content = surface.querySelector('.wiki-content');
+    const content = surface.querySelector('.wiki-content, .rd-review-content');
     if (content) observer?.observe(content);
     const source = root ?? window;
     source.addEventListener('scroll', update, { passive: true });
@@ -1108,6 +1108,8 @@ export default function TableOfContents({
                   {h.icon?.startsWith('http') ? (
                     <ManagedImage
                       src={toProxyUrl(h.icon)}
+                      onError={e => { e.currentTarget.style.visibility = 'hidden'; }}
+                      onLoad={e => { e.currentTarget.style.visibility = 'visible'; }}
                       alt=""
                       width={36}
                       height={36}

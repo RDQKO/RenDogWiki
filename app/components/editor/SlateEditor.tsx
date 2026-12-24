@@ -1252,7 +1252,7 @@ function SlateEditorContent({
             {/* 저장 */}
             <button className="meta-save" onClick={handleSave} disabled={saving} aria-busy={saving}>{onPreview ? '읽기 미리보기' : saving ? '저장 중...' : '저장'}</button>
 
-            <div className="meta-drafts">
+            {!onPreview && <div className="meta-drafts">
               <div className="meta-drafts-title">
                 자동 임시 저장
               </div>
@@ -1279,7 +1279,7 @@ function SlateEditorContent({
                   );
                 })}
               </div>
-            </div>
+            </div>}
           </div>
         </div>
 

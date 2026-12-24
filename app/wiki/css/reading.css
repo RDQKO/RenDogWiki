@@ -19,32 +19,32 @@
 }
 @keyframes rd-show { from {opacity:.45} to {opacity:1} }
 
-#wiki-scroll-root .wiki-sidebar-desktop :is(.wiki-sidebar-inner,.wiki-nav-scroll,.wiki-nav-list) {
+:is(#wiki-scroll-root .wiki-sidebar-desktop, .wiki-category-panel) :is(.wiki-sidebar-inner,.wiki-nav-scroll,.wiki-nav-list) {
   border:0 !important; background:transparent !important; box-shadow:none !important;
 }
-#wiki-scroll-root .wiki-sidebar-desktop .wiki-nav-scroll {
+:is(#wiki-scroll-root .wiki-sidebar-desktop, .wiki-category-panel) .wiki-nav-scroll {
   --tree-icon-size:32px; --tree-icon-box:36px; --tree-font-size:16px;
   padding:6px 10px !important;
 }
-#wiki-scroll-root .wiki-sidebar-desktop .wiki-doc-list {
+:is(#wiki-scroll-root .wiki-sidebar-desktop, .wiki-category-panel) .wiki-doc-list {
   --tree-icon-size:28px; --tree-icon-box:30px; --tree-font-size:15.5px;
   margin-inline: 22px 0 !important; padding-inline: 9px 0 !important;
   border-left:1px solid var(--border-strong) !important;
 }
-#wiki-scroll-root .wiki-sidebar-desktop .wiki-doc-list .wiki-doc-list { margin-left:10px !important; }
-#wiki-scroll-root .wiki-sidebar-desktop :is(.wiki-cat-icon-token,.wiki-doc-icon-token) {
+:is(#wiki-scroll-root .wiki-sidebar-desktop, .wiki-category-panel) .wiki-doc-list .wiki-doc-list { margin-left:10px !important; }
+:is(#wiki-scroll-root .wiki-sidebar-desktop, .wiki-category-panel) :is(.wiki-cat-icon-token,.wiki-doc-icon-token) {
   background:none !important; border:none !important; box-shadow:none !important; border-radius:0 !important;
 }
-#wiki-scroll-root .wiki-sidebar-desktop .wiki-nav-list :is(.wiki-nav-item,.wiki-doc-item) {
+:is(#wiki-scroll-root .wiki-sidebar-desktop, .wiki-category-panel) .wiki-nav-list :is(.wiki-nav-item,.wiki-doc-item) {
   position:relative; padding:6px 10px !important; border:0 !important; border-radius:9px !important;
   min-height:48px !important; box-shadow:none !important; margin-block:2px !important;
 }
-#wiki-scroll-root .wiki-sidebar-desktop .wiki-doc-list :is(.wiki-nav-item,.wiki-doc-item) { min-height:42px !important; }
-#wiki-scroll-root .wiki-sidebar-desktop .wiki-nav-list .wiki-nav-item[aria-expanded=true] { color:var(--accent) !important; }
-#wiki-scroll-root .wiki-sidebar-desktop .wiki-nav-list .wiki-doc-item.active {
+:is(#wiki-scroll-root .wiki-sidebar-desktop, .wiki-category-panel) .wiki-doc-list :is(.wiki-nav-item,.wiki-doc-item) { min-height:42px !important; }
+:is(#wiki-scroll-root .wiki-sidebar-desktop, .wiki-category-panel) .wiki-nav-list .wiki-nav-item[aria-expanded=true] { color:var(--accent) !important; }
+:is(#wiki-scroll-root .wiki-sidebar-desktop, .wiki-category-panel) .wiki-nav-list .wiki-doc-item.active {
   background:var(--accent-soft) !important; color:var(--accent) !important;
 }
-#wiki-scroll-root .wiki-sidebar-desktop .wiki-doc-list .wiki-doc-item.active::before {
+:is(#wiki-scroll-root .wiki-sidebar-desktop, .wiki-category-panel) .wiki-doc-list .wiki-doc-item.active::before {
   content:""; display:block !important; position:absolute; inset:6px auto 6px -11px;
   width:3px; height:auto; background:var(--accent); border-radius:3px;
 }
@@ -157,3 +157,15 @@ body .wiki-footnote-tooltip .wiki-footnote-tooltip-label {
   .rd-guide .rd-number { width:26px; height:26px; font-size:14px; border-radius:8px; }
   .rd-guide .rd-tabs button { font-size:14px; min-height:38px; padding:5px 10px; }
 }
+
+@media (min-width:1440px) and (max-width:1679px) {
+  .wiki-layout { --wiki-sidebar-width:clamp(282px,20vw,336px); --wiki-toc-width:clamp(263px,19vw,319px); }
+  #wiki-scroll-root .wiki-content { padding-inline:28px; }
+  #wiki-scroll-root .wiki-sidebar-desktop { padding-inline:8px 4px; }
+}
+.wiki-toc-sidebar-desktop .rd-outline button[data-toc-level] .rd-toc-icon[data-empty=true] { display:none !important; }
+.wiki-toc-sidebar-desktop .rd-outline button[data-toc-level] { justify-content:flex-start !important; }
+.wiki-toc-sidebar-desktop .rd-outline button[data-toc-level] .rd-toc-text { text-align:left !important; }
+.wiki-toc-sidebar-desktop .rd-outline [data-toc-level]:not([data-chapter])::before { top:-6px; height:calc(100% + 12px); }
+.wiki-toc-sidebar-desktop .rd-outline li:last-child [data-toc-level]:not([data-chapter])::before { height:calc(50% + 6px); }
+.rd-guide-edit .rd-step > .rd-guide-body { border:0; padding-left:0; }
