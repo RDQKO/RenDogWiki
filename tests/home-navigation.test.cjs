@@ -231,7 +231,10 @@ test('FAQ page, search results and floating questions render the exact same Q/A 
   await render(h(SearchBox));
   const searchInput = document.querySelector('input');
   searchInput.focus(); await input(searchInput, '장비 강화');
-  await act(async () => new Promise(resolve => setTimeout(resolve, 430)));
+  // The FAQ request has two successive debounce timers. Wait for the actual result.
+  for (let i = 0; i < 50 && !document.querySelector('.search-faq-item'); i++) {
+    await act(async () => new Promise(resolve => setTimeout(resolve, 40)));
+  }
   await click(document.querySelector('.search-faq-item'));
   assert.equal(document.querySelector('.faq-modal')?.innerHTML, expected);
   assert.equal(document.querySelector('.search-faq-modal'), null);
