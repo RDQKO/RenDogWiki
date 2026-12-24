@@ -79,3 +79,36 @@ export async function readPublication(target: PublicationTarget, job: Publicatio
       !Object.hasOwn(json, 'payload')) throw new Error('Snapshot identity mismatch');
   return json.payload as unknown;
 }
+
+// The review archive is a concatenation of independent gzip members. Never
+// let a review request address a live publication, or accept a path from the client.
+function reviewObject(target: PublicationTarget, digest: string) {
+  if (target.channel !== 'production' || target.scope !== 'wiki' || !/^[a-f0-9]{64}$/.test(digest))
+    throw new Error('Invalid review target');
+  return { Bucket: target.bucket, Key: 'wiki/v1/production/review/20261225-' + digest + '.gz' };
+}
+
+export async function putReviewArchive(target: PublicationTarget, digest: string, bytes: Buffer) {
+  if (!bytes.length || bytes.length > MAX_BYTES || digestOf(bytes) !== digest) throw new Error('Invalid archive');
+  await verifyPublicationBucket(target);
+  const location = reviewObject(target, digest);
+  try {
+    await s3().send(new PutObjectCommand({
+      ...location, Body: bytes, ContentType: 'application/gzip', CacheControl: 'private, no-store',
+      IfNoneMatch: '*', ChecksumSHA256: Buffer.from(digest, 'hex').toString('base64'),
+    }), { abortSignal: AbortSignal.timeout(6000) });
+  } catch (e) {
+    if ((e as { $metadata?: { httpStatusCode: number } }).$metadata?.httpStatusCode !== 412) throw e;
+  }
+  const copy = await s3().send(new GetObjectCommand(location), { abortSignal: AbortSignal.timeout(6000) });
+  if (!copy.Body || copy.ContentLength !== bytes.length || digestOf(await copy.Body.transformToByteArray()) !== digest)
+    throw new Error('Review archive check failed');
+}
+
+export async function getReviewMember(target: PublicationTarget, digest: string, start: number, length: number) {
+  const result = await s3().send(new GetObjectCommand({
+    ...reviewObject(target, digest), Range: 'bytes=' + start + '-' + (start + length - 1),
+  }), { abortSignal: AbortSignal.timeout(3500) });
+  if (!result.Body || result.ContentLength !== length) throw new Error('Invalid archive range');
+  return result.Body.transformToByteArray();
+}
