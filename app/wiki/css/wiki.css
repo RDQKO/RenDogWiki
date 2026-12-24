@@ -16,7 +16,7 @@
   --wiki-gutter: 24px;
   --wiki-sidebar-width: 387.2px;
   --wiki-toc-width: 360px;
-  --wiki-content-max: 860px;
+  --wiki-content-max: 940px;
   --wiki-sidebar-inset: 16px;
   --wiki-category-panel-width: min(387.2px, calc((100vw - 24px) * .88));
 }
