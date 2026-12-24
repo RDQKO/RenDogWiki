@@ -53,13 +53,12 @@ export function nodeToPlainText(node: any): string {
 }
 
 export function isEmptyParagraphNode(node: any): boolean {
-  if (!node || node.type !== 'paragraph') return false;
-
-  const plain = nodeToPlainText(node.children)
-    .replace(/\u200B/g, '')
-    .trim();
-
-  return plain.length === 0;
+  // Commands render from props and inline images have empty text leaves.
+  // Only a paragraph made entirely of blank Slate text can be shortened.
+  return node?.type === 'paragraph' && Array.isArray(node.children) &&
+    node.children.every((child: unknown) =>
+      Text.isText(child) && !child.text.replace(/\u200B/g, '').trim(),
+    );
 }
 
 export function compactReadContent(nodes: Descendant[]): Descendant[] {

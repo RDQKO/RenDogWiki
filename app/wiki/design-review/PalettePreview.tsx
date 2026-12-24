@@ -13,20 +13,36 @@ const samples = [
   ['F', '숲·세이지', '숲색 헤더와 세이지 본문·표'],
 ] as const;
 
+const rowSamples = [
+  ['0', '기존', '기존 흰색 표'],
+  ['A', '연한 세이지', '연한 세이지색으로 채운 표'],
+  ['B', '교차색', '한 줄씩 배경색이 바뀌는 표'],
+  ['C', '본문색', '본문과 같은 색에 가로선을 더한 표'],
+] as const;
+
 // The preview is opt-in. Never persist a trial palette as a user's theme.
 export default function PalettePreview({children}:{children:React.ReactNode}) {
-  const [choice,setChoice] = useState<string>();
+  const [preview,setPreview] = useState<{mode:'rows'|'palette'; choice:string}>();
   const [compact,setCompact] = useState(false);
   useEffect(()=>{
-    const key = new URLSearchParams(window.location.search).get('palette')?.toUpperCase();
-    if (samples.some(([code])=>code===key)) setChoice(key);
+    const query = new URLSearchParams(window.location.search);
+    const rows = query.get('rows')?.toUpperCase();
+    const palette = query.get('palette')?.toUpperCase();
+    if (rows && rowSamples.some(([code])=>code===rows)) setPreview({mode:'rows', choice:rows});
+    else if (palette && samples.some(([code])=>code===palette)) setPreview({mode:'palette', choice:palette});
   },[]);
-  return <div className="wiki-app" data-palette={choice === 'F' ? undefined : choice}>
+  const rows = preview?.mode === 'rows';
+  const choice = preview?.choice;
+  const label = rows ? '표 배경' : '배경';
+  return <div className="wiki-app" data-palette={rows || choice === 'F' ? undefined : choice}
+    data-rows={rows ? choice : undefined}>
     {children}
-    {choice && <aside aria-label="배경색 비교" className="rd-palette" data-compact={compact}>
+    {preview && <aside aria-label={label+'색 비교'} className="rd-palette" data-compact={compact}>
       <div role="group" aria-label="색상 시안">
-        {samples.map(([code,name,detail])=><button type="button" key={code}
-          data-swatch={code} title={detail} onClick={()=>setChoice(code)}
+        {rows && <strong>{label}</strong>}
+        {(rows ? rowSamples : samples).map(([code,name,detail])=><button type="button" key={code}
+          data-swatch={rows ? undefined : code} data-row-swatch={rows ? code : undefined}
+          title={detail} onClick={()=>setPreview({...preview,choice:code})}
           aria-label={code + ' ' + detail} aria-pressed={code===choice}>
           <i aria-hidden/>{code==='0'?'기존':code}{code!=='0' && <span>{name}</span>}
         </button>)}
@@ -34,7 +50,7 @@ export default function PalettePreview({children}:{children:React.ReactNode}) {
       <small>밝은 화면에서 배경색을 비교할 수 있어요.</small>
       <button type="button" aria-label={compact?'색상 시안 펼치기':'색상 시안 접기'}
         aria-expanded={!compact} onClick={()=>setCompact(!compact)}>
-        {compact ? '배경 비교 · '+ (choice==='0'?'기존':choice) : <svg aria-hidden width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 6l5 5 5-5" stroke="currentColor" strokeWidth="1.8"/></svg>}
+        {compact ? label+' 비교 · '+ (choice==='0'?'기존':choice) : <svg aria-hidden width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 6l5 5 5-5" stroke="currentColor" strokeWidth="1.8"/></svg>}
       </button>
     </aside>}
   </div>;

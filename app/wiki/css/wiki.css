@@ -77,7 +77,8 @@
   flex: 1;
   min-width: 0;
   overflow-y: auto;
-  scrollbar-gutter: stable;
+  /* Hide only the document track. Keep native scrolling and TOC progress. */
+  scrollbar-width: none;
   background: var(--background);
 }
 
@@ -542,8 +543,11 @@
 }
 
 /* ===== [12] 스크롤바 ===== */
+.wiki-main-scrollable::-webkit-scrollbar {
+  display: none;
+}
+
 .wiki-sidebar,
-.wiki-main-scrollable,
 .wiki-toc,
 .wiki-toc-sidebar {
   scrollbar-width: thin;
@@ -551,14 +555,12 @@
 }
 
 .wiki-sidebar::-webkit-scrollbar,
-.wiki-main-scrollable::-webkit-scrollbar,
 .wiki-toc::-webkit-scrollbar,
 .wiki-toc-sidebar::-webkit-scrollbar {
   width: 10px;
 }
 
 .wiki-sidebar::-webkit-scrollbar-track,
-.wiki-main-scrollable::-webkit-scrollbar-track,
 .wiki-toc::-webkit-scrollbar-track,
 .wiki-toc-sidebar::-webkit-scrollbar-track {
   background: transparent;
@@ -566,7 +568,6 @@
 }
 
 .wiki-sidebar::-webkit-scrollbar-thumb,
-.wiki-main-scrollable::-webkit-scrollbar-thumb,
 .wiki-toc::-webkit-scrollbar-thumb,
 .wiki-toc-sidebar::-webkit-scrollbar-thumb {
   background: var(--scrollbar-thumb-soft);
@@ -577,14 +578,12 @@
 }
 
 .wiki-sidebar:hover::-webkit-scrollbar-thumb,
-.wiki-main-scrollable:hover::-webkit-scrollbar-thumb,
 .wiki-toc:hover::-webkit-scrollbar-thumb,
 .wiki-toc-sidebar:hover::-webkit-scrollbar-thumb {
   background: var(--scrollbar-thumb);
 }
 
 .wiki-sidebar::-webkit-scrollbar-button,
-.wiki-main-scrollable::-webkit-scrollbar-button,
 .wiki-toc::-webkit-scrollbar-button,
 .wiki-toc-sidebar::-webkit-scrollbar-button {
   display: none;

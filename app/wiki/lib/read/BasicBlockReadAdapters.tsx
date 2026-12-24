@@ -13,8 +13,9 @@ import {
 } from '@/components/wiki-render/blocks/blockNodeUtils';
 
 import {
+  isEmptyParagraphNode,
+  nodeToPlainText,
   normalizeInfoBoxNodeForMobile,
-  stripReact,
 } from '../readRendererUtils';
 
 import type {
@@ -33,11 +34,6 @@ export function ParagraphReadAdapter({
   children,
   env,
 }: ParagraphReadAdapterProps) {
-  const plainText =
-    stripReact(children)
-      .replace(/\u200B/g, '')
-      .trim();
-
   const isMobileTableText =
     Boolean(
       env?.isMobile &&
@@ -51,10 +47,8 @@ export function ParagraphReadAdapter({
       indentLine={
         Boolean(node.indentLine)
       }
-      plainText={plainText}
-      isEmpty={
-        plainText.length === 0
-      }
+      plainText={nodeToPlainText(node)}
+      isEmpty={isEmptyParagraphNode(node)}
       isMobileTableText={
         isMobileTableText
       }

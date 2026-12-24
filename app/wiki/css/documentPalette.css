@@ -30,8 +30,148 @@
   background:#ffffff21;
 }
 :root:not([data-theme="dark"]) .wiki-app:is(:not([data-palette]),[data-palette="E"]) .wiki-site-header nav [aria-disabled=true] { opacity:.72; }
-:root:not([data-theme="dark"]) .wiki-app:is(:not([data-palette]),[data-palette="E"]) .wiki-site-header :is(summary,.theme:hover,button[aria-label="검색 열기"]:hover) {
-  color:#184331; background:#f4faf1; border-color:transparent;
+:root:not([data-theme="dark"]) .wiki-app:is(:not([data-palette]),[data-palette="E"]) .wiki-site-header
+  :is(summary,.theme,button[aria-label="검색 열기"],button[aria-label="검색 닫기"]) {
+  color:#eff8eb;
+  background:#e6f7dc14;
+  border:1px solid #e6f7dc36;
+  border-radius:10px;
+  box-sizing:border-box;
+  outline-color:#d4ebc3;
+}
+:root:not([data-theme="dark"]) .wiki-app:is(:not([data-palette]),[data-palette="E"]) .wiki-site-header
+  :is(summary,.theme,button[aria-label="검색 열기"],button[aria-label="검색 닫기"]):is(:hover,:focus-visible,details[open] > summary) {
+  background:#e6f7dc29;
+  border-color:#e6f7dc6b;
+}
+:root:not([data-theme="dark"]) .wiki-app:is(:not([data-palette]),[data-palette="E"]) .wiki-site-header summary svg {
+  color:inherit;
+}
+:root:not([data-theme="dark"]) .wiki-app:not([data-palette]) .wiki-site-header details [role=group] {
+  --surface-elevated:var(--rd-sage-panel);
+  --surface-soft:var(--rd-sage-hover);
+  --border:var(--rd-sage-line);
+}
+@media (min-width:769px) {
+  :root:not([data-theme="dark"]) .wiki-app:is(:not([data-palette]),[data-palette="E"]) .wiki-site-header
+    :is(.theme,button[aria-label="검색 열기"],button[aria-label="검색 닫기"]) {
+    width:36px; min-width:36px; height:36px;
+  }
+}
+
+/* The chosen forest/sage reader. The home header, alternate samples and
+   dark mode keep their own surfaces. */
+:root:not([data-theme="dark"]) .wiki-app:not([data-palette]) {
+  --rd-sage-panel:#f5f9f1;
+  --rd-sage-hover:#e1eddb;
+  --rd-sage-line:#c8d9c5;
+  --rd-forest-ink:#183c30;
+  --rd-forest-muted:#526e5c;
+}
+:root:not([data-theme="dark"]) .wiki-app:not([data-palette]) #wiki-scroll-root .wiki-doc-header {
+  --wiki-chrome-text:var(--rd-forest-ink);
+  --wiki-chrome-hover:var(--rd-sage-hover);
+  --rd-panel:var(--rd-sage-panel);
+  --rd-line-strong:var(--rd-sage-line);
+  --rd-ink-2:var(--rd-forest-muted);
+  border-bottom:1px solid var(--rd-sage-line);
+}
+:root:not([data-theme="dark"]) .wiki-app:not([data-palette]) #wiki-scroll-root .wiki-content-title-row {
+  padding-inline:0 !important;
+  margin:0 !important;
+}
+:root:not([data-theme="dark"]) .wiki-app:not([data-palette]) #wiki-scroll-root
+  :is(.wiki-content-title-row,.wiki-doc-icon-img,.wiki-doc-icon-emoji) {
+  background:none !important;
+  border:0 !important;
+  border-radius:0 !important;
+  box-shadow:none !important;
+}
+:root:not([data-theme="dark"]) .wiki-app:not([data-palette]) #wiki-scroll-root .wiki-content-title-row::after {
+  left:0; width:2.8rem;
+  background:var(--rd-table-heading) !important;
+}
+
+/* Let the site and game icons stand on their own, without a grey inset tile. */
+:root:not([data-theme="dark"]) .wiki-app:not([data-palette]) .wiki-link-card-read {
+  --link-card-title:var(--rd-forest-ink);
+  --link-card-subtext:var(--rd-forest-muted);
+  --link-card-background:var(--rd-sage-panel);
+  --link-card-border:var(--rd-sage-line);
+  --link-card-icon-color:var(--rd-table-heading);
+  --link-card-icon-background:transparent;
+}
+:root:not([data-theme="dark"]) .wiki-app:not([data-palette]) .wiki-link-card-read .wiki-link-card-inner {
+  border-radius:12px;
+}
+:root:not([data-theme="dark"]) .wiki-app:not([data-palette]) .wiki-link-card-read
+  :is(.wiki-link-card-icon,.wiki-link-card-arrow) {
+  background:transparent;
+  border-color:transparent;
+  color:var(--link-card-icon-color);
+}
+:root:not([data-theme="dark"]) .wiki-app:not([data-palette]) .wiki-link-card-read
+  :is(.wiki-link-card-favicon,.wiki-link-card-doc-image) {
+  width:28px; height:28px;
+}
+:root:not([data-theme="dark"]) .wiki-app:not([data-palette]) .wiki-link-card-read .wiki-link-card-arrow svg {
+  width:24px; height:24px;
+}
+:root:not([data-theme="dark"]) .wiki-app:not([data-palette]) .wiki-link-card-external.wiki-link-card-read .wiki-link-card-arrow svg {
+  transform:rotate(-45deg);
+}
+:root:not([data-theme="dark"]) .wiki-app:not([data-palette]) .wiki-link-card-read .wiki-link-card-inner:hover {
+  background:var(--rd-sage-hover);
+  border-color:#92b49a;
+}
+@media (max-width:768px) {
+  .wiki-read-mobile-scope .wiki-link-card-read:not(.wiki-link-card-half) .wiki-link-card-renderer-title {
+    white-space:normal;
+    overflow-wrap:anywhere;
+    display:-webkit-box;
+    -webkit-box-orient:vertical;
+    -webkit-line-clamp:2;
+  }
+}
+
+/* Share a single tinted panel between the document label and outline. */
+:root:not([data-theme="dark"]) .wiki-app:not([data-palette]) .wiki-toc-sidebar-desktop {
+  --toc-home-text:var(--rd-forest-ink);
+  --toc-home-muted:var(--rd-forest-muted);
+  --toc-home-accent:var(--rd-table-heading);
+  --toc-home-surface-soft:transparent;
+  --toc-home-surface-hover:var(--rd-sage-hover);
+  --toc-home-icon-bg:transparent;
+  --toc-home-shadow-hover:none;
+  --border-soft:var(--rd-sage-line);
+  --rd-active-text:#174c35;
+  --rd-active-bg:#d7e9d4;
+  --rd-current:#387553;
+}
+:root:not([data-theme="dark"]) .wiki-app:not([data-palette]) .wiki-toc-sidebar-desktop > aside[role=navigation] {
+  background:var(--rd-sage-panel) !important;
+  border-color:var(--rd-sage-line) !important;
+  border-radius:14px !important;
+  box-shadow:none !important;
+}
+:root:not([data-theme="dark"]) .wiki-app:not([data-palette]) .wiki-toc-sidebar-desktop
+  :is(.rd-outline-doc button,aside[role=navigation] > button[title],.rd-toc-doc-icon) {
+  border:0 !important;
+  background:transparent !important;
+}
+:root:not([data-theme="dark"]) .wiki-app:not([data-palette]) .wiki-toc-sidebar-desktop
+  :is(.rd-outline-doc button,aside[role=navigation] > button[title]):hover {
+  background:var(--rd-sage-hover) !important;
+}
+:root:not([data-theme="dark"]) .wiki-app:not([data-palette]) .wiki-toc-sidebar-desktop
+  :is(.rd-toc-doc-icon,.rd-toc-icon)[data-empty=true] {
+  display:none !important;
+}
+:root:not([data-theme="dark"]) .wiki-app:not([data-palette]) .wiki-toc-sidebar-desktop .rd-outline
+  button[data-toc-level][aria-current=true] {
+  color:var(--rd-active-text) !important;
+  background:var(--rd-active-bg) !important;
+  border-left:3px solid var(--rd-current) !important;
 }
 
 /* Keep the strong heading fill local to tables, independent of guide cards. */
