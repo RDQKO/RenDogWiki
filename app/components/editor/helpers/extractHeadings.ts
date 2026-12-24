@@ -36,7 +36,9 @@ export function extractHeadings(value: Descendant[]): Heading[] {
       // 관심 있는 heading 타입만 선별
       if (node.type === 'guide-tab') {
         const id = 'rd-editor-tab-' + tab++;
-        result.push({ id, text: node.title || '탭', level: 2, icon: node.icon || '' });
+        if (!node.originalHeading || node.children[0]?.type !== 'heading-two') {
+          result.push({ id, text: node.title || '탭', level: 2, icon: node.icon || '' });
+        }
       }
       const t = node.type as string;
       if (t === 'heading-one' || t === 'heading-two' || t === 'heading-three') {

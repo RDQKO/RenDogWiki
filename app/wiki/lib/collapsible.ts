@@ -8,7 +8,7 @@ export function* flattenCollapsibleBlocks(nodes: Descendant[]): Generator<Descen
     } else if ('type' in node && (node.type === 'guide-tabs' || node.type === 'guide-steps')) {
       yield* flattenCollapsibleBlocks(node.children);
     } else if ('type' in node && (node.type === 'guide-step' || node.type === 'guide-tab')) {
-      if (!node.originalHeading) yield { type: node.type === 'guide-tab' ? 'heading-two' : 'paragraph', children: [{ text: node.title }] };
+      if (!node.originalHeading || node.children[0]?.type !== 'heading-two') yield { type: node.type === 'guide-tab' ? 'heading-two' : 'paragraph', children: [{ text: node.title }] };
       yield* flattenCollapsibleBlocks(node.children);
     } else if ('type' in node && node.type === 'collapsible') {
       yield { type: 'paragraph', children: [{ text: String(node.title ?? '').trim() || '제목' }] };

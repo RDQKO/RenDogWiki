@@ -50,7 +50,7 @@ export function extractHeadings(value: Descendant[], targets?: WeakMap<object, s
       if (node.type === 'guide-tab') {
         const id = 'rd-tab-' + tab++;
         targets?.set(node, id);
-        if (!node.originalHeading) result.push({ id, domId: id, occ: 0, level: 2, text: node.title || '탭', icon: node.icon || '' });
+        if (!node.originalHeading || node.children[0]?.type !== 'heading-two') result.push({ id, domId: id, occ: 0, level: 2, text: node.title || '탭', icon: node.icon || '' });
       }
       if (
         node.type === "heading-one" ||

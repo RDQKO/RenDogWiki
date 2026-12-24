@@ -6,7 +6,6 @@ import type { ParagraphElement, TableElement } from '@/types/slate';
 import SlateEditor from '@/components/editor/SlateEditor';
 import TableOfContents from '@/components/wiki/TableOfContents';
 import WikiReadRenderer from '@/wiki/lib/WikiReadRenderer';
-import { comparison, ticketIcon } from '@/wiki/lib/presentDocument';
 import { extractHeadings } from '@/wiki/lib/extractHeadings';
 import { revealCollapsedAncestors } from '@/wiki/lib/collapsible';
 import ThemeToggle from '@/components/common/ThemeToggle';
@@ -19,6 +18,7 @@ const table = (rows:string[][]):TableElement => ({
   type:'table',children:rows.map(row=>({type:'table-row',children:row.map(text=>({type:'table-cell',children:[p(text)]}))}))
 });
 const icon = 'https://d1y7k8qotewoph.cloudfront.net/images/191/1766482515054_c001f1ba35.webp';
+const ticketIcon = 'https://d1y7k8qotewoph.cloudfront.net/images/231/1796622752058_14024dcf-a8e8-42d4-b656-73b5e62137c4.png';
 const sample:Descendant[] = [
   {type:'heading-one',children:[{text:'광산 이용 방법'}]},
   p('광산 입장권을 사용하면 직접 광물을 채굴하거나 탐험대를 보낼 수 있어요.'),
@@ -31,7 +31,8 @@ const sample:Descendant[] = [
       p('입장권을 손에 들고 우클릭한 뒤 사용할 수량을 선택하세요.'),
       {type:'image',url:'https://d1y7k8qotewoph.cloudfront.net/images/247/1767175727470_c11bebd6a8.png',caption:'입장권 수량 선택 화면',children:[{text:''}]},
       {type:'info-box',boxType:'warning',children:[{text:'선택한 수량만큼 입장권이 소모돼요.'}]},
-      comparison(['소형','중형','대형','특대형'].map((size,i)=>({icon:ticketIcon,label:'입장권 '+4**i+'개',value:size+' 광물'})))
+      {type:'guide-comparison',columns:4,children:[{text:''}],
+        items:['소형','중형','대형','특대형'].map((size,i)=>({icon:ticketIcon,label:'입장권 '+4**i+'개',value:size+' 광물'}))}
     ]},
     {type:'guide-step',title:'광물 채굴하기',children:[
       p('사용한 입장권 수에 맞는 광물을 찾아가세요. 울타리 안의 광물을 곡괭이로 좌클릭해 체력을 모두 깎으면 보상을 받아요.')

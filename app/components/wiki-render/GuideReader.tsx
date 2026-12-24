@@ -182,7 +182,7 @@ export default function GuideReader({ group, children, renderCell }: Props) {
       id={prefix + '-panel-' + i} aria-labelledby={tabs ? prefix + '-tab-' + i : undefined}
       hidden={tabs && (term ? !result.whole.has(i) : !expanded && i !== active)}>
       {term && result.whole.has(i) && location(i)}
-      {(!tabs || !(panel.originalHeading || panel.children[0]?.type === 'heading-two')) && <h3 className="rd-guide-title">
+      {(!tabs || panel.children[0]?.type !== 'heading-two') && <h3 className="rd-guide-title">
         {!tabs && <span className="rd-number">{i + 1}</span>}
         <GuideIcon icon={panel.icon} />{markGuideText(panel.title || '', term)}
       </h3>}
