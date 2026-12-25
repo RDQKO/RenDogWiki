@@ -67,13 +67,16 @@ function prism(x: number, y: number, tilt: number, scale: number) {
 const sun = <><circle cx="130" cy="72" r="53" /><circle cx="130" cy="72" r="60" /></>;
 const shine = <path d="M130 3L139 62L253 72L139 82L130 141L121 82L7 72L121 62Z" fill="currentColor" fillOpacity=".24" />;
 const shield = <path d="M130 4L188 26V75Q183 109 130 138Q77 109 72 75V26Z" fill="currentColor" fillOpacity=".1" />;
-const transcend = (
-  <g stroke="#fff">
-    {shine}{rays(36, 55, 57)}
-    {prism(34, 68, -12, 1)}{prism(60, 68, -12, 1.8)}
-    {prism(197, 68, 12, 1.8)}{prism(228, 68, 12, 1)}
-  </g>
-);
+// Draw only the left half of paired ornaments. The middle stays clear for the sprite.
+function mirrored(half: React.ReactElement) {
+  return <>{half}<g transform="translate(260 0) scale(-1 1)">{half}</g></>;
+}
+
+function gleam(x: number, y: number, size: number) {
+  return <path transform={`translate(${x} ${y}) scale(${size})`}
+    d="M0 -9L1.6 -2L7 0L1.6 2L0 9L-1.6 2L-7 0L-1.6 -2Z" fill="currentColor" stroke="none" />;
+}
+
 const motifs: Record<Theme, React.ReactNode> = {
   epic: <>
     <ellipse cx="130" cy="72" rx="100" ry="31" transform="rotate(-22 130 72)" />
@@ -85,10 +88,12 @@ const motifs: Record<Theme, React.ReactNode> = {
     {prism(55, 65, -23, 1.02)}{prism(81, 101, -39, .78)}{prism(191, 48, 28, .69)}
     {prism(207, 89, 39, 1.15)}{prism(27, 110, -21, .3)}{prism(224, 29, 19, .42)}
   </>,
-  legendary: repeat(15, i => (
-    <path key={i} d={`M${14 + 16*i} 140q-12 -31 18 -55q-8 18 0 20l14 -54q-26 28 -30 59Z`}
-      transform={`translate(0 ${Math.round(Math.cos(i*23)*35)})`} strokeWidth=".3" fill="currentColor" fillOpacity=".34" />
-  )),
+  legendary: <g stroke="#ffac76" strokeLinecap="round">
+    <path d="M163 28A54 54 0 1 0 182 87A51 51 0 1 1 163 28Z"
+      fill="#ff793f" fillOpacity=".42" strokeWidth=".8" />
+    <path d="M73 91A60 60 0 0 1 127 12M153 128A60 60 0 0 0 188 56" opacity=".55" />
+    <path d="M49 92l-8 10M63 109l-4 5M203 56l9 -11M196 37l4 -5" strokeWidth="1.5" />
+  </g>,
   divine: <>
     <g stroke="#ffe299">{sun}{rays(34, 62, 21)}<ellipse cx="130" cy="28" rx="85" ry="12" /></g>
     {repeat(3, i => <path key={i} transform={`translate(0 ${i*11})`} d="M100 92Q50 90 27 26Q35 48 105 65M160 92Q210 90 233 26Q225 48 155 65" />)}
@@ -120,11 +125,46 @@ const motifs: Record<Theme, React.ReactNode> = {
   monster: repeat(20, i => <circle key={i} cx={12 + i*47%239} cy={13 + i*31%115} r={2 + i%6} fill="currentColor" fillOpacity=".18" />),
   armor: <>{shield}<path d="M11 47L67 24V98L11 66ZM249 47L193 24V98L249 66Z" /></>,
   weapon: <>{rays(28, 50, 36)}<path d="M50 18L210 126M210 18L50 126" strokeWidth="3" /></>,
-  'transcend-epic': transcend,
-  'transcend-unique': transcend,
-  'transcend-legend': transcend,
-  'transcend-divine': transcend,
-  'transcend-superior': transcend,
+  'transcend-epic': <g transform="rotate(-18 130 72)">
+    <path d="M28 72C28 12 201 24 202 72S92 108 92 72" />
+    <path d="M232 72C232 132 59 120 58 72S168 36 168 72" />
+    <ellipse cx="130" cy="72" rx="106" ry="35" strokeDasharray="1 6" strokeLinecap="round" opacity=".8" />
+    {gleam(28, 72, 1.1)}{gleam(232, 72, 1.1)}{gleam(72, 32, .55)}{gleam(188, 112, .55)}
+  </g>,
+  'transcend-unique': <g stroke="#9aeaff">
+    {repeat(6, i => <g key={i} transform={`rotate(${60*i} 130 72)`}>
+      <path d="M106 28L130 14L154 28M130 15V40M121 27L130 34L139 27" opacity=".78" />
+      <path d="M130 6L134 13L130 20L126 13Z" fill="currentColor" fillOpacity=".5" />
+    </g>)}
+    {mirrored(<g strokeWidth=".8">{prism(53, 72, 0, .83)}{prism(34, 72, 0, .34)}</g>)}
+  </g>,
+  'transcend-legend': <g stroke="#ffb475" strokeWidth=".95">
+    {mirrored(<g>
+      <path d="M110 110C49 97 39 56 29 21C52 51 82 41 100 76C86 63 65 60 57 57Q73 89 110 110Z"
+        fill="#ff733b" fillOpacity=".28" />
+      <path d="M95 111Q55 106 32 68Q54 90 75 92M92 117Q67 117 53 104" />
+      <path d="M61 46Q39 26 53 10Q54 27 61 46Z" fill="#ff995a" fillOpacity=".66" stroke="none" />
+    </g>)}
+    <path d="M105 118L130 132L155 118" />
+    {gleam(130, 130, .95)}
+  </g>,
+  'transcend-divine': <g stroke="#d8f4a1">
+    {mirrored(<g>
+      <path d="M127 129Q46 115 62 28" />
+      {repeat(5, i => <g key={i} transform={`rotate(${-15*i} 146 44)`}>
+        <path d="M61 48Q43 42 42 22Q60 33 61 48Z" fill="#92eab0" fillOpacity=".32" />
+        <path d="M62 50Q63 35 79 29Q77 43 62 50Z" fill="#deffac" fillOpacity=".24" />
+      </g>)}
+    </g>)}
+    <g color="#fef4b6">{gleam(130, 15, 1.2)}{gleam(104, 21, .52)}{gleam(156, 21, .52)}</g>
+  </g>,
+  'transcend-superior': <g stroke="#ffe292">
+    <path d="M44 34L92 55L130 12L168 55L216 34L186 105H74Z"
+      fill="#f5af3a" fillOpacity=".12" strokeWidth="1.4" />
+    <path d="M44 34L82 92L92 55M216 34L178 92L168 55M77 113H183M96 121H164" opacity=".8" />
+    {gleam(44, 34, .96)}{gleam(216, 34, .96)}{gleam(130, 13, 1.15)}
+    {mirrored(<g opacity=".75"><path d="M56 84L31 72M63 99L43 95M73 117L57 121" /></g>)}
+  </g>,
 };
 
 // Reuse the same SVG and animate groups, not every sparkle separately.

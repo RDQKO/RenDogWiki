@@ -141,6 +141,20 @@
 }
 .weapon-card__motif { transform-origin: center; }
 
+/* Keep fine lines behind the weapon, especially on narrow swords and staves. */
+.weapon-card-wrap--transcend .weapon-card__aura {
+  opacity: .76;
+  filter: drop-shadow(0 0 2px var(--weapon-main)) drop-shadow(0 0 6px var(--weapon-main));
+}
+
+.weapon-card-wrap[data-weapon-theme='legendary'] .weapon-card__image {
+  background: radial-gradient(ellipse 63% 57% at 50% 58%, #b02838, transparent);
+}
+
+.weapon-card-wrap[data-weapon-theme='legendary'] .weapon-card__aura {
+  filter: drop-shadow(0 0 3px #f87147) drop-shadow(0 0 8px var(--weapon-main));
+}
+
 .weapon-card__stats {
   padding: 7px 13px 11px;
   background: linear-gradient(color-mix(in srgb, var(--weapon-deep) 79%, #181721), var(--weapon-night) 50%);
@@ -414,7 +428,7 @@
   .weapon-card-wrap:is([data-weapon-theme='superior'], [data-weapon-theme='rune']) .weapon-card__motif {
     animation: weapon-orbit 36s linear infinite;
   }
-  .weapon-card-wrap:is([data-weapon-theme='legendary'], [data-weapon-theme='spirit'], [data-weapon-theme='fishing-rod'], [data-weapon-theme='weapon']) .weapon-card__stars > g {
+  .weapon-card-wrap:is([data-weapon-theme='legendary'], [data-weapon-theme='transcend-legend'], [data-weapon-theme='spirit'], [data-weapon-theme='fishing-rod'], [data-weapon-theme='weapon']) .weapon-card__stars > g {
     animation-name: weapon-ember;
   }
   .weapon-level-selector__trigger svg { transition: transform .18s; }
