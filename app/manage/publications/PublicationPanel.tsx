@@ -1,6 +1,5 @@
 'use client';
 
-import { ReviewSettings } from '@/components/wiki/DocumentReview';
 import { useAuth } from '@/components/auth/AuthProvider';
 import WikiHeader from '@/components/common/Header';
 import { useEffect, useState } from 'react';
@@ -92,7 +91,6 @@ export default function PublicationPanel({ channel }: { channel: 'preview' | 'pr
           <button type="submit" className="rd-btn secondary" disabled={busy}>다시 생성</button>
         </form>
       </details>}
-      {channel === 'production' && <ReviewSettings />}
     </main>
   );
 }
