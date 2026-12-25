@@ -228,15 +228,9 @@
   letter-spacing: -.01em;
   text-align: right;
   text-overflow: ellipsis;
-  word-break: keep-all;
-  overflow-wrap: normal;
-  text-wrap: balance;
+  white-space: nowrap;
 }
-.weapon-card__stat-value small { font-size: 13px; font-weight: 690; white-space: nowrap; }
-@media (hover: none) {
-  /* Touch readers cannot use the hover tooltip for a long unbroken value. */
-  .weapon-card__stat-value { overflow-wrap: anywhere; white-space: normal; }
-}
+.weapon-card__stat-value small { font-size: 13px; font-weight: 690; }
 .weapon-card__stat-value[data-truncated='true'] {
   cursor: help;
   text-decoration: underline dotted;
