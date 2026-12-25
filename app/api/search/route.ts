@@ -1,5 +1,3 @@
-import { publicReview, reviewBodies, type Review } from '@/wiki/lib/reviewReader';
-import { buildDocumentSearchSections } from '@/wiki/lib/documentSearchIndex';
 import { flattenCollapsibleBlocks } from '@/wiki/lib/collapsible';
 import { boundedInteger, escapeLike } from '@/wiki/lib/apiInput';
 import { unstable_cache } from 'next/cache';
@@ -32,7 +30,7 @@ export const runtime = 'nodejs';
 
 const SEARCH_CACHE_SECONDS = 60;
 const SEARCH_CACHE_TAG = 'search:index';
-const SEARCH_CACHE_VERSION = 'search:hybrid-document-cache-v3';
+const SEARCH_CACHE_VERSION = 'search:hybrid-document-cache-v4';
 
 type MatchType = 'title' | 'tags' | 'content';
 type SectionMatchSource = 'heading' | 'body';
@@ -479,31 +477,9 @@ function normalizeSectionLevel(
     : null;
 }
 
-// Use the same immutable bodies for matching and for snippets. Only search
-// hits (document IDs and scores) need to cross the database connection.
-async function buildReviewIndex(review: Review) {
-  const bodies = await reviewBodies(review);
-  return Array.from(bodies, ([id, content]) => {
-    const plain = buildDocumentSearchSections(content)
-      .map(s => s.headingText + '\n' + s.plainText).join('\n').toLowerCase();
-    return { id, content, plain, compact: compactSearchText(plain) };
-  });
-}
-
-let index: { key: string; task: ReturnType<typeof buildReviewIndex> } | undefined;
-function reviewIndex(review: Review) {
-  const key = review.digest + ':' + review.entries.map(row => row.document_id).join(',');
-  if (index?.key === key) return index.task;
-  const task = buildReviewIndex(review);
-  index = { key, task };
-  task.catch(() => { if (index?.task === task) index = undefined; });
-  return task;
-}
-
 async function searchDocuments(
   raw: string,
   limit: number,
-  review: Review | null,
 ): Promise<SearchRow[]> {
   const normalizedRaw = normalizeSearchText(raw);
   const compactRaw = compactSearchText(raw);
@@ -512,10 +488,6 @@ async function searchDocuments(
   const useTrgm = shouldUseTrgm(raw);
   const useLooseRegex = shouldUseLooseRegex(raw);
   const looseRegex = makeLooseRegex(raw);
-
-  const archived = review ? await reviewIndex(review) : [];
-  const originals = new Map(archived.map(row => [row.id, row.content]));
-  const matches = archived.filter(row => row.compact.includes(compactRaw));
 
   const dbRows = await runDbRead(
     'search:indexed-ux',
@@ -789,15 +761,8 @@ async function searchDocuments(
         WHERE lower(COALESCE(dc.content::text, '')) LIKE lower(${pattern})
           OR regexp_replace(lower(COALESCE(dc.content::text, '')), '\\s+', '', 'g') LIKE ${compactPattern}
       `;
-      const visibleCandidates = archived.length ? sql`
-        SELECT document_id, score FROM (${contentCandidates}) AS live
-        WHERE document_id <> ALL(${[...originals.keys()]}::integer[])
-        UNION ALL
-        SELECT * FROM unnest(${matches.map(row => row.id)}::integer[],
-          ${matches.map(row => row.plain.includes(normalizedRaw) ? 30 : 28)}::integer[])
-      ` : contentCandidates;
       const contentPromise = sql`
-        WITH content_candidates AS (${visibleCandidates})
+        WITH content_candidates AS (${contentCandidates})
         SELECT
           d.id,
           d.title,
@@ -878,7 +843,7 @@ async function searchDocuments(
    */
   const cachedDocuments =
     await getCachedDocumentsByIds(
-      contentRows.filter(row => !originals.has(Number(row.id))).map(
+      contentRows.map(
         (row) =>
           Number(row.id),
       ),
@@ -888,11 +853,19 @@ async function searchDocuments(
   const hydratedContentRows:
     SearchRow[] =
     contentRows.map((row) => {
-      const body = originals.get(Number(row.id)) ?? cachedDocuments.get(Number(row.id))?.content;
+      const document =
+        cachedDocuments.get(
+          Number(row.id),
+        );
 
       return {
         ...row,
-        content: (body as Descendant[] | undefined) ?? null,
+        content:
+          document
+            ? (
+                document.content as Descendant[]
+              )
+            : null,
       };
     });
 
@@ -1099,13 +1072,11 @@ async function searchCached(
   limit: number,
 ) {
   const normalizedKey = normalizeSearchText(raw);
-  const review = await publicReview();
 
   return unstable_cache(
-    async () => searchDocuments(raw, limit, review),
+    async () => searchDocuments(raw, limit),
     [
       SEARCH_CACHE_VERSION,
-      review?.digest ?? 'live',
       normalizedKey,
       String(limit),
     ],
