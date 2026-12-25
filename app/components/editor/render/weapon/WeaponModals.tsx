@@ -1,6 +1,7 @@
 // app/components/editor/render/weapon/WeaponModals.tsx
 import React from 'react';
 import ReactDOM from 'react-dom';
+import { WeaponStatIcon } from '@/components/wiki-render/weapon/WeaponStatIcon';
 import VideoModal from '@/components/common/VideoModal';
 
 import type {
@@ -591,7 +592,10 @@ export const WeaponStatEditModal: React.FC<
               color: '#9ca3af',
             }}
           >
-            <span>표시 이름</span>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <WeaponStatIcon label={local.label} />
+              표시 이름
+            </span>
             <span>요약 값</span>
             <span>단위</span>
           </div>
@@ -605,6 +609,7 @@ export const WeaponStatEditModal: React.FC<
             }}
           >
             <input
+              aria-label="표시 이름"
               value={local.label}
               readOnly={readOnly}
               onChange={(event) => {
