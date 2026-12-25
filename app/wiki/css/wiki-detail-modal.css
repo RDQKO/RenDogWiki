@@ -21,7 +21,7 @@ body.rd-modal-open {
 dialog.npc-modal-backdrop {
   position: fixed;
   inset: 0;
-  width: min(1180px, 94vw);
+  width: min(1240px, 94vw);
   max-width: none;
   max-height: none;
   padding: 0;
@@ -32,6 +32,10 @@ dialog.npc-modal-backdrop {
   color: var(--foreground);
   box-shadow: 0 24px 65px #071f203d;
   overflow: hidden;
+}
+
+dialog.head-detail-modal-backdrop {
+  width: min(1220px, 94vw);
 }
 
 .npc-modal-backdrop::backdrop {
@@ -222,8 +226,8 @@ dialog.npc-modal-backdrop {
 
 /* Keep enough space for dialogue on narrower screens. Head locations rely more on photos. */
 @media (min-width: 1024px) {
-  .npc-modal-main { grid-template-columns: 52% 48%; }
-  .npc-modal-main.head-detail-modal { grid-template-columns: 58% 42%; }
+  .npc-modal-main { grid-template-columns: 54% 46%; }
+  .npc-modal-main.head-detail-modal { grid-template-columns: 64.5% 35.5%; }
 }
 
 @media (max-width: 768px) {
