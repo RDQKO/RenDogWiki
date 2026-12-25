@@ -140,76 +140,13 @@ export default function ParagraphBlock({
       textAlign,
     );
 
-  if (mode === 'edit') {
-    const className = [
-      attributes?.className ||
-        '',
-      indentLine
-        ? 'indent-line'
-        : '',
-      indentLine
-        ? indentClassName ||
-          ''
-        : '',
-    ]
-      .filter(Boolean)
-      .join(' ')
-      .trim();
+  const editing = mode === 'edit';
+  const className = [
+    attributes?.className,
+    editing && indentLine && 'indent-line',
+    editing && indentLine && indentClassName,
+  ].filter(Boolean).join(' ') || undefined;
 
-    const isStart =
-      indentClassName?.includes(
-        'start',
-      );
-
-    const isEnd =
-      indentClassName?.includes(
-        'end',
-      );
-
-    return (
-      <p
-        {...attributes}
-        data-wiki-text="body"
-        data-wiki-empty={isEmptyProp ? 'true' : undefined}
-        className={
-          className ||
-          undefined
-        }
-        style={{
-          ...(
-            attributes?.style ||
-            {}
-          ),
-          textAlign:
-            normalizedAlign,
-          ...(indentLine
-            ? {
-                borderLeft:
-                  '2px solid var(--border-strong)',
-                paddingLeft: 16,
-                marginTop:
-                  isStart
-                    ? 12
-                    : 0,
-                marginBottom:
-                  isEnd
-                    ? 12
-                    : 0,
-                color:
-                  'inherit',
-              }
-            : null),
-        }}
-      >
-        {children}
-      </p>
-    );
-  }
-
-  /**
-   * 문서 렌더 모드:
-   * 원본 WikiReadRenderer.tsx의 paragraph case 기준.
-   */
   const plainText = (
     plainTextProp ??
     textFromReact(children)
@@ -276,7 +213,7 @@ export default function ParagraphBlock({
             ],
           );
 
-  const readStyle:
+  const paragraphStyle:
     React.CSSProperties = {
     ...(
       attributes?.style ||
@@ -322,22 +259,21 @@ export default function ParagraphBlock({
   };
 
   if (indentLine) {
-    readStyle.borderLeft =
+    paragraphStyle.borderLeft =
       '2px solid var(--border-strong)';
 
-    readStyle.paddingLeft =
-      16;
+    paragraphStyle.paddingLeft = 16;
+    if (editing && indentClassName?.includes('start')) paragraphStyle.marginTop = 12;
+    if (editing && indentClassName?.includes('end')) paragraphStyle.marginBottom = 12;
   }
 
   return (
     <p
       {...attributes}
-      className={
-        attributes?.className
-      }
+      className={className}
       data-wiki-text="body"
       data-wiki-empty={isEmpty ? 'true' : undefined}
-      style={readStyle}
+      style={paragraphStyle}
     >
       {children}
     </p>

@@ -390,18 +390,31 @@
 }
 
 .editor-slate-content {
+  /* Use the reader's palette inside the editable canvas only. */
+  --foreground: var(--wiki-article-ink);
+  --accent: var(--wiki-article-link);
+  --wiki-chrome-text: var(--foreground);
+  --wiki-chrome-accent: initial;
+  --wiki-chrome-accent-strong: initial;
+  --wiki-chrome-border: var(--rd-table-line);
+  --canvas-padding: clamp(22px, 2.2vw, 34px);
+  width: 100%;
+  max-width: calc(var(--article-width, var(--wiki-content-max)) + 2 * var(--canvas-padding) + 2px);
+  margin-inline: auto;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
   min-height: max(640px, calc(100vh - 188px));
   box-sizing: border-box;
-  padding: clamp(22px, 2.2vw, 34px);
+  padding: var(--canvas-padding);
   overflow: visible;
-  color: var(--editor-text);
+  color: var(--foreground);
   caret-color: var(--editor-accent);
   background: var(--editor-canvas);
   border: 1px solid var(--editor-border);
   border-radius: 20px;
   box-shadow: var(--editor-shadow);
-  font-size: 19px;
-  line-height: 1.72;
+  font-size: 1rem;
+  line-height: 1.75;
   outline: none;
   transition:
     border-color 0.16s ease,
@@ -549,33 +562,6 @@
 }
 
 /* ===== 에디터 표 ===== */
-
-.slate-table {
-  width: 100%;
-  min-width: 420px;
-  margin: 8px 0;
-  table-layout: fixed;
-  border-collapse: separate;
-  border-spacing: 0;
-  color: var(--editor-text);
-}
-
-.slate-table-cell,
-.slate-table__cell {
-  min-width: 120px;
-  min-height: 40px;
-  padding: 9px 11px;
-  color: inherit;
-  vertical-align: top;
-  background: var(--editor-panel-elevated);
-  border: 1px solid var(--editor-border);
-}
-
-.slate-table-cell p,
-.slate-table__cell p {
-  margin: 0;
-  line-height: 1.6;
-}
 
 .slate-table td:focus-within {
   outline: 2px solid var(--editor-accent);
@@ -994,7 +980,21 @@
 
 /* ===== 반응형 ===== */
 
-@media (max-width: 1280px) {
+/* Account for the reader's navigation columns when both are visible. */
+@media (min-width: 1440px) {
+  .editor-slate-content {
+    --article-width: min(
+      var(--wiki-content-max),
+      100vw - var(--wiki-sidebar-width) - var(--wiki-toc-width) - 2 * var(--wiki-body-inset)
+    );
+  }
+}
+
+@media (min-width: 1025px) and (max-width: 1679px) {
+  .editor-slate-content { --canvas-padding: 22px; }
+}
+
+@media (max-width: 1679px) {
   .wiki-editor-page {
     padding-right: 20px;
     padding-left: 20px;
@@ -1024,7 +1024,7 @@
   }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 768px) {
   .wiki-editor-page {
     padding: 76px 12px 24px;
   }
@@ -1056,9 +1056,12 @@
 
   .editor-slate-content {
     min-height: 68vh;
-    padding: 18px 15px;
+    width: calc(100% + 30px);
+    margin-inline: -15px;
+    padding: 18px 11px;
     border-radius: 16px;
-    font-size: 17px;
+    font-size: 14px;
+    line-height: 1.5;
   }
 }
 
@@ -1070,20 +1073,5 @@
   .editor-slate-content,
   .wiki-editor-floating-action {
     transition: none;
-  }
-}
-
-/* 좁은 화면: 편집 중인 표가 페이지 전체를 가로로 밀어내지 않도록 최소 폭을 해제한다.
-   (선택 영역 표시가 표 컨테이너 좌표를 기준으로 하므로 컨테이너 내부 스크롤 대신 폭을 맞춘다.) */
-@media (max-width: 768px) {
-  .slate-table {
-    min-width: 0;
-  }
-
-  .slate-table-cell,
-  .slate-table__cell {
-    min-width: 0;
-    padding: 7px 6px;
-    overflow-wrap: anywhere;
   }
 }

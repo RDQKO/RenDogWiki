@@ -27,6 +27,7 @@ import type { CustomElement } from '@/types/slate';
 import ImageSelectModal from '@/components/image/ImageSelectModal';
 import '@/wiki/css/editor.css';
 import '@/wiki/css/reading.css';
+import '@/wiki/css/wiki-responsive.css';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faImage } from '@fortawesome/free-solid-svg-icons';
 import TableContextMenu from './TableContextMenu';
@@ -1333,7 +1334,6 @@ function SlateEditorContent({
                 readOnly={false}
                 style={{
                   fontFamily: 'var(--wiki-reading-font)',
-                  fontSize: '19px',
                 }}
                 onKeyDown={onKeyDown}
                 placeholder="문서를 작성하세요..."
