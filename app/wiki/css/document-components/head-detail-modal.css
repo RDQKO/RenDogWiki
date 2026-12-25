@@ -1,4 +1,5 @@
 .head-detail-modal__axis-grid {
+  container-type: inline-size;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 9px;
@@ -14,6 +15,13 @@
   font-size: clamp(16px, 5vw, 21px);
   font-weight: 760;
   font-variant-numeric: tabular-nums;
+}
+
+@container (max-width: 350px) {
+  .head-detail-modal__axis-grid span {
+    padding-inline: 4px;
+    font-size: clamp(16px, 5cqi, 21px);
+  }
 }
 
 .head-detail-modal__axis-grid b {

@@ -54,17 +54,37 @@ type WeaponStatTooltipStyle =
     '--weapon-tooltip-accent': string;
   };
 
-function WeaponStatValue({
-  label,
-  value,
-  unit,
+function WeaponStatRow({
+  stat,
+  selectedLevelIndex,
   tooltipAccent,
+  onClick,
 }: {
-  label: string;
-  value: string;
-  unit: string;
+  stat: WeaponStatLike;
+  selectedLevelIndex:
+    number | null;
   tooltipAccent: string;
+  onClick?: (
+    stat: WeaponStatLike,
+    event: React.MouseEvent,
+  ) => void;
 }) {
+  const {
+    value,
+    unit,
+  } = getWeaponStatDisplay(
+    stat,
+    selectedLevelIndex,
+  );
+
+  const label =
+    String(
+      stat.label ??
+      '정보',
+    ).trim() ||
+    '정보';
+
+  const labelRef = React.useRef<HTMLSpanElement>(null);
   const triggerRef =
     React.useRef<HTMLSpanElement | null>(
       null,
@@ -75,15 +95,9 @@ function WeaponStatValue({
       null,
     );
 
-  const [
-    portalReady,
-    setPortalReady,
-  ] = React.useState(false);
-
-  const [
-    isOverflowing,
-    setIsOverflowing,
-  ] = React.useState(false);
+  const [labelClipped, setLabelClipped] = React.useState(false);
+  const [valueClipped, setValueClipped] = React.useState(false);
+  const isOverflowing = labelClipped || valueClipped;
 
   const [
     open,
@@ -118,24 +132,18 @@ function WeaponStatValue({
       const element =
         triggerRef.current;
 
-      if (!element) return;
+      const caption = labelRef.current;
+      if (!element || !caption) return;
 
-      const overflowed =
-        element.scrollWidth >
-        element.clientWidth + 1;
+      const longLabel = caption.scrollWidth > caption.clientWidth;
+      const longValue = element.scrollWidth > element.clientWidth;
+      setLabelClipped(longLabel);
+      setValueClipped(longValue);
 
-      setIsOverflowing(
-        overflowed,
-      );
-
-      if (!overflowed) {
+      if (!longLabel && !longValue) {
         setOpen(false);
       }
     }, []);
-
-  React.useEffect(() => {
-    setPortalReady(true);
-  }, []);
 
   React.useLayoutEffect(() => {
     measureOverflow();
@@ -154,6 +162,7 @@ function WeaponStatValue({
         : null;
 
     observer?.observe(element);
+    if (labelRef.current) observer?.observe(labelRef.current);
 
     window.addEventListener(
       'resize',
@@ -174,6 +183,7 @@ function WeaponStatValue({
     };
   }, [
     fullValue,
+    label,
     measureOverflow,
   ]);
 
@@ -193,9 +203,9 @@ function WeaponStatValue({
         return;
       }
 
-      const triggerRect =
-        triggerRef.current
-          .getBoundingClientRect();
+      const anchor = valueClipped ? triggerRef.current : labelRef.current;
+      if (!anchor) return;
+      const triggerRect = anchor.getBoundingClientRect();
 
       const tooltipRect =
         tooltipRef.current
@@ -256,11 +266,10 @@ function WeaponStatValue({
       });
 
       setMeasured(true);
-    }, []);
+    }, [valueClipped]);
 
   React.useLayoutEffect(() => {
     if (
-      !portalReady ||
       !open ||
       !isOverflowing
     ) {
@@ -280,8 +289,17 @@ function WeaponStatValue({
         );
     };
 
-    schedule();
+    const row = triggerRef.current?.closest('button');
+    const dismissOutside = (event: PointerEvent) => {
+      if (!row?.contains(event.target as Node)) setOpen(false);
+    };
+    const dismissEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOpen(false);
+    };
 
+    schedule();
+    document.addEventListener('pointerdown', dismissOutside, true);
+    document.addEventListener('keydown', dismissEscape);
     window.addEventListener(
       'resize',
       schedule,
@@ -298,6 +316,8 @@ function WeaponStatValue({
         animationFrame,
       );
 
+      document.removeEventListener('pointerdown', dismissOutside, true);
+      document.removeEventListener('keydown', dismissEscape);
       window.removeEventListener(
         'resize',
         schedule,
@@ -310,7 +330,6 @@ function WeaponStatValue({
       );
     };
   }, [
-    portalReady,
     open,
     isOverflowing,
     updateTooltipPosition,
@@ -327,7 +346,6 @@ function WeaponStatValue({
     };
 
   const tooltip =
-    portalReady &&
     open &&
     isOverflowing
       ? createPortal(
@@ -365,112 +383,58 @@ function WeaponStatValue({
         )
       : null;
 
-  return (
-    <>
-      <span className="weapon-card__stat-value-wrap">
-        <span
-          ref={triggerRef}
-          data-truncated={
-            isOverflowing
-              ? 'true'
-              : 'false'
-          }
-          className="weapon-card__stat-value"
-          onMouseEnter={() => {
-            if (!isOverflowing) {
-              return;
-            }
-
-            setMeasured(false);
-            setOpen(true);
-          }}
-          onMouseLeave={() => {
-            setOpen(false);
-          }}
-        >
-          {value || '-'}{unit && <small> {unit}</small>}
-        </span>
-      </span>
-
-      {tooltip}
-    </>
-  );
-}
-
-function WeaponStatRow({
-  stat,
-  selectedLevelIndex,
-  tooltipAccent,
-  onClick,
-}: {
-  stat: WeaponStatLike;
-  selectedLevelIndex:
-    number | null;
-  tooltipAccent: string;
-  onClick?: (
-    stat: WeaponStatLike,
-    event: React.MouseEvent,
-  ) => void;
-}) {
-  const {
-    value,
-    unit,
-  } = getWeaponStatDisplay(
-    stat,
-    selectedLevelIndex,
-  );
-
-  const label =
-    String(
-      stat.label ??
-      '정보',
-    ).trim() ||
-    '정보';
+  function showTooltip() {
+    if (!isOverflowing || open) return;
+    setMeasured(false);
+    setOpen(true);
+  }
 
   return (
     <button
       data-wiki-part="weapon-stat-row"
       type="button"
-      className={[
-        'weapon-card__stat-row',
-        onClick
-          ? 'weapon-card__stat-row--editable'
-          : '',
-      ]
-        .filter(Boolean)
-        .join(' ')}
-      title={
-        onClick
-          ? '클릭해서 강화별 상세 정보 보기/편집'
-          : undefined
-      }
-      onClick={
-        onClick
-          ? (event) => {
-              event.preventDefault();
-              event.stopPropagation();
-
-              onClick(
-                stat,
-                event,
-              );
-            }
-          : undefined
-      }
+      className={onClick ? 'weapon-card__stat-row weapon-card__stat-row--editable' : 'weapon-card__stat-row'}
+      title={onClick && !isOverflowing ? '클릭해서 강화별 상세 정보 보기/편집' : undefined}
+      tabIndex={onClick || isOverflowing ? 0 : -1}
+      onPointerEnter={event => {
+        if (event.pointerType !== 'touch') showTooltip();
+      }}
+      onPointerLeave={event => {
+        if (event.pointerType !== 'touch') setOpen(false);
+      }}
+      onFocus={event => {
+        if (event.currentTarget.matches(':focus-visible')) showTooltip();
+      }}
+      onBlur={() => setOpen(false)}
+      onClick={event => {
+        if (!onClick) {
+          if (open && 'pointerType' in event.nativeEvent && event.nativeEvent.pointerType === 'touch') {
+            setOpen(false);
+          } else {
+            showTooltip();
+          }
+          return;
+        }
+        event.preventDefault();
+        event.stopPropagation();
+        setOpen(false);
+        onClick(stat, event);
+      }}
     >
       <span className="weapon-card__stat-label">
         <WeaponStatIcon label={label} />
-        <span>{label}</span>
+        <span ref={labelRef} data-truncated={labelClipped}>{label}</span>
       </span>
-
-      <WeaponStatValue
-        label={label}
-        value={value || '-'}
-        unit={unit}
-        tooltipAccent={
-          tooltipAccent
-        }
-      />
+      <span className="weapon-card__stat-value-wrap">
+        <span
+          ref={triggerRef}
+          data-truncated={valueClipped}
+          className="weapon-card__stat-value"
+        >
+          {value || '-'}{unit && <small> {unit}</small>}
+        </span>
+      </span>
+      {tooltip}
     </button>
   );
 }

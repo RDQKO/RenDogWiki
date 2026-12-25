@@ -265,8 +265,34 @@ body .wiki-footnote-tooltip .wiki-footnote-tooltip-label {
   font:inherit; color:var(--rd-active-text); background:var(--rd-active-bg);
   line-height:1.45; vertical-align:baseline; user-select:text;
 }
-.rd-chat-command span:not(:empty) { position:absolute; z-index:3; top:100%; left:0; white-space:nowrap;
-  font-size:13px; background:var(--surface-elevated); border:1px solid var(--border); padding:3px 8px; border-radius:8px; }
+.rd-command-status {
+  position:absolute; width:1px; height:1px; clip-path:inset(50%); overflow:hidden; white-space:nowrap;
+}
+.rd-command-bubble {
+  --rd-tip-bg:#1b4938;
+  position:fixed; z-index:10020; pointer-events:none; user-select:none;
+  max-width:calc(100vw - 16px); box-sizing:border-box; padding:5px 10px; border-radius:9px;
+  background:var(--rd-tip-bg); color:#f3ffed; box-shadow:0 3px 10px #0c241f35;
+  font-size:13px; font-weight:750; letter-spacing:.01em; line-height:1.2; text-align:center;
+  animation:rd-command-float 1150ms ease-out both;
+}
+.rd-command-bubble::after {
+  content:''; position:absolute; top:100%; left:clamp(10px,var(--rd-tip-x,50%),100% - 10px);
+  transform:translateX(-50%); border:5px solid transparent; border-top-color:var(--rd-tip-bg);
+}
+.rd-command-bubble[data-below=true]::after {
+  top:auto; bottom:100%; transform:translateX(-50%) rotate(180deg);
+}
+:root[data-theme=dark] .rd-command-bubble { --rd-tip-bg:#bceacb; color:#113429; }
+.rd-command-bubble[data-error=true] { animation-duration:2200ms; }
+@keyframes rd-command-float {
+  0% { opacity:0; transform:translateY(3px); }
+  13%,62% { opacity:1; transform:translateY(0); }
+  100% { opacity:0; transform:translateY(-15px); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .rd-command-bubble { animation:none; }
+}
 #editor-toolbar .rd-comparison-btn { display:flex; gap:5px; width:auto; }
 @media(max-width:1150px){
   .rd-comparison[data-cols] {--columns:2}

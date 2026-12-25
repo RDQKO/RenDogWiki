@@ -167,7 +167,7 @@
   min-height: 40px;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
+  gap: 10px;
   padding: 5px 1px;
   color: white;
   font-size: 14.5px;
@@ -199,10 +199,12 @@
   gap: 6px;
   flex: 0 0 auto;
   max-width: 55%;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-  text-wrap: balance;
   text-align: left;
+}
+.weapon-card__stat-label > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .weapon-card__stat-label .weapon-stat-icon {
   flex: none;
@@ -228,15 +230,10 @@
   letter-spacing: -.01em;
   text-align: right;
   text-overflow: ellipsis;
-  word-break: keep-all;
-  overflow-wrap: normal;
-  text-wrap: balance;
+  white-space: nowrap;
 }
-.weapon-card__stat-value small { font-size: 13px; font-weight: 690; white-space: nowrap; }
-@media (hover: none) {
-  /* Touch readers cannot use the hover tooltip for a long unbroken value. */
-  .weapon-card__stat-value { overflow-wrap: anywhere; white-space: normal; }
-}
+.weapon-card__stat-value small { font-size: 13px; font-weight: 690; }
+.weapon-card__stat-label > span[data-truncated='true'],
 .weapon-card__stat-value[data-truncated='true'] {
   cursor: help;
   text-decoration: underline dotted;
@@ -520,6 +517,7 @@
 
 .weapon-stat-tooltip__label {
   display: block;
+  overflow-wrap: anywhere;
   margin-bottom: 5px;
   color:
     color-mix(
