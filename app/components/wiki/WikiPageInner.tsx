@@ -15,7 +15,7 @@ import { useAuth } from '@/components/auth/AuthProvider';
 import { revealCollapsedAncestors } from '@/wiki/lib/collapsible';
 import WikiHeader from '@/components/common/Header';
 import WikiReadRenderer from '@/wiki/lib/WikiReadRenderer';
-import { extractHeadings } from '@/wiki/lib/extractHeadings';
+import { extractHeadings, type Heading } from '@/wiki/lib/extractHeadings';
 
 import CategoryTree from './CategoryTree';
 import Breadcrumb from './Breadcrumb';
@@ -302,9 +302,8 @@ export default function WikiPageInner({ user: initialUser }: Props) {
   >(null);
 
   const [docContent, setDocContent] = useState<Descendant[] | null>(null);
-  const [tableOfContents, setTableOfContents] = useState<
-    { id: string; text: string; icon?: string; level: 1 | 2 | 3 }[]
-  >([]);
+  const [tableOfContents, setTableOfContents] = useState<Heading[]>([]);
+  const currentHeading = useRef('');
 
   const [openPaths, setOpenPaths] = useState<number[][]>([]);
   const [closingMap, setClosingMap] = useState<Record<string, boolean>>({});
@@ -2735,7 +2734,15 @@ export default function WikiPageInner({ user: initialUser }: Props) {
                   </div>
 
                   <div className="wiki-doc-header-actions">
-                    {selectedDocId && <DocumentMetaBar key={selectedDocId} documentId={selectedDocId} title={selectedDocTitle || '렌독 위키'} updatedAt={currentDoc?.updated_at} />}
+                    {selectedDocId && <DocumentMetaBar
+                      key={selectedDocId}
+                      documentId={selectedDocId}
+                      title={selectedDocTitle || '렌독 위키'}
+                      icon={currentDoc?.icon}
+                      updatedAt={currentDoc?.updated_at}
+                      headings={tableOfContents}
+                      currentHeading={currentHeading}
+                    />}
                     {isFaq && canWrite && <FaqAddButton onClick={() => setShowNewFaq(true)} />}
                   </div>
                 </div>
@@ -2928,6 +2935,7 @@ export default function WikiPageInner({ user: initialUser }: Props) {
         {/* ✅ 데스크톱 전용 TOC */}
         <aside className="wiki-toc-sidebar wiki-toc-sidebar-desktop">
           <TableOfContents
+            currentHeading={currentHeading}
             headings={tableOfContents}
             scrollRootSelector="#wiki-scroll-root"
             docTitle={currentDoc?.title}

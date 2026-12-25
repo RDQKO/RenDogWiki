@@ -962,6 +962,40 @@ test('document updated time belongs to the request tooltip and retries retain te
   assert.equal(document.querySelector('[role=dialog] a').getAttribute('href'),'/mypage?request=42');
 });
 
+test('revision uses the active tab or section, distinguishes repeated titles and submits the selection', async () => {
+  await cleanup();
+  const loadRevision = makeLoader({
+    '@/components/auth/AuthProvider': { useAuth: () => ({ loggedIn: true }) },
+    'next/link': { __esModule: true, default: props => h('a', { href: props.href }, props.children) },
+  }, { ...globals, crypto: require('node:crypto').webcrypto });
+  const Meta = loadRevision('app/components/wiki/DocumentMetaBar.tsx').default;
+  const { extractHeadings } = loadRevision('app/wiki/lib/extractHeadings.ts');
+  const nested = title => ({ type: 'guide-tab', title, children: [
+    { type: 'heading-three', children: [{ text: '퀘스트 목록' }] },
+  ] });
+  const headings = extractHeadings([{ type: 'guide-tabs', children: [nested('일반'), nested('어려움')] }]);
+  await render(h(Meta, { documentId: 74, title: '렌독퀘스트', headings, currentHeading: { current: headings[2].domId } }));
+  await click(button('수정 요청'));
+  const trigger = document.querySelector('form [aria-haspopup=listbox]');
+  assert.equal(trigger.textContent, '어려움');
+  await click(trigger);
+  assert.equal(document.querySelector('form input'), null);
+  const choices = [...document.querySelectorAll('form [role=option]')];
+  assert.deepEqual(choices.map(row => row.firstChild.textContent), ['문서 전체','일반','퀘스트 목록 (1)','어려움','퀘스트 목록 (2)']);
+  await click(choices[4]);
+  await click(button('내용 보완'));
+  await act(async () => require('react-dom/test-utils').Simulate.change(document.querySelector('textarea'),
+    { target: { value: '두 번째 목록의 조건을 확인해주세요.' } }));
+  let post;
+  fetchMock = async (_, opts) => {
+    post = JSON.parse(opts.body);
+    return Response.json({id: 101}, {status: 201});
+  };
+  await act(async () => document.querySelector('form').dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })));
+  assert.equal(post.section, '퀘스트 목록 (2)');
+  assert.equal(post.kind, 'missing');
+});
+
 test('my page updates nicknames with newName and a degraded lookup does not redirect to login', async()=>{
   await cleanup();let calls=[],destination;
   let auth={user:{id:1,username:'writer',email:'writer@example.test',minecraft_name:'Writer',role:'writer'},role:'writer',loggedIn:true,loading:false,hydrated:true,degraded:false,clearAuth(){},refreshAuth:async()=>{},setAuthFromPayload(payload){auth={...auth,...payload};}};

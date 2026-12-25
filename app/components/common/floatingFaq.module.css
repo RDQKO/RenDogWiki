@@ -1,57 +1,165 @@
 .root {
-  --faq-panel: #fffefb; --faq-ink: #25442c; --faq-muted: #768173; --faq-border: #dae5d8;
-  position: fixed; z-index: 1200; right: max(22px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom));
-  color: var(--faq-ink); font-family: 'NanumSquareRound', system-ui, sans-serif;
+  --faq-bottom: max(20px, env(safe-area-inset-bottom));
+  --faq-right: max(22px, env(safe-area-inset-right));
+  --toggle-height: 48px;
+  position: fixed;
+  z-index: 1200;
+  bottom: var(--faq-bottom);
+  right: var(--faq-right);
+  color: var(--rd-forest-ink);
+  font-family: 'Pretendard Variable', 'NanumSquareRound', system-ui, sans-serif;
+  letter-spacing: -.02em;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.root button { cursor: pointer; }
+.root svg { flex: none; }
+.toggle, .heading, .search, .question, .footer, .footer a {
+  display: flex;
+  gap: 10px;
+  align-items: center;
 }
 .toggle {
-  display: flex; align-items: center; gap: 9px; margin-left: auto; padding: 12px 18px;
-  border: 1px solid #9ecb90; border-radius: 999px; background: #367c3b; color: white;
-  box-shadow: 0 6px 22px #244d3038, inset 0 1px 0 #ffffff24; cursor: pointer; font-family: inherit; font-size: 14px; line-height: 1.2; font-weight: 800;
+  min-height: var(--toggle-height);
+  margin-left: auto;
+  padding: 9px 13px 9px 15px;
+  border-radius: 16px;
+  border: 1px solid #bad7b878;
+  background: linear-gradient(115deg, #1e4839, #296343);
+  box-shadow: inset 0 1px 0 #ffffff17, 0 7px 20px #12382438, 0 2px 4px #13271e25;
+  color: white;
+  font-size: 15px;
+  font-weight: 790;
+  line-height: 1.3;
+  white-space: nowrap;
+  transition: box-shadow .18s, transform .18s;
 }
-.toggle:hover { background: #2d6d34; } .toggle > svg:first-child { color: #f0f8dc; --faq-mark-color: #367c3b; }
+.toggle > svg { color: #dcf5bd; }
+.toggleChevron {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 9px;
+  color: #e2f5d9;
+  background: #cceec219;
+}
+.toggleChevron svg { transition: transform .18s; }
+.toggle[aria-expanded=false] .toggleChevron svg { transform: rotate(-180deg); }
+@media (hover: hover) {
+  .toggle:hover {
+    transform: translateY(-2px);
+    box-shadow: inset 0 1px 0 #ffffff29, 0 9px 24px #1238244d, 0 2px 5px #13271e38;
+  }
+}
+.toggle:active { transform: none; }
 .panel {
-  width: 350px; max-width: calc(100vw - 28px); margin-bottom: 13px; padding: 18px 16px 12px;
-  border: 1px solid var(--faq-border); border-radius: 20px; background: var(--faq-panel);
-  box-shadow: 0 14px 48px #22372d26, 0 2px 8px #22372d0d; animation: arrive .16s ease;
+  width: min(365px, calc(100vw - var(--faq-right) - max(12px, env(safe-area-inset-left))));
+  max-height: calc(100dvh - var(--faq-bottom) - var(--toggle-height) - 24px);
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin-bottom: 12px;
+  background: var(--rd-sage-panel);
+  border: 1px solid var(--rd-sage-line);
+  border-radius: 19px;
+  box-shadow: 0 14px 36px #132d2421, 0 3px 7px #0f22160a;
+  animation: arrive .18s ease;
 }
-.heading { display: flex; align-items: center; gap: 9px; margin-bottom: 15px; color: #4b9146; }
-.heading h2 { margin: 0; color: var(--faq-ink); font-size: 18px; font-weight: 900; }
-.close { width: 28px; height: 28px; margin-left: auto; border: 0; border-radius: 8px; background: transparent; color: var(--faq-muted); font-size: 25px; cursor: pointer; }
-.close:hover { background: #8db28b14; }
-.search { display: flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 10px; border: 1px solid var(--faq-border); border-radius: 11px; background: #f9fcf6; color: #6e9866; }
-.search:focus-within { outline: 2px solid #79ac6b66; outline-offset: 2px; }
-.search input { width: 100%; min-width: 0; border: 0; outline: 0; background: none; color: var(--faq-ink); font-family: inherit; font-size: 13px; line-height: 1.4; padding-block: 8px; }
-.search button { border: 0; background: none; color: var(--faq-muted); cursor: pointer; font-size: 19px; }
-.list { max-height: min(395px, calc(100dvh - 270px)); overflow-y: auto; overscroll-behavior: contain; margin: 12px -3px 0; padding: 0 3px; scrollbar-width: thin; }
-.list ul { list-style: none; padding: 0; margin: 0; } .list li { border-bottom: 1px solid color-mix(in srgb, var(--faq-border) 65%, transparent); }
-.list li:last-child { border: 0; }
-.question { display: flex; width: 100%; align-items: start; justify-content: space-between; gap: 12px; padding: 13px 10px; border: 0; border-radius: 10px; background: transparent; text-align: left; color: var(--faq-ink); font-family: inherit; font-size: 13px; font-weight: 800; line-height: 1.6; cursor: pointer; }
-.question svg { flex-shrink: 0; margin-top: 3px; color: #749d6c; }
-.question:hover { background: #edf6e9; }
-.questionArrow { display: inline-flex; flex-shrink: 0; transform: rotate(-90deg); }
-.footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding: 12px 5px 1px; border-top: 1px solid var(--faq-border); font-size: 11px; color: var(--faq-muted); }
-.footer a { display: inline-flex; align-items: center; gap: 12px; color: #3d7c3f; font-size: 13px; font-weight: 800; text-decoration: none; }
-.message { padding: 16px 8px; text-align: center; color: var(--faq-muted); font-size: 13px; line-height: 1.8; }
-.message button { display: block; margin: 8px auto 0; border: 1px solid var(--faq-border); border-radius: 8px; padding: 5px 12px; background: var(--faq-panel); color: var(--faq-ink); cursor: pointer; }
+.heading, .search, .footer { flex: none; }
+.heading {
+  justify-content: space-between;
+  padding: 14px 16px;
+  color: white;
+  background: var(--rd-top);
+}
+.heading h2 { margin: 0; color: inherit; font-size: 18px; font-weight: 850; line-height: 1.5; }
+.close, .search button {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border-radius: 8px;
+  font-size: 22px;
+  line-height: 1;
+}
+.close:hover { background: #ffffff21; }
+.search {
+  margin: 12px 16px 8px;
+  min-height: 43px;
+  padding: 0 12px;
+  border: 1px solid var(--rd-sage-line);
+  border-radius: 11px;
+  background: var(--rd-page);
+  color: var(--rd-forest-brand);
+}
+.search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--rd-forest-ink);
+  font-size: 14px;
+  line-height: 1.4;
+}
+.search input::placeholder { color: var(--rd-forest-muted); }
+.search:focus-within, .root :is(button, a):focus-visible {
+  outline: 2px solid var(--rd-sage-focus);
+  outline-offset: 1px;
+}
+.list {
+  min-height: 44px;
+  max-height: 268px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: 3px 0 8px;
+  padding: 0 12px;
+  scrollbar-width: thin;
+}
+.list ul { margin: 0; padding: 0; list-style: none; }
+.list li + li { border-top: 1px solid color-mix(in srgb, var(--rd-sage-line) 75%, transparent); }
+.question {
+  width: 100%;
+  gap: 9px;
+  min-height: 43px;
+  padding: 7px 6px;
+  font-size: 14px;
+  font-weight: 730;
+  line-height: 1.45;
+  text-align: left;
+}
+.question svg, .footer a svg { transform: rotate(-90deg); }
+.question svg { margin-left: auto; color: var(--rd-forest-muted); }
+.question:hover, .question:focus-visible { background: var(--rd-sage-hover); color: var(--rd-forest-brand); }
+.footer {
+  justify-content: space-between;
+  padding: 8px 16px;
+  border-top: 1px solid var(--rd-sage-line);
+  color: var(--rd-forest-muted);
+  font-size: 13px;
+  font-weight: 620;
+}
+.footer a { gap: 6px; padding: 5px 0; color: var(--rd-forest-brand); font-weight: 800; }
+.footer a:hover { text-decoration: underline; }
+.message { padding: 16px 8px; text-align: center; color: var(--rd-forest-muted); font-size: 14px; line-height: 1.65; }
+.message button { display: block; margin: 8px auto 0; border: 1px solid var(--rd-sage-line); border-radius: 8px; padding: 5px 12px; color: var(--rd-forest-ink); }
 .visuallyHidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.root button:focus-visible, .root a:focus-visible { outline: 2px solid #71a86b; outline-offset: 2px; }
-:global(:root[data-theme='dark']) .root { --faq-panel: #17281f; --faq-ink: #e0ecdd; --faq-muted: #a7b8a4; --faq-border: #3c5542; }
-:global(:root[data-theme='dark']) .search { background: #122219; }
-:global(:root[data-theme='dark']) .question:hover,
-:global(:root[data-theme='dark']) .question:focus-visible { background: #243b2b; }
-:global(:root[data-theme='dark']) .footer a { color: #b8d99f; }
-@keyframes arrive { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes arrive { from { opacity: 0; transform: translateY(6px); } }
 @media (max-width: 1199px) {
-  .root { right: var(--wiki-float-right); bottom: var(--wiki-float-bottom); }
-  .toggle { justify-content: center; width: var(--wiki-float-size); height: var(--wiki-float-size); padding: 0; border-radius: 50%; }
-  .toggleLabel, .toggleChevron { display: none; }
-  .toggle > svg:first-child { width: 25px; height: 25px; --faq-mark-color: white; }
-  .toggle > svg:first-child circle { fill: none; }
-  .panel { display: flex; flex-direction: column; width: min(350px, calc(100vw - 24px)); max-height: calc(100dvh - var(--wiki-float-bottom) - var(--wiki-float-size) - 28px); box-sizing: border-box; padding: 14px 12px 10px; }
-  .heading, .search, .footer { flex: 0 0 auto; }
-  .heading { margin-bottom: 10px; }
-  .heading h2 { font-size: 16px; }
-  .list { flex: 1 1 auto; min-height: 0; }
+  .root {
+    --faq-right: var(--wiki-float-right);
+    --faq-bottom: var(--wiki-float-bottom);
+    --toggle-height: var(--wiki-float-size);
+  }
+  .toggle { gap: 7px; padding: 6px 8px 6px 11px; font-size: 13px; border-radius: 13px; }
+  .toggle > svg { width: 20px; height: 20px; }
+  .toggleChevron { width: 24px; height: 24px; }
   .search input { font-size: 16px; }
 }
-@media (prefers-reduced-motion: reduce) { .panel { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .panel { animation: none; }
+  .toggle, .toggleChevron svg { transition: none; }
+  .toggle:hover { transform: none; }
+}

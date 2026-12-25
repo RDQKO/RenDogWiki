@@ -455,7 +455,6 @@ const CategoryTree: React.FC<Props> = ({
       const closing = isClosing(currentPath);
       const shouldRender = open || closing;
 
-      const isCategoryActive = equalsPath(derivedActiveCategoryPath, currentPath);
       const panelId = `wiki-doc-list-${key}`;
       const subtreeOpenVersion = countOpenInSubtree(currentPath);
 
@@ -464,7 +463,7 @@ const CategoryTree: React.FC<Props> = ({
           <button
             data-kind="cat"
             data-path={key}
-            className={`wiki-nav-item ${isCategoryActive ? "active" : ""} ${
+            className={`wiki-nav-item ${
               interactionReady ? "" : "is-disabled"
             }`}
             onClick={async (e) => {

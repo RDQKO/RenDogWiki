@@ -36,7 +36,7 @@ async function capture(page, name) { await page.waitForTimeout(200); await page.
 async function auditCategorySizing(page) {
   await page.goto(base + '/wiki?id=79', { waitUntil: 'networkidle', timeout: 120000 });
   for (const theme of ['light', 'dark']) {
-    if (await page.locator('html').getAttribute('data-theme') !== theme) await page.locator('.wiki-theme-switch').click();
+    if (await page.locator('html').getAttribute('data-theme') !== theme) await page.locator('.wiki-site-header button.theme').click();
     for (const width of [320, 375, 768, 1366, 1920]) {
       await page.setViewportSize({ width, height: 900 });
       let scope = page.locator('.wiki-sidebar-desktop');
@@ -87,6 +87,7 @@ async function measure(page) {
       category: shown(button('카테고리 열기')), admin: shown(button('메뉴 열기')),
       sidebar: shown(document.querySelector('.wiki-sidebar-desktop')),
       toc: rect(button('목차 열기')), up: rect(button('상단으로 이동')), down: rect(button('하단으로 이동')), faq: rect(faq),
+      faqLabelVisible: faq?.innerText.includes('자주 묻는 질문') && faq.scrollWidth <= faq.clientWidth,
       paragraph: parseFloat(getComputedStyle(document.querySelector('[data-wiki-text="body"]')).fontSize),
       customFonts: [...document.querySelectorAll('p [data-wiki-inline-font="custom"]')].map(el => parseFloat(getComputedStyle(el).fontSize)),
       titleClipped: [...document.querySelectorAll('.wiki-title-color')].some(el => el.scrollWidth > el.clientWidth + 1),
@@ -130,7 +131,8 @@ try {
       assert.ok(result.customFonts.every(size => size >= 12 && size <= 22), `${width}: custom text scale`);
     }
     if (width < 1200) {
-      assert.equal(result.faq.width, 38); assert.equal(result.faq.height, 38);
+      assert.ok(result.faqLabelVisible && result.faq.left >= 0, `${width}: FAQ label hidden or clipped`);
+      assert.equal(result.faq.height, 38);
       assert.equal(result.toc.width, 38); assert.equal(result.up.width, 38);
       assert.ok(result.toc.bottom <= result.up.top && result.up.bottom <= result.down.top && result.down.bottom + 7 <= result.faq.top, `${width}: floating controls overlap`);
       assert.ok(Math.abs(result.faq.right - result.down.right) < 1, `${width}: floating controls alignment`);
@@ -197,7 +199,7 @@ try {
   const faq = page.locator('#floating-faq-panel'); await faq.waitFor();
   const faqBox = await faq.boundingBox(); assert.ok(faqBox.x >= 0 && faqBox.y >= 0 && faqBox.x + faqBox.width <= 375);
   await capture(page, 'faq-mobile'); await page.keyboard.press('Escape');
-  await page.locator('.wiki-theme-switch').click(); await page.waitForTimeout(200);
+  await page.locator('.wiki-site-header button.theme').click(); await page.waitForTimeout(200);
   assert.equal(await page.locator('html').getAttribute('data-theme'), 'dark'); await capture(page, 'wiki-dark-375');
   await page.getByRole('button', { name: '검색 열기', exact: true }).click();
   await page.locator('header input[type=text]').fill('테스트'); await page.waitForTimeout(1000); await capture(page, 'search-mobile');
@@ -239,14 +241,16 @@ try {
   for(const colorMode of ['light','dark']) {
     for(const [id,name,theme] of [[81,'헬스토니아','hell'],[82,'데저트 빌리지','desert'],[83,'프로스트 타운','frost'],[84,'피날리스','finalis']]) {
       await page.setViewportSize({width:1366,height:900});await page.goto(base+'/wiki?id='+id,{waitUntil:'networkidle'});
-      if(await page.locator('html').getAttribute('data-theme')!==colorMode)await page.locator('.wiki-theme-switch').click();
+      if(await page.locator('html').getAttribute('data-theme')!==colorMode)await page.locator('.wiki-site-header button.theme').click();
       const detail=await (await page.request.get(base+'/api/npcs/'+(id-69))).json();assert.equal(detail.village_name,name);
       await page.getByText(name+' 안내자',{exact:true}).click();
       const modal=page.locator('.npc-detail-modal');await modal.waitFor();
       assert.equal(await modal.getAttribute('data-village-theme'),theme);
-      const colors=await modal.evaluate(el=>({accent:getComputedStyle(el).getPropertyValue('--quest-modal-accent').trim(),label:getComputedStyle(el.querySelector('.mgr-pill-label')).color,media:getComputedStyle(el.querySelector('.npc-detail-modal__media')).backgroundImage}));
+      const colors=await modal.evaluate(el=>({accent:getComputedStyle(el).getPropertyValue('--village-modal-border').trim(),label:getComputedStyle(el.querySelector('.village-field > b')).color,media:getComputedStyle(el.querySelector('.npc-modal-profile')).backgroundColor}));
+      assert.equal(await modal.locator('.npc-modal-profile small').innerText(), name);
+      assert.equal(await modal.locator('.village-dialogue').evaluate(el=>getComputedStyle(el).borderLeftWidth), '3px');
       themes.push({colorMode,theme,...colors});
-      const labelBackgrounds=await modal.locator('.mgr-pill-label').evaluateAll(items=>items.map(el=>getComputedStyle(el).backgroundImage));
+      const labelBackgrounds=await modal.locator('.village-field > b').evaluateAll(items=>items.map(el=>getComputedStyle(el).backgroundImage));
       assert.equal(labelBackgrounds.length,4); assert.ok(labelBackgrounds.every(bg=>bg==='none'),'all quest capsule fronts use solid colors');
       await capture(page,`npc-${theme}-${colorMode}`);
       if(theme==='hell') { await page.setViewportSize({width:375,height:812}); await capture(page,`npc-hell-mobile-${colorMode}`); }
@@ -256,15 +260,15 @@ try {
     assert.equal(new Set(themes.filter(t=>t.colorMode===colorMode).map(t=>t.media)).size,4,'village colors must reach the rendered backgrounds');
   }
   await page.setViewportSize({width:1366,height:900});
-  if(await page.locator('html').getAttribute('data-theme')!=='light')await page.locator('.wiki-theme-switch').click();
+  if(await page.locator('html').getAttribute('data-theme')!=='light')await page.locator('.wiki-site-header button.theme').click();
   await page.goto(base+'/wiki?id=91',{waitUntil:'networkidle'});
   await page.locator('.head-card').first().click();
   const head=page.locator('.head-detail-modal');await head.waitFor();
   assert.equal(await head.getAttribute('data-village-theme'),'hell');
-  const headAccent=await head.evaluate(el=>getComputedStyle(el).getPropertyValue('--head-modal-border').trim());
+  const headAccent=await head.evaluate(el=>getComputedStyle(el).getPropertyValue('--village-modal-border').trim());
   assert.equal(headAccent,themes.find(t=>t.theme==='hell').accent);
   await capture(page,'head-hell-matching');await page.keyboard.press('Escape');
-  if(await page.locator('html').getAttribute('data-theme')!=='dark')await page.locator('.wiki-theme-switch').click();
+  if(await page.locator('html').getAttribute('data-theme')!=='dark')await page.locator('.wiki-site-header button.theme').click();
   for (const width of [320,375,768,1366]) {
     await page.setViewportSize({ width, height: 900 }); await page.goto(base + '/', { waitUntil: 'networkidle' });
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `home ${width}: overflow`);

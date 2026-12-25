@@ -102,36 +102,39 @@
   --toc-home-shadow-hover:none;
   --border-soft:var(--rd-sage-line);
 }
-:root:not([data-theme="dark"]) .wiki-app:not([data-palette]) .wiki-toc-sidebar-desktop {
-  --rd-active-text:#174c35;
-  --rd-active-bg:#d7e9d4;
-  --rd-current:#387553;
-}
 :root .wiki-app:not([data-palette]) .wiki-toc-sidebar-desktop > aside[role=navigation] {
   background:var(--rd-sage-panel) !important;
   border-color:var(--rd-sage-line) !important;
   border-radius:14px !important;
   box-shadow:none !important;
 }
-:root .wiki-app:not([data-palette]) .wiki-toc-sidebar-desktop
-  :is(.rd-outline-doc button,aside[role=navigation] > button[title],.rd-toc-doc-icon) {
-  border:0 !important;
-  background:transparent !important;
+.wiki-toc-sidebar-desktop > aside.rd-outline[role=navigation] button[title]:not([data-toc-index]) {
+  --toc-home-text:white;
+  padding:10px 16px 14px !important; margin:0 !important; gap:10px !important;
+  border:0 !important; border-radius:0 !important; color:white !important;
+  background:var(--rd-nav-heading) !important; transform:none !important; box-shadow:none !important;
 }
-:root .wiki-app:not([data-palette]) .wiki-toc-sidebar-desktop
-  :is(.rd-outline-doc button,aside[role=navigation] > button[title]):hover {
-  background:var(--rd-sage-hover) !important;
+.wiki-toc-sidebar-desktop > aside.rd-outline[role=navigation] button[title]:not([data-toc-index]):hover {
+  background:color-mix(in srgb,var(--rd-nav-heading) 89%,white) !important;
+}
+.wiki-toc-sidebar-desktop > aside.rd-outline[role=navigation] button[title]:not([data-toc-index]) > span:last-child {
+  color:white !important; font-weight:800 !important; font-size:16px !important;
+}
+.wiki-toc-sidebar-desktop > aside.rd-outline[role=navigation] .rd-outline-doc li:only-child {
+  margin:0;
+}
+.wiki-toc-sidebar-desktop > aside.rd-outline[role=navigation] button[title] > span.rd-toc-doc-icon {
+  border:0 !important; background:none !important; margin:0 !important;
+  width:30px !important; height:30px !important; flex:0 0 30px !important;
+}
+.wiki-toc-sidebar-desktop > aside.rd-outline[role=navigation] button[title] > span.rd-toc-doc-icon img {
+  width:30px !important; height:30px !important;
 }
 :root .wiki-app:not([data-palette]) .wiki-toc-sidebar-desktop
   :is(.rd-toc-doc-icon,.rd-toc-icon)[data-empty=true] {
   display:none !important;
 }
-:root .wiki-app:not([data-palette]) .wiki-toc-sidebar-desktop .rd-outline
-  button[data-toc-level][aria-current=true] {
-  color:var(--rd-active-text) !important;
-  background:var(--rd-active-bg) !important;
-  border-left:3px solid var(--rd-current) !important;
-}
+
 
 /* Keep the dark reader on the same page colour as the home page. */
 :root[data-theme="dark"] :is(.wiki-app,.wiki-editor-page) :is(#wiki-scroll-root,.wiki-sidebar-desktop,.wiki-toc-sidebar-desktop,.wiki-content) {
@@ -180,6 +183,6 @@
   --rd-table-ink:#fff;
 }
 :root:not([data-theme="dark"]) :is(.wiki-app,.wiki-editor-page):is(:not([data-palette]),[data-palette="C"]) .info-box:is(.info-box--lime,.info-box--tip) {
-  --info-box-background:#fbfff7; --info-box-border:#bad6b6;
+  --info-box-background:#d9efc8; --info-box-border:#bad6b6;
 }
 :root:not([data-theme="dark"]) :is(.wiki-app,.wiki-editor-page):is(:not([data-palette]),[data-palette="C"]) .rd-comparison > div { background:#f8fcf6; }

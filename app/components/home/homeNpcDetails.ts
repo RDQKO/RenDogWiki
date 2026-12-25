@@ -66,6 +66,7 @@ export function normalizeNpcPayload(
 
   return {
     id: Number(raw.id ?? 0),
+    village_name: raw.village_name == null ? null : String(raw.village_name),
     name: String(
       raw.name ??
         '이름 없는 NPC',

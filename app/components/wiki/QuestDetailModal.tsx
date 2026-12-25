@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { toProxyUrl } from '@lib/cdn';
 import { resolveVillageTheme } from '@/wiki/lib/villageTheme';
 import ManagedImage from '@/components/common/ManagedImage';
+import { VillageIcon } from './VillageDetailModal';
 import type { Npc } from './NpcDetailModal';
 import styles from './QuestDetailModal.module.css';
 
@@ -12,13 +13,6 @@ type Props = {
   village: string;
   onClose: () => void;
 };
-
-function Icon({ value }: { value?: string }) {
-  if (!value) return null;
-  return /^https?:\/\//i.test(value)
-    ? <ManagedImage src={toProxyUrl(value)} draggable={false} alt="" />
-    : <span aria-hidden>{value}</span>;
-}
 
 function CloseIcon() {
   return (
@@ -67,7 +61,7 @@ function LocationPhotos({ pictures, name }: { pictures: string[]; name: string }
         aria-label={`${name} 위치 사진 확대`}
         className={styles.zoom}
         onClick={event => {
-          if (event.target === event.currentTarget) event.currentTarget.close();
+          if (event.target === event.currentTarget || (event.target as Element).tagName === 'IMG') event.currentTarget.close();
         }}
         onKeyDown={event => {
           if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
@@ -130,9 +124,9 @@ export default function QuestDetailModal({ npc, village, onClose }: Props) {
       }}
     >
       <header className={styles.identity}>
-        {npc.icon && <div className={styles.avatar}><Icon value={npc.icon} /></div>}
+        {npc.icon && <div className="village-avatar"><VillageIcon value={npc.icon} /></div>}
         <div>
-          <span>{village || '퀘스트 NPC'}</span>
+          <small>{village || '퀘스트 NPC'}</small>
           <h2 id={titleId}>{npc.name}</h2>
         </div>
         <button type="button" aria-label="퀘스트 상세 정보 닫기" onClick={onClose}><CloseIcon /></button>
@@ -142,11 +136,11 @@ export default function QuestDetailModal({ npc, village, onClose }: Props) {
           {npc.line?.trim() || '등록된 대사가 없어요.'}
         </blockquote>
         <div className={styles.goal} data-detail-field="quest">
-          <h3>퀘스트 목표</h3>
+          <h3>퀘스트</h3>
           <p>{npc.quest?.trim() || '등록된 목표가 없어요.'}</p>
           {npc.requirement?.trim() && (
             <div className={styles.requirement} data-detail-field="requirement">
-              <strong>선행 조건</strong> {npc.requirement}
+              <strong>선행 조건</strong><span>{npc.requirement}</span>
             </div>
           )}
         </div>
@@ -156,7 +150,7 @@ export default function QuestDetailModal({ npc, village, onClose }: Props) {
             <ul className={styles.rewards}>
               {rewards.map((reward, i) => (
                 <li key={i}>
-                  <Icon value={reward.icon} />
+                  <VillageIcon value={reward.icon} />
                   <span>{reward.text}</span>
                 </li>
               ))}

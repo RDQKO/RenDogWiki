@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { FaqDetailModal } from '@/components/wiki/FaqDetailModal';
 import { recordFaqView } from '@/wiki/lib/faqView';
+import type { SiteCategoryKey } from '@/wiki/lib/siteNavigation';
+import CategoryIcon from './CategoryIcon';
 import styles from './floatingFaq.module.css';
 
 type Question = { id: number; title: string; tags: string[] };
@@ -16,7 +18,7 @@ const answerCache = new Map<number, { expires: number; answer: Answer }>();
 async function getQuestions() {
   if (summaryCache && summaryCache.expires > Date.now()) return summaryCache.items;
   if (summaryPending) return summaryPending;
-  summaryPending = fetch('/api/faq?summary=1').then(async response => {
+  summaryPending = fetch('/api/faq?summary=1&sort=views').then(async response => {
     if (!response.ok) throw new Error('FAQ 목록 조회 실패');
     const payload = await response.json();
     if (!Array.isArray(payload.items)) throw new Error('올바르지 않은 FAQ 목록');
@@ -29,21 +31,30 @@ async function getQuestions() {
   return summaryPending;
 }
 
-function shuffleQuestions(questions: Question[]) {
-  const shuffled = [...questions];
-  for (let i = shuffled.length - 1; i > 0; i -= 1) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
-  }
-  return shuffled;
+// FAQ summaries have no category field. Use the existing artwork as a decorative hint only.
+function questionIcon({ title, tags }: Question): SiteCategoryKey {
+  const text = [title, ...tags].join(' ');
+  if (/도감|룬|머리|히든/.test(text)) return 'collection';
+  if (/시세|캐시|후원|RP/i.test(text)) return 'prices';
+  if (/거래|상점|구매|사나요/.test(text)) return 'trading';
+  if (/강화|초월|무기|갑옷|막대기|전직|칠흑/.test(text)) return 'growth';
+  if (/퀘스트|길라잡이/.test(text)) return 'quests';
+  if (/보스|거미|골렘|관조자|수호자|벌레|던전|레이드|도장/.test(text)) return 'content';
+  if (/아이템|정수|광물|의 알|몬스터 알/.test(text)) return 'items';
+  if (/서버|버그|접속|규칙/.test(text)) return 'server';
+  return 'guide';
 }
 
-function Chevron({ open = false }: { open?: boolean }) {
+function Chevron() {
   return <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"
-    style={{ transform: open ? 'rotate(180deg)' : undefined }} aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>;
+    strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>;
 }
-function QuestionMark() {
-  return <svg width="23" height="23" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor" /><path d="M9.5 8.8a2.6 2.6 0 1 1 4.3 1.9c-1.2.9-1.8 1.1-1.8 2.8m0 3.2v.2" stroke="var(--faq-mark-color, white)" strokeWidth="2" strokeLinecap="round" /></svg>;
+
+function QuestionBubble() {
+  return <svg width="24" height="24" viewBox="0 0 24 24" fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M8.5 19 4 22v-5a4 4 0 0 1-2-3.5V7a4.5 4.5 0 0 1 4.5-4.5h11A4.5 4.5 0 0 1 22 7v7a5 5 0 0 1-5 5Z" fill="currentColor" />
+    <path d="M9.6 8.2a2.5 2.5 0 1 1 4 2C12.8 10.8 12 11 12 12.2M12 14.8v.05" stroke="#214934" strokeWidth="2" />
+  </svg>;
 }
 
 export default function FloatingFaq() {
@@ -72,7 +83,7 @@ export default function FloatingFaq() {
     if (!open || !visible) { answerController.current?.abort(); setSelected(null); setAnswerLoading(null); return; }
     let active = true;
     setLoading(true); setError('');
-    void getQuestions().then(rows => { if (active) setItems(shuffleQuestions(rows)); })
+    void getQuestions().then(rows => { if (active) setItems(rows); })
       .catch(() => { if (active) setError('질문 목록을 불러오지 못했습니다.'); })
       .finally(() => { if (active) setLoading(false); });
     inputRef.current?.focus();
@@ -122,32 +133,38 @@ export default function FloatingFaq() {
     <div ref={rootRef} className={styles.root}>
       {open && <section id="floating-faq-panel" className={styles.panel} role="dialog" aria-modal="false" aria-labelledby="floating-faq-title">
         <div className={styles.heading}>
-          <QuestionMark /><h2 id="floating-faq-title">자주 묻는 질문</h2>
+          <h2 id="floating-faq-title">자주 묻는 질문</h2>
           <button className={styles.close} type="button" aria-label="자주 묻는 질문 닫기"
             onClick={() => { setOpen(false); toggleRef.current?.focus(); }}>×</button>
         </div>
         <label className={styles.search}><span className={styles.visuallyHidden}>질문 검색</span>
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 5 5" /></svg>
-          <input ref={inputRef} value={query} onChange={event => setQuery(event.target.value)} placeholder="궁금한 질문을 검색해 보세요" />
+          <input ref={inputRef} value={query} onChange={event => setQuery(event.target.value)} placeholder="질문이나 태그로 검색" />
           {query && <button type="button" aria-label="질문 검색어 지우기" onClick={() => { setQuery(''); inputRef.current?.focus(); }}>×</button>}
         </label>
         <div className={styles.list} aria-busy={loading}>
           {loading && <p role="status" className={styles.message}>질문을 불러오는 중입니다.</p>}
           {error && <div role="alert" className={styles.message}>{error}<button type="button" onClick={() => setRetry(value => value + 1)}>다시 시도</button></div>}
           {!loading && !error && shown.length === 0 && <p className={styles.message}>검색 결과가 없습니다.<br />다른 단어로 검색해 보세요.</p>}
-          {!loading && !error && <ul>{shown.map(question => <li key={question.id}>
+          {!loading && !error && <ul aria-label={term ? '검색 결과' : '자주 찾는 질문'}>{shown.map(question => <li key={question.id}>
             <button type="button" className={styles.question} aria-haspopup="dialog"
               data-faq-question={question.id} onClick={() => void openQuestion(question)}>
-              <span>{question.title}</span><span className={styles.questionArrow}><Chevron /></span>
+              <CategoryIcon kind={questionIcon(question)} size={23} />
+              <span>{question.title}</span>
+              <Chevron />
             </button>
           </li>)}</ul>}
         </div>
-        <footer className={styles.footer}><span>{items.length > 0 ? (term ? matches.length + '개 검색됨' : items.length + '개의 질문') : 'FAQ'}</span>
-          <Link href="/wiki?id=71" prefetch={false} onClick={() => setOpen(false)}>상세 보기 <span aria-hidden="true">→</span></Link>
+        <footer className={styles.footer}><span aria-live="polite">{items.length > 0 ? (term ? matches.length + '개 검색됨' : items.length + '개의 질문') : 'FAQ'}</span>
+          <Link href="/wiki?id=71" prefetch={false} onClick={() => setOpen(false)}>전체 질문 보기 <Chevron /></Link>
         </footer>
       </section>}
-      <button ref={toggleRef} type="button" className={styles.toggle} onClick={() => setOpen(value => !value)}
-        aria-label="자주 묻는 질문" aria-expanded={open} aria-controls="floating-faq-panel"><QuestionMark /><span className={styles.toggleLabel}>자주 묻는 질문</span><span className={styles.toggleChevron}><Chevron open={open} /></span></button>
+      <button ref={toggleRef} type="button" className={styles.toggle} onClick={() => { if (!open) setQuery(''); setOpen(value => !value); }}
+        aria-label="자주 묻는 질문" aria-expanded={open} aria-controls="floating-faq-panel">
+        <QuestionBubble />
+        <span>자주 묻는 질문</span>
+        <span className={styles.toggleChevron}><Chevron /></span>
+      </button>
     </div>
     {selected && <FaqDetailModal
       sel={{ ...selected, content: answers[selected.id] ?? '', uploader: '' }}

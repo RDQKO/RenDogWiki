@@ -3,27 +3,40 @@
   display: flex; cursor: pointer; align-items: center; justify-content: flex-start;
   gap: 8px; background: transparent; color: inherit; font: inherit; border: 0; border-radius: 9px;
 }
-.selector summary { height: 36px; box-sizing: border-box; padding: 0 10px; border: 1px solid var(--border); }
+.selector summary { height: 36px; box-sizing: border-box; padding: 0 7px; }
 .selector summary::-webkit-details-marker { display: none; }
+/* Reserve the same label width for 바닐라, 2D and 3D. */
+.selector summary > span { flex: none; width: 3.2em; text-align: center; white-space: nowrap; }
 .selector summary svg:first-child { width: 18px; color: var(--accent); }
-.selector summary svg:last-child { width: 14px; }
+.selector summary svg:last-child { width: 14px; transition: transform .2s ease; }
 .selector details[open] summary svg:last-child { transform: rotate(180deg); }
 .selector :is(button,summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .menu {
-  position: absolute; right: 0; top: calc(100% + 8px); z-index: 20; padding: 6px;
+  position: absolute; right: 0; top: calc(100% + 12px); z-index: 20; padding: 9px;
   border: 1px solid var(--border); background: var(--surface-elevated, var(--background));
-  width: 155px; border-radius: 14px; box-shadow: 0 8px 24px #09200f20;
+  width: min(192px, 63vw); box-sizing: border-box; border-radius: 15px;
+  box-shadow: 0 10px 30px #0f271d21; transform-origin: 85% 0;
+  max-height: calc(100dvh - 80px); overflow-y: auto; overscroll-behavior: contain;
 }
-.menu button { padding: 7px 10px; width: 100%; min-height: 44px; font-size: 14px; }
-.menu button:hover, .selector summary:hover { background: var(--surface-soft); }
-.menu button[aria-pressed=true] { color: var(--accent); background: var(--accent-soft); }
+.menu button {
+  padding: 10px; gap: 13px; width: 100%; min-height: 48px; font-size: 15px;
+  font-weight: 730; border-radius: 10px;
+}
+.menu button:hover { background: var(--surface-soft); }
+.menu button[aria-pressed=true] { color: #ecffe0; background: #1b4136; }
+:global([data-theme=dark]) .menu button[aria-pressed=true] { background: #275242; }
 .menu button[aria-pressed=true] span:last-child { margin-left:auto; }
-.thumbnail { width: 30px; height: 30px; image-rendering: pixelated; background: center / contain no-repeat; }
+.thumbnail { flex: none; width: 33px; height: 33px; image-rendering: pixelated; background: center / contain no-repeat; }
+@media (prefers-reduced-motion: no-preference) {
+  .selector details[open] .menu { animation: reveal .16s ease-out; }
+  .selector details[open] .menu button { animation: arrive .2s ease-out backwards; }
+  .selector details[open] .menu button:nth-child(2) { animation-delay: 40ms; }
+  .selector details[open] .menu button:nth-child(3) { animation-delay: 80ms; }
+}
+@keyframes reveal { from { opacity: 0; transform: translateY(-7px); } }
+@keyframes arrive { from { opacity: 0; transform: translateY(6px); } }
 @media (max-width: 768px) {
-  .selector summary { height: 40px; gap: 5px; padding-inline: 9px; }
-  .selector details[open] summary { color: var(--accent); background: var(--accent-soft); }
-  .menu { width: min(174px, 59vw); max-height: calc(100dvh - 64px); overflow-y: auto; overscroll-behavior: contain; }
-  .menu button { min-height: 48px; font-size: 15px; }
+  .selector summary { height: 40px; gap: 4px; padding-inline: 5px; }
 }
 @media (max-width: 359px) {
   .selector summary svg:first-child { display:none; }
