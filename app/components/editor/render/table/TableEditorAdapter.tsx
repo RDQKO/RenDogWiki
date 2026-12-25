@@ -57,10 +57,10 @@ export function TableEditorAdapter(
     const lastRect = lastCell.getBoundingClientRect();
     const baseRect = wrap.getBoundingClientRect();
 
-    const left = Math.round(firstRect.left - baseRect.left);
-    const top = Math.round(firstRect.top - baseRect.top);
-    const right = Math.round(lastRect.right - baseRect.left);
-    const bottom = Math.round(lastRect.bottom - baseRect.top);
+    const left = Math.round(firstRect.left - baseRect.left + wrap.scrollLeft);
+    const top = Math.round(firstRect.top - baseRect.top + wrap.scrollTop);
+    const right = Math.round(lastRect.right - baseRect.left + wrap.scrollLeft);
+    const bottom = Math.round(lastRect.bottom - baseRect.top + wrap.scrollTop);
 
     ov.style.display = 'block';
     ov.style.left = `${left}px`;
@@ -147,6 +147,8 @@ export function TableEditorAdapter(
         position: 'relative',
         width: '100%',
         maxWidth: '100%',
+        overflowX: 'auto',
+        margin: '16px 0',
       }}
       table={tableNode}
       overlay={overlayNode}

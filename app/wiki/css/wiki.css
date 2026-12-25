@@ -14,9 +14,6 @@
   /* 문서 화면은 화면 전체 폭을 쓰고, 본문 줄 길이는 --wiki-content-max로 제한한다. */
   --wiki-max-width: 100%;
   --wiki-gutter: 24px;
-  --wiki-sidebar-width: 387.2px;
-  --wiki-toc-width: 360px;
-  --wiki-content-max: 940px;
   --wiki-sidebar-inset: 16px;
   --wiki-category-panel-width: min(387.2px, calc((100vw - 24px) * .88));
 }
@@ -90,7 +87,7 @@
   /* 넓은 화면에서도 한 줄이 지나치게 길어지지 않도록 본문 폭을 제한한다. */
   max-width: calc(var(--wiki-content-max) + 96px);
   margin: 0 auto;
-  padding: 28px 48px 96px;
+  padding: 28px var(--wiki-body-inset) 96px;
   background-color: var(--background);
 }
 

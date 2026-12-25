@@ -1,5 +1,11 @@
 /* Shared by all routes, including editor and dialog portals. */
 :root {
+  --wiki-content-max: 940px;
+  --wiki-sidebar-width: 387.2px;
+  --wiki-toc-width: 360px;
+  --wiki-body-inset: 48px;
+  --wiki-article-ink: var(--foreground);
+  --wiki-article-link: var(--accent);
   --rd-top:#1b4136;
   --rd-page:#edf4e9;
   --rd-sage-panel:#f5f9f1;

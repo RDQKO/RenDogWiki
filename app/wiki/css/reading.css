@@ -6,19 +6,13 @@
   font-family:var(--wiki-reading-font);
 }
 @media(min-width:769px) {
-  .editor-slate-content p[data-wiki-text="body"]:not(:is(td, th) p) {
-    font-weight: 700;
-  }
-  .wiki-read-mobile-scope p[data-wiki-text="body"]:not(:is(td, th) p) {
+  :is(.wiki-read-mobile-scope,.editor-slate-content) p[data-wiki-text="body"]:not(:is(td, th) p) {
     font-size: 19px !important; font-weight: 700; line-height: 1.64 !important;
     letter-spacing:-.012em; word-break: keep-all; overflow-wrap: anywhere;
   }
 }
 @media(max-width:768px) {
-  .editor-slate-content p[data-wiki-text="body"]:not(:is(td, th) p) {
-    font-weight: 580;
-  }
-  .wiki-read-mobile-scope p[data-wiki-text="body"]:not(:is(td, th) p) {
+  :is(.wiki-read-mobile-scope,.editor-slate-content) p[data-wiki-text="body"]:not(:is(td, th) p) {
     font-size: 14px !important; line-height: 21px !important;
   }
 }
@@ -156,8 +150,11 @@ body .wiki-footnote-tooltip .wiki-footnote-tooltip-label {
   color:#254832; background:#d7f8b6; border-radius:6px; padding:3px 7px;
 }
 @media (min-width:1440px) and (max-width:1679px) {
-  .wiki-layout { --wiki-sidebar-width:clamp(282px,20vw,336px); --wiki-toc-width:clamp(263px,19vw,319px); }
-  #wiki-scroll-root .wiki-content { padding-inline:28px; }
+  .wiki-layout, .wiki-editor-page {
+    --wiki-sidebar-width:clamp(282px,20vw,336px);
+    --wiki-toc-width:clamp(263px,19vw,319px);
+    --wiki-body-inset:28px;
+  }
   #wiki-scroll-root .wiki-sidebar-desktop { padding-inline:8px 4px; }
 }
 .wiki-toc-sidebar-desktop .rd-outline button[data-toc-level] .rd-toc-icon[data-empty=true] { display:none !important; }
@@ -201,37 +198,37 @@ body .wiki-footnote-tooltip .wiki-footnote-tooltip-label {
 .editor-slate-content [data-default-family] { font-family:var(--wiki-reading-font); }
 .wiki-read-mobile-scope p[data-wiki-text=body] [data-default-family] { font-family:var(--wiki-reading-font); }
 .wiki-read-mobile-scope p[data-wiki-empty=true] { min-height:0 !important;height:.85em; }
-.wiki-read-mobile-scope .rdwiki-table-block[data-wiki-mode=read] {
+:is(.wiki-read-mobile-scope,.editor-slate-content) .rdwiki-table-block[data-wiki-mode] {
   --rdwiki-table-header:var(--rd-header-bg);
   --rdwiki-table-border:var(--rd-table-line);
 }
-.wiki-read-mobile-scope .rdwiki-table-block[data-wiki-mode=read] tbody > tr > td {
+:is(.wiki-read-mobile-scope,.editor-slate-content) .rdwiki-table-block[data-wiki-mode] tbody > tr > td {
   border-inline:0 !important; border-radius:0; padding-block:12px;
 }
-.wiki-read-mobile-scope .rdwiki-table-block tbody > tr:first-child > td,
-.wiki-read-mobile-scope .rdwiki-table-block tbody > tr > td[colspan]:not([colspan="1"]):only-child {
+:is(.wiki-read-mobile-scope,.editor-slate-content) .rdwiki-table-block tbody > tr:first-child > td,
+:is(.wiki-read-mobile-scope,.editor-slate-content) .rdwiki-table-block tbody > tr > td[colspan]:not([colspan="1"]):only-child {
   background-color:var(--rd-header-bg); color:var(--rd-active-text);
 }
-.wiki-read-mobile-scope .rdwiki-table-block tr:first-child p[data-wiki-text],
-.wiki-read-mobile-scope .rdwiki-table-block td[colspan]:not([colspan="1"]):only-child p {
+:is(.wiki-read-mobile-scope,.editor-slate-content) .rdwiki-table-block tr:first-child p[data-wiki-text],
+:is(.wiki-read-mobile-scope,.editor-slate-content) .rdwiki-table-block td[colspan]:not([colspan="1"]):only-child p {
   color:var(--rd-active-text) !important; font-weight:780 !important;
 }
-.wiki-read-mobile-scope .rdwiki-table-block tr:first-child [data-default-cell-fill] {
+:is(.wiki-read-mobile-scope,.editor-slate-content) .rdwiki-table-block tr:first-child [data-default-cell-fill] {
   background:transparent !important;color:var(--rd-active-text) !important;
 }
 @media (hover:hover) {
-  .wiki-read-mobile-scope .rdwiki-table-block tbody > tr:not(:first-child):hover > td {
+  :is(.wiki-read-mobile-scope,.editor-slate-content) .rdwiki-table-block tbody > tr:not(:first-child):hover > td {
     background-color:var(--rd-row-hover);
   }
 }
 @media(max-width:768px) {
-  #wiki-scroll-root .wiki-read-mobile-scope p[data-wiki-text=body]:not(.rdwiki-table-cell p) {
+  :is(#wiki-scroll-root .wiki-read-mobile-scope,.editor-slate-content) p[data-wiki-text=body]:not(.rdwiki-table-cell p) {
     font-size:14px !important;line-height:21px !important;font-weight:580 !important;
     word-break:keep-all;overflow-wrap:anywhere;
   }
-  .wiki-read-mobile-scope .rdwiki-table-block[data-wiki-mode=read] tbody > tr > td { padding:9px; }
+  :is(.wiki-read-mobile-scope,.editor-slate-content) .rdwiki-table-block[data-wiki-mode] tbody > tr > td { padding:9px; }
   .wiki-read-mobile-scope .rdwiki-table-scroll { overflow-x:auto; }
-  .wiki-read-mobile-scope .rdwiki-table-block table:has(td:nth-child(4)) { min-width:460px; }
+  :is(.wiki-read-mobile-scope,.editor-slate-content) .rdwiki-table-block table:has(td:nth-child(4)) { min-width:460px; }
 }
 
 .rd-comparison {

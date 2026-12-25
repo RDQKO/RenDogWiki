@@ -19,7 +19,7 @@ import type {
 import {
   ParagraphBlock,
 } from '@/components/wiki-render';
-import { isEmptyParagraphNode } from '@/wiki/lib/readRendererUtils';
+import { isEmptyParagraphNode, nodeToPlainText } from '@/wiki/lib/readRendererUtils';
 
 type ParagraphEditorAdapterProps = {
   attributes:
@@ -98,6 +98,7 @@ export default function ParagraphEditorAdapter({
   return (
     <ParagraphBlock
       mode="edit"
+      plainText={nodeToPlainText(element)}
       isEmpty={isEmptyParagraphNode(element)}
       attributes={
         attributes as any
