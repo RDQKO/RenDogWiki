@@ -57,7 +57,7 @@ export function useDocumentReview(admin: boolean, id: number | null) {
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    request(null);
+    request(available ? id : null);
     setLatest(undefined);
     setFailed(false);
   }, [id, available]);
@@ -123,7 +123,7 @@ export function ReviewSettings() {
   }
   return <section>
     <strong>12월 25일 문서 비교 · {enabled ? '사용 중' : '종료됨'}</strong>
-    <p>{enabled ? '검토 대상 문서는 모두에게 수정 전 본문으로 보입니다. 관리자만 수정 후 본문을 확인할 수 있습니다. 비교를 종료하면 저장된 최신 본문이 전체 공개됩니다.' : '최신 본문이 전체 공개 중입니다. 비교를 다시 켜면 검토 대상 문서는 모두에게 수정 전 본문으로 보입니다.'}</p>
+    <p>{enabled ? '관리자는 수정 후 본문이 기본으로 열리며 수정 전 본문으로 전환할 수 있습니다. 일반 이용자에게는 수정 전 본문이 보입니다. 비교를 종료하면 저장된 최신 본문이 전체 공개됩니다.' : '최신 본문이 전체 공개 중입니다. 비교를 다시 켜면 검토 대상 문서는 모두에게 수정 전 본문으로 보입니다.'}</p>
     <button className="rd-btn secondary" disabled={busy} onClick={change} type="button">
       {enabled ? '문서 비교 종료 및 최신 본문 공개' : '문서 비교 다시 켜기'}
     </button>
