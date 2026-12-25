@@ -18,7 +18,7 @@ const answerCache = new Map<number, { expires: number; answer: Answer }>();
 async function getQuestions() {
   if (summaryCache && summaryCache.expires > Date.now()) return summaryCache.items;
   if (summaryPending) return summaryPending;
-  summaryPending = fetch('/api/faq?summary=1&sort=views').then(async response => {
+  summaryPending = fetch('/api/faq?summary=1').then(async response => {
     if (!response.ok) throw new Error('FAQ 목록 조회 실패');
     const payload = await response.json();
     if (!Array.isArray(payload.items)) throw new Error('올바르지 않은 FAQ 목록');
@@ -29,6 +29,15 @@ async function getQuestions() {
     return items;
   }).finally(() => { summaryPending = null; });
   return summaryPending;
+}
+
+function shuffleQuestions(questions: Question[]) {
+  const shuffled = [...questions];
+  for (let i = shuffled.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
+  return shuffled;
 }
 
 // FAQ summaries have no category field. Use the existing artwork as a decorative hint only.
@@ -83,7 +92,7 @@ export default function FloatingFaq() {
     if (!open || !visible) { answerController.current?.abort(); setSelected(null); setAnswerLoading(null); return; }
     let active = true;
     setLoading(true); setError('');
-    void getQuestions().then(rows => { if (active) setItems(rows); })
+    void getQuestions().then(rows => { if (active) setItems(shuffleQuestions(rows)); })
       .catch(() => { if (active) setError('질문 목록을 불러오지 못했습니다.'); })
       .finally(() => { if (active) setLoading(false); });
     inputRef.current?.focus();
@@ -146,7 +155,7 @@ export default function FloatingFaq() {
           {loading && <p role="status" className={styles.message}>질문을 불러오는 중입니다.</p>}
           {error && <div role="alert" className={styles.message}>{error}<button type="button" onClick={() => setRetry(value => value + 1)}>다시 시도</button></div>}
           {!loading && !error && shown.length === 0 && <p className={styles.message}>검색 결과가 없습니다.<br />다른 단어로 검색해 보세요.</p>}
-          {!loading && !error && <ul aria-label={term ? '검색 결과' : '자주 찾는 질문'}>{shown.map(question => <li key={question.id}>
+          {!loading && !error && <ul aria-label={term ? '검색 결과' : '무작위 질문'}>{shown.map(question => <li key={question.id}>
             <button type="button" className={styles.question} aria-haspopup="dialog"
               data-faq-question={question.id} onClick={() => void openQuestion(question)}>
               <CategoryIcon kind={questionIcon(question)} size={23} />
