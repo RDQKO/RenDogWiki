@@ -16,6 +16,7 @@ import type {
   WeaponStatLike,
 } from './types';
 
+import { WeaponStatIcon } from './WeaponStatIcon';
 import { getWeaponTheme, WeaponAura } from './WeaponAura';
 import WeaponLevelSelector from './WeaponLevelSelector';
 
@@ -458,7 +459,8 @@ function WeaponStatRow({
       }
     >
       <span className="weapon-card__stat-label">
-        {label}
+        <WeaponStatIcon label={label} />
+        <span>{label}</span>
       </span>
 
       <WeaponStatValue
