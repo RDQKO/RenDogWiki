@@ -1,7 +1,7 @@
 import 'server-only';
 import { createHash } from 'node:crypto';
 import {
-  DeleteObjectCommand, GetObjectCommand, GetBucketVersioningCommand, GetPublicAccessBlockCommand,
+  GetObjectCommand, GetBucketVersioningCommand, GetPublicAccessBlockCommand,
   HeadObjectCommand, PutObjectCommand, S3Client,
 } from '@aws-sdk/client-s3';
 import { type PublicationKind, type PublicationTarget, validPublicationPart } from './publicationConfig';
@@ -78,39 +78,4 @@ export async function readPublication(target: PublicationTarget, job: Publicatio
   if (json.version !== job.version || json.kind !== job.kind || json.part !== job.part ||
       !Object.hasOwn(json, 'payload')) throw new Error('Snapshot identity mismatch');
   return json.payload as unknown;
-}
-
-export async function retireArchive(target: PublicationTarget, digest: string) {
-  if (target.channel !== 'production' || target.scope !== 'wiki' ||
-      target.bucket !== 'rendogwiki-snapshots-snapshotbucket-xpzmd3pswkhc' ||
-      digest !== '92f9185f877eea48bb813620ead29cca4cdacff309a0525b674e33d00dd9b408')
-    throw new Error('Unexpected archive');
-  await verifyPublicationBucket(target);
-  const key = { Bucket: target.bucket, Key: 'wiki/v1/production/review/20261225-' + digest + '.gz' };
-  const head = async () => {
-    try { return await s3().send(new HeadObjectCommand(key)); }
-    catch (error) {
-      if ((error as Error).name === 'NotFound') return null;
-      throw error;
-    }
-  };
-  const old = await head();
-  if (!old) return 'removed';
-  if (old.ContentLength === 0) return 'empty';
-  if (!old.ETag || old.ContentLength !== 514058) throw new Error('Unexpected length');
-  const guarded = { ...key, IfMatch: old.ETag };
-  const file = await s3().send(new GetObjectCommand(guarded));
-  if (!file.Body || digestOf(await file.Body.transformToByteArray()) !== digest)
-    throw new Error('Archive mismatch');
-  try {
-    await s3().send(new DeleteObjectCommand(guarded));
-  } catch (error) {
-    if ((error as Error).name !== 'AccessDenied') throw error;
-    // The publisher may have PutObject only. In this unversioned bucket an
-    // empty conditional replacement erases the bytes without a delete grant.
-    await s3().send(new PutObjectCommand({ ...guarded, Body: Buffer.alloc(0), CacheControl:'private, no-store' }));
-  }
-  const remaining = await head();
-  if (remaining && remaining.ContentLength !== 0) throw new Error('Archive still present');
-  return remaining ? 'empty' : 'removed';
 }
