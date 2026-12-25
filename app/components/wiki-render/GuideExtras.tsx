@@ -6,14 +6,18 @@ import ManagedImage from '@/components/common/ManagedImage';
 import { cdn } from '@lib/cdn';
 
 export function Comparison({value}: {value:GuideComparison}) {
+  const side = value.columns === 3;
   return <dl className="rd-comparison" data-cols={value.columns}>
-    {value.items.map(({label,value:detail,icon},i)=>
-      <div key={i}>
-        {icon && (/^(?:https?:\/\/|\/images\/)/i.test(icon)
-          ? <ManagedImage src={cdn(icon)} width={36} height={36} alt="" loading="lazy" />
-          : <span aria-hidden>{icon}</span>)}
-        <dt>{label}</dt><dd>{detail}</dd>
-      </div>)}
+    {value.items.map(({label,value:detail,icon},i)=>{
+      const badge = icon && (/^(?:https?:\/\/|\/images\/)/i.test(icon)
+        ? <ManagedImage src={cdn(icon)} width={36} height={36} alt="" loading="lazy" />
+        : <span aria-hidden>{icon}</span>);
+      return <div key={i}>
+        {side && badge}
+        <dt>{!side && badge}{label}</dt>
+        <dd>{detail}</dd>
+      </div>;
+    })}
   </dl>;
 }
 

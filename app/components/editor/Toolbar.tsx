@@ -35,7 +35,7 @@ import CustomColorDropdown from './CustomColorDropdown';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faHeading, faFillDrip, faPalette, faTextHeight, faLink,
-  faImage, faCoins, faFont, faTable, faShieldHalved, faAlignCenter,
+  faImage, faFont, faTable, faShieldHalved, faAlignCenter,
   faAlignLeft, faMinus, faBold, faItalic, faUnderline, faStrikethrough,
   faIndent, faPhotoFilm,
 } from '@fortawesome/free-solid-svg-icons';
@@ -150,7 +150,6 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   const [headingModalOpen, setHeadingModalOpen] =
     useState<false | 'heading-one' | 'heading-two' | 'heading-three'>(false);
 
-  const [showPriceTableInsertModal, setShowPriceTableInsertModal] = useState(false);
   const [tablePickerOpen, setTablePickerOpen] = useState(false);
   const tableBtnRef = useRef<HTMLButtonElement | null>(null);
 
@@ -207,8 +206,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
     inlineImgModalOpen ||
     inlineImgLinkModalOpen ||
     linkModalOpen ||
-    !!headingModalOpen ||
-    showPriceTableInsertModal;
+    !!headingModalOpen;
 
   useEffect(() => {
     if (anyToolbarModalOpen) closeAllDropdowns();
@@ -702,43 +700,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
         }}
       />
 
-      <button
-        className="editor-toolbar-btn"
-        title="시세표 카드 삽입"
-        onMouseDown={(e) => {
-          e.preventDefault();
-          setShowPriceTableInsertModal(true);
-        }}
-      >
-        <FontAwesomeIcon icon={faCoins} />
-      </button>
-
-      <PriceTableInsertModal
-        open={showPriceTableInsertModal}
-        onClose={() => setShowPriceTableInsertModal(false)}
-        onInsert={(cardsPerRow) => {
-          const element = {
-            type: 'price-table-card',
-            items: Array(cardsPerRow)
-              .fill(null)
-              .map(() => ({
-                name: '',
-                image: '',
-                prices: [],
-                stages: [],
-              })),
-            cardsPerRow,
-            children: [{ text: '' }],
-          };
-
-          Transforms.insertNodes(editor, element as any);
-          Transforms.insertNodes(
-            editor,
-            { type: 'paragraph', children: [{ text: '' }] } as any,
-          );
-          setShowPriceTableInsertModal(false);
-        }}
-      />
+      <PriceTableInsertModal editor={editor} selectionRef={selectionRef}/>
 
       <button
         className="editor-toolbar-btn"

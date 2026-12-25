@@ -38,6 +38,7 @@ import DividerContextMenu from './DividerContextMenu';
 import InfoBoxContextMenu from './InfoBoxContextMenu';
 import ImageContextMenu from './ImageContextMenu';
 import PriceTableContextMenu from './PriceTableContextMenu';
+import { preparePriceEditorContent } from '@/components/wiki-render/price-table/priceGroups';
 import { useGuideContextMenu } from './GuideContextMenu';
 import type { WikiRefKind } from './render/types';
 import { toProxyUrl } from '@lib/cdn';
@@ -185,11 +186,16 @@ export default function SlateEditor({
   isMain = false,
   onPreview,
 }: Props) {
-  if (!initialDoc) return <div>잘못된 접근입니다.</div>;
+  const editableDoc = useMemo(() => {
+    if (!initialDoc || !Array.isArray(initialDoc.content)) return initialDoc;
+    const content = preparePriceEditorContent(initialDoc.content);
+    return content === initialDoc.content ? initialDoc : { ...initialDoc, content };
+  }, [initialDoc]);
+  if (!editableDoc) return <div>잘못된 접근입니다.</div>;
 
   return (
     <SlateEditorContent
-      initialDoc={initialDoc}
+      initialDoc={editableDoc}
       isMain={isMain}
       onPreview={onPreview}
     />
@@ -447,7 +453,7 @@ function SlateEditorContent({
   }, [draftStorageKey, draftSessionKey, draftDocKey]);
 
   const replaceEditorContent = useCallback((nextContent: Descendant[] | null | undefined) => {
-    const normalized = normalizeContentForDraft(nextContent);
+    const normalized = preparePriceEditorContent(normalizeContentForDraft(nextContent));
 
     try { Transforms.deselect(editor); } catch {}
     selectionRef.current = null;

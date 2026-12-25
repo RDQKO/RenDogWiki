@@ -24,8 +24,13 @@
   border-radius:11px; color:white; background:var(--step-color); font-size:17px; font-weight:800;
 }
 .rd-guide-body,.rd-step-row > div { min-width:0; }
+.rd-step > .rd-guide-body { container:step-body / inline-size; }
 .rd-step-row,.rd-step-media { display:grid; gap:22px; align-items:start; }
-.rd-step-row { grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); }
+.rd-step-row { grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); }
+/* Both sidebars can be visible even when the step itself has little room. */
+@container step-body (max-width:680px) {
+  .rd-step-row { grid-template-columns:minmax(0,1fr); gap:16px; }
+}
 .rd-step-media { grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr)); gap:12px; }
 .rd-step-media .wiki-media-block { min-width:0; margin:0 !important; }
 .rd-step-media .wiki-media-read :is(img,video) {

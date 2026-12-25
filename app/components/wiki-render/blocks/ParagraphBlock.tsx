@@ -170,6 +170,7 @@ export default function ParagraphBlock({
       <p
         {...attributes}
         data-wiki-text="body"
+        data-wiki-empty={isEmptyProp ? 'true' : undefined}
         className={
           className ||
           undefined

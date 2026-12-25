@@ -22,6 +22,41 @@
     font-size: 14px !important; line-height: 21px !important;
   }
 }
+:is(.wiki-read-mobile-scope,.editor-slate-content) p[data-wiki-text=body]:not(:is(td,th) p) {
+  word-break:keep-all; overflow-wrap:anywhere; text-wrap:pretty;
+}
+
+/* Reserve one line at the edge of prose. A blank paragraph already contributes
+   space, and a list of cards or boxes keeps its own compact internal rhythm. */
+:is(.wiki-read-mobile-scope,.editor-slate-content) {
+  --rd-prose-gap:31px;
+}
+.editor-slate-content p[data-wiki-empty]:not(:is(td,th) p) { height:.85em; line-height:.85; }
+@media(max-width:768px) {
+  :is(.wiki-read-mobile-scope,.editor-slate-content) { --rd-prose-gap:21px; }
+  .editor-slate-content p[data-wiki-empty]:not(:is(td,th) p) { height:10px; line-height:10px; }
+}
+:is(.wiki-read-mobile-scope,.editor-slate-content) p[data-wiki-text=body]:not([data-wiki-empty]):has(+
+  :is(.info-box,.rd-guide,.rd-comparison,.rd-step-media,.rd-step-row,.rd-photo,.wiki-media-block,
+      [data-wiki-block],[data-wiki-collapsible],[data-banner-card-row],[data-banner-card-editor])
+) { margin-block-end:var(--rd-prose-gap) !important; }
+:is(.wiki-read-mobile-scope,.editor-slate-content)
+  :is(.info-box,.rd-guide,.rd-comparison,.rd-step-media,.rd-step-row,.rd-photo,.wiki-media-block,
+      [data-wiki-block],[data-wiki-collapsible],[data-banner-card-row],[data-banner-card-editor])
+  + p[data-wiki-text=body]:not([data-wiki-empty]) { margin-block-start:var(--rd-prose-gap) !important; }
+
+/* Old documents contain one or two blank paragraphs between consecutive boxes,
+   including inside tabs. Keep the Slate nodes available for caret movement. */
+:is(.wiki-read-mobile-scope,.editor-slate-content) .info-box:has(
+  + p[data-wiki-empty] + .info-box,
+  + p[data-wiki-empty] + p[data-wiki-empty] + .info-box
+) { margin-block-end:0 !important; }
+:is(.wiki-read-mobile-scope,.editor-slate-content) .info-box + p[data-wiki-empty]:has(
+  + .info-box, + p[data-wiki-empty] + .info-box
+),
+:is(.wiki-read-mobile-scope,.editor-slate-content) .info-box + p[data-wiki-empty] + p[data-wiki-empty]:has(+ .info-box) {
+  margin-block:0 !important; height:0 !important; min-height:0 !important; line-height:0 !important;
+}
 @media (prefers-reduced-motion:no-preference) {
   details[data-wiki-collapsible][open] > div, .rd-guide-panel:not([hidden]) { animation:rd-show .14s ease-out; }
 }
@@ -207,16 +242,19 @@ body .wiki-footnote-tooltip .wiki-footnote-tooltip-label {
 .rd-comparison[data-cols="2"] { --columns:2; }
 .rd-comparison[data-cols="3"] { --columns:3; }
 .rd-comparison > div {
-  display:grid; grid-template-columns:auto auto; align-content:center; justify-content:center;
-  align-items:center;gap:4px 7px;
+  display:grid; grid-template-columns:minmax(0,1fr); align-content:center;
+  align-items:center;gap:4px;
   background:color-mix(in srgb,var(--rd-header-bg) 40%,var(--background));
   border:1px solid var(--rd-table-line); border-radius:12px; padding:14px 8px;
   text-align:center; line-height:1.45;
 }
 .rd-comparison img { object-fit:contain; width:32px; height:32px; image-rendering:pixelated; }
+.rd-comparison :is(dt,dd) { min-width:0; white-space:pre-line; word-break:keep-all; text-wrap:balance; }
+.rd-comparison:not([data-cols="3"]) dt { display:flex; align-items:center; justify-content:center; gap:8px; }
+.rd-comparison dt > :is(img,span) { flex:none; }
 .rd-comparison dt { margin:0; font-size:18px; color:var(--rd-active-text); font-weight:800; }
 .rd-comparison dd { margin:0; grid-column:1/-1; font-size:17px; font-weight:680; }
-.rd-comparison [aria-hidden] { font-size:21px; }
+.rd-comparison [aria-hidden] { display:grid; place-items:center; font-size:21px; }
 .rd-comparison[data-cols="3"] > div { grid-template-columns:auto minmax(0,1fr); text-align:left; gap:0 12px; padding:14px 16px; }
 .rd-comparison[data-cols="3"] :is(img,span) { grid-row:1/3; width:44px; height:44px; }
 .rd-comparison[data-cols="3"] :is(dt,dd) { grid-column:2; }

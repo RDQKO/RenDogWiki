@@ -4,9 +4,10 @@ import React from 'react';
 import { ReactEditor } from 'slate-react';
 import { Editor, Element as SlateElement } from 'slate';
 
-export function usePriceTableBlockGuard(editor: any) {
+export function usePriceTableBlockGuard(editor: Editor) {
   React.useEffect(() => {
     const handler = (event: KeyboardEvent) => {
+      if (event.key !== 'Backspace' || (event.target as HTMLElement | null)?.closest?.('input, textarea, [role=dialog]')) return;
       const { selection } = editor;
 
       if (!selection || !ReactEditor.isFocused(editor)) return;
@@ -16,8 +17,7 @@ export function usePriceTableBlockGuard(editor: any) {
 
         if (
           SlateElement.isElement(node) &&
-          (node as any).type === 'price-table-card' &&
-          event.key === 'Backspace'
+          node.type === 'price-table-card'
         ) {
           event.preventDefault();
         }
