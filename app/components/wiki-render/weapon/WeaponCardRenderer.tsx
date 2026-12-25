@@ -6,283 +6,18 @@ import { createPortal } from 'react-dom';
 import {
   getEnabledWeaponStats,
   getWeaponStatDisplay,
-  isMaxLevelLabel,
   isSpiritWeapon,
   isTranscendWeapon,
   normalizeWeaponData,
-  normalizeWeaponLevelLabels,
-  shortLevelLabel,
 } from './weaponViewModel';
 import type {
   WeaponCardRendererProps,
   WeaponImageRenderArgs,
-  WeaponMetaLike,
   WeaponStatLike,
 } from './types';
 
-type WeaponVisualTheme = {
-  key: string;
-  accent: string;
-  spark: string;
-  base0: string;
-  base1: string;
-  base2: string;
-};
-
-type WeaponThemeVariables =
-  React.CSSProperties &
-  Record<
-    `--weapon-${string}`,
-    string | number
-  >;
-
-const WEAPON_VISUAL_THEMES: Record<
-  string,
-  WeaponVisualTheme
-> = {
-  epic: {
-    key: 'epic',
-    accent: '#c084fc',
-    spark: '#f5d0fe',
-    base0: '#080513',
-    base1: '#170b2e',
-    base2: '#31105a',
-  },
-  unique: {
-    key: 'unique',
-    accent: '#67e8f9',
-    spark: '#ecfeff',
-    base0: '#03131b',
-    base1: '#062a3d',
-    base2: '#07506f',
-  },
-  legendary: {
-    key: 'legendary',
-    accent: '#fb7185',
-    spark: '#ffe4e6',
-    base0: '#170407',
-    base1: '#3b0a12',
-    base2: '#68101d',
-  },
-  divine: {
-    key: 'divine',
-    accent: '#bef264',
-    spark: '#fef9c3',
-    base0: '#031208',
-    base1: '#07341a',
-    base2: '#0d5728',
-  },
-  superior: {
-    key: 'superior',
-    accent: '#fde047',
-    spark: '#fff7c2',
-    base0: '#171002',
-    base1: '#3d2903',
-    base2: '#704707',
-  },
-  class: {
-    key: 'class',
-    accent: '#a5b4fc',
-    spark: '#e0e7ff',
-    base0: '#070b20',
-    base1: '#111d49',
-    base2: '#24377c',
-  },
-  block: {
-    key: 'block',
-    accent: '#bef264',
-    spark: '#ecfccb',
-    base0: '#061105',
-    base1: '#123313',
-    base2: '#286322',
-  },
-  hidden: {
-    key: 'hidden',
-    accent: '#2dd4bf',
-    spark: '#99f6e4',
-    base0: '#010807',
-    base1: '#05221f',
-    base2: '#07433d',
-  },
-  limited: {
-    key: 'limited',
-    accent: '#fb923c',
-    spark: '#ffedd5',
-    base0: '#190901',
-    base1: '#461704',
-    base2: '#812d08',
-  },
-  ancient: {
-    key: 'ancient',
-    accent: '#d6d3d1',
-    spark: '#f5f5f4',
-    base0: '#0e0c09',
-    base1: '#28221a',
-    base2: '#4b4133',
-  },
-  boss: {
-    key: 'boss',
-    accent: '#e879f9',
-    spark: '#f5d0fe',
-    base0: '#0d0215',
-    base1: '#2a0640',
-    base2: '#550d6b',
-  },
-  miniBoss: {
-    key: 'mini-boss',
-    accent: '#f87171',
-    spark: '#fee2e2',
-    base0: '#180303',
-    base1: '#430707',
-    base2: '#781010',
-  },
-  'mini-boss': {
-    key: 'mini-boss',
-    accent: '#f87171',
-    spark: '#fee2e2',
-    base0: '#180303',
-    base1: '#430707',
-    base2: '#781010',
-  },
-  monster: {
-    key: 'monster',
-    accent: '#4ade80',
-    spark: '#d9f99d',
-    base0: '#020e06',
-    base1: '#082c13',
-    base2: '#0d5522',
-  },
-  rune: {
-    key: 'rune',
-    accent: '#818cf8',
-    spark: '#ddd6fe',
-    base0: '#070217',
-    base1: '#170737',
-    base2: '#311068',
-  },
-  'fishing-rod': {
-    key: 'fishing',
-    accent: '#22d3ee',
-    spark: '#bae6fd',
-    base0: '#020d18',
-    base1: '#042a43',
-    base2: '#075b80',
-  },
-  armor: {
-    key: 'armor',
-    accent: '#94a3b8',
-    spark: '#e2e8f0',
-    base0: '#070b10',
-    base1: '#17222f',
-    base2: '#34465a',
-  },
-  weapon: {
-    key: 'weapon',
-    accent: '#fb923c',
-    spark: '#fecaca',
-    base0: '#0e0b0a',
-    base1: '#291613',
-    base2: '#4e251d',
-  },
-  spirit: {
-    key: 'spirit',
-    accent: '#2dd4bf',
-    spark: '#ccfbf1',
-    base0: '#010807',
-    base1: '#032321',
-    base2: '#07504a',
-  },
-  'transcend-epic': {
-    key: 'transcend-epic',
-    accent: '#e9d5ff',
-    spark: '#ffffff',
-    base0: '#090514',
-    base1: '#21103c',
-    base2: '#4c1d72',
-  },
-  'transcend-unique': {
-    key: 'transcend-unique',
-    accent: '#cffafe',
-    spark: '#ffffff',
-    base0: '#02131b',
-    base1: '#073249',
-    base2: '#096786',
-  },
-  'transcend-legend': {
-    key: 'transcend-legendary',
-    accent: '#ffe4e6',
-    spark: '#ffffff',
-    base0: '#160406',
-    base1: '#420d14',
-    base2: '#7b1422',
-  },
-  'transcend-divine': {
-    key: 'transcend-divine',
-    accent: '#ecfccb',
-    spark: '#ffffff',
-    base0: '#031108',
-    base1: '#09351b',
-    base2: '#12622d',
-  },
-  'transcend-superior': {
-    key: 'transcend-superior',
-    accent: '#fef9c3',
-    spark: '#ffffff',
-    base0: '#171002',
-    base1: '#432d04',
-    base2: '#7b4e08',
-  },
-};
-
-function resolveWeaponVisualTheme(
-  weaponType: string,
-): WeaponVisualTheme {
-  return (
-    WEAPON_VISUAL_THEMES[
-      weaponType
-    ] ??
-    WEAPON_VISUAL_THEMES.weapon
-  );
-}
-
-function createWeaponThemeVariables({
-  weaponType,
-  meta,
-  cardWidth,
-}: {
-  weaponType: string;
-  meta: WeaponMetaLike;
-  cardWidth: number;
-}): WeaponThemeVariables {
-  const theme =
-    resolveWeaponVisualTheme(
-      weaponType,
-    );
-
-  return {
-    '--weapon-card-width':
-      `${cardWidth}px`,
-    '--weapon-primary':
-      meta.headerBg ||
-      theme.accent,
-    '--weapon-secondary':
-      meta.border ||
-      theme.accent,
-    '--weapon-deep':
-      meta.badgeBg ||
-      theme.base1,
-    '--weapon-accent':
-      theme.accent,
-    '--weapon-spark':
-      theme.spark,
-    '--weapon-base-0':
-      theme.base0,
-    '--weapon-base-1':
-      theme.base1,
-    '--weapon-base-2':
-      theme.base2,
-  };
-}
+import { getWeaponTheme, WeaponAura } from './WeaponAura';
+import WeaponLevelSelector from './WeaponLevelSelector';
 
 function defaultRenderImage({
   src,
@@ -302,225 +37,6 @@ function defaultRenderImage({
       draggable={false}
       style={style}
     />
-  );
-}
-
-type WeaponLevelSelectorProps = {
-  levelLabels: string[];
-  selectedIndex: number | null;
-  onChange?: (idx: number) => void;
-  compact?: boolean;
-  overlay?: boolean;
-  spiritLayout?: boolean;
-};
-
-function WeaponLevelSelector({
-  levelLabels,
-  selectedIndex,
-  onChange,
-  compact = false,
-  overlay = false,
-  spiritLayout = false,
-}: WeaponLevelSelectorProps) {
-  const [
-    open,
-    setOpen,
-  ] = React.useState(false);
-
-  if (levelLabels.length <= 1) {
-    return null;
-  }
-
-  const displayLevelLabels =
-    normalizeWeaponLevelLabels(
-      levelLabels,
-      spiritLayout,
-    );
-
-  const selectedLabel =
-    selectedIndex != null
-      ? displayLevelLabels[
-          selectedIndex
-        ]
-      : null;
-
-  const selectedShort =
-    selectedLabel
-      ? shortLevelLabel(
-          selectedLabel,
-        )
-      : '-';
-
-  const selectedIsMax =
-    isMaxLevelLabel(
-      selectedLabel,
-      selectedShort,
-    );
-
-  const selectLevel = (
-    index: number,
-  ) => {
-    onChange?.(index);
-    setOpen(false);
-  };
-
-  const renderLevelButton = (
-    fullLabel: string,
-    index: number,
-  ) => {
-    const short =
-      shortLevelLabel(
-        fullLabel,
-      );
-
-    const active =
-      selectedIndex === index;
-
-    const max =
-      isMaxLevelLabel(
-        fullLabel,
-        short,
-      );
-
-    return (
-      <button
-        key={`${fullLabel}-${index}`}
-        type="button"
-        className={[
-          'weapon-level-selector__option',
-          active
-            ? 'weapon-level-selector__option--active'
-            : '',
-          max
-            ? 'weapon-level-selector__option--max'
-            : '',
-        ]
-          .filter(Boolean)
-          .join(' ')}
-        aria-pressed={active}
-        title={fullLabel}
-        onClick={(event) => {
-          event.preventDefault();
-          event.stopPropagation();
-          selectLevel(index);
-        }}
-      >
-        {short}
-      </button>
-    );
-  };
-
-  return (
-    <div
-      data-wiki-part="weapon-level-selector"
-      data-weapon-level-overlay={
-        overlay
-          ? 'true'
-          : 'false'
-      }
-      data-weapon-level-compact={
-        compact
-          ? 'true'
-          : 'false'
-      }
-      className={[
-        'weapon-level-selector',
-        overlay
-          ? 'weapon-level-selector--overlay'
-          : '',
-        compact
-          ? 'weapon-level-selector--compact'
-          : '',
-      ]
-        .filter(Boolean)
-        .join(' ')}
-      contentEditable={false}
-      suppressContentEditableWarning
-    >
-      <button
-        type="button"
-        className={[
-          'weapon-level-selector__trigger',
-          selectedIsMax
-            ? 'weapon-level-selector__trigger--max'
-            : '',
-        ]
-          .filter(Boolean)
-          .join(' ')}
-        aria-expanded={open}
-        title="강화 단계 선택"
-        onClick={(event) => {
-          event.preventDefault();
-          event.stopPropagation();
-
-          setOpen(
-            (previous) =>
-              !previous,
-          );
-        }}
-      >
-        <span className="weapon-level-selector__current">
-          {selectedShort}
-        </span>
-
-        <span
-          className="weapon-level-selector__chevron"
-          aria-hidden
-        >
-          {open ? '▲' : '▼'}
-        </span>
-      </button>
-
-      {open ? (
-        <div
-          className={[
-            'weapon-level-selector__menu',
-            spiritLayout
-              ? 'weapon-level-selector__menu--spirit'
-              : '',
-          ]
-            .filter(Boolean)
-            .join(' ')}
-          onMouseDown={(event) => {
-            event.preventDefault();
-            event.stopPropagation();
-          }}
-        >
-          {spiritLayout ? (
-            <>
-              <div className="weapon-level-selector__column">
-                {displayLevelLabels
-                  .slice(0, 9)
-                  .map(
-                    renderLevelButton,
-                  )}
-              </div>
-
-              <div className="weapon-level-selector__column">
-                {displayLevelLabels
-                  .slice(9)
-                  .map(
-                    (
-                      fullLabel,
-                      localIndex,
-                    ) =>
-                      renderLevelButton(
-                        fullLabel,
-                        localIndex + 9,
-                      ),
-                  )}
-              </div>
-            </>
-          ) : (
-            <div className="weapon-level-selector__column">
-              {displayLevelLabels.map(
-                renderLevelButton,
-              )}
-            </div>
-          )}
-        </div>
-      ) : null}
-    </div>
   );
 }
 
@@ -871,7 +387,7 @@ function WeaponStatValue({
             setOpen(false);
           }}
         >
-          {fullValue}
+          {value || '-'}{unit && <small> {unit}</small>}
         </span>
       </span>
 
@@ -992,9 +508,7 @@ export default function WeaponCardRenderer({
     normalized.weaponType;
 
   const visualTheme =
-    resolveWeaponVisualTheme(
-      weaponType,
-    );
+    getWeaponTheme(weaponType);
 
   const isSpirit =
     isSpiritWeapon(
@@ -1011,11 +525,6 @@ export default function WeaponCardRenderer({
     getEnabledWeaponStats(
       stats,
     );
-
-  const cardWidth =
-    isMobile
-      ? 220
-      : 260;
 
   const label =
     meta.label ||
@@ -1042,13 +551,6 @@ export default function WeaponCardRenderer({
 
   const canEdit =
     mode === 'edit';
-
-  const themeVariables =
-    createWeaponThemeVariables({
-      weaponType,
-      meta,
-      cardWidth,
-    });
 
   return (
     <>
@@ -1101,9 +603,7 @@ export default function WeaponCardRenderer({
         onContextMenu={
           onContextMenu
         }
-        style={
-          themeVariables
-        }
+        style={visualTheme.style}
       >
         <div className="weapon-card-frame">
           <div
@@ -1117,11 +617,6 @@ export default function WeaponCardRenderer({
               `weapon-card--${mode}`,
             ].join(' ')}
           >
-            <span
-              className="weapon-card__cosmic-field"
-              aria-hidden
-            />
-
             <div className="weapon-card__content">
               {renderExtraControls?.()}
 
@@ -1180,27 +675,6 @@ export default function WeaponCardRenderer({
                 {name}
               </div>
 
-              {levelLabels.length >
-                1 &&
-              isMobile ? (
-                <WeaponLevelSelector
-                  levelLabels={
-                    levelLabels
-                  }
-                  selectedIndex={
-                    selectedLevelIndex
-                  }
-                  onChange={
-                    onLevelChange
-                  }
-                  compact
-                  overlay
-                  spiritLayout={
-                    isSpirit
-                  }
-                />
-              ) : null}
-
               <div
                 data-wiki-part="weapon-image"
                 className={[
@@ -1224,18 +698,14 @@ export default function WeaponCardRenderer({
                     : undefined
                 }
               >
-                <span
-                  className="weapon-card__image-aura"
-                  aria-hidden
-                />
-
+                <WeaponAura theme={visualTheme.key} />
                 {safeImageSrc ? (
                   renderImage({
                     src:
                       safeImageSrc,
                     alt: name,
-                    width: 160,
-                    height: 96,
+                    width: 108,
+                    height: 108,
                     style: {
                       maxWidth: '80%',
                       maxHeight: '80%',
@@ -1280,7 +750,7 @@ export default function WeaponCardRenderer({
                       }
                       tooltipAccent={
                         meta.headerBg ||
-                        visualTheme.accent
+                        visualTheme.tone
                       }
                       onClick={
                         onStatClick
@@ -1316,6 +786,9 @@ export default function WeaponCardRenderer({
                         : undefined
                     }
                   >
+                    <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true" fill="currentColor">
+                      <path d="M5 2.8c0-.6.7-1 1.3-.6l9 6.1a.8.8 0 010 1.4l-9 6.1c-.6.4-1.3 0-1.3-.6z" />
+                    </svg>
                     스킬 사용 영상
                   </button>
 
@@ -1342,43 +815,30 @@ export default function WeaponCardRenderer({
           </div>
         </div>
 
-        {levelLabels.length >
-          1 &&
-        !isMobile ? (
-          <WeaponLevelSelector
-            levelLabels={
-              levelLabels
-            }
-            selectedIndex={
-              selectedLevelIndex
-            }
-            onChange={
-              onLevelChange
-            }
-            spiritLayout={
-              isSpirit
-            }
-          />
-        ) : null}
-
-        {canEdit &&
-        onStatSettingClick ? (
-          <button
-            type="button"
-            className="weapon-card__settings-button"
-            title="표시할 정보 선택"
-            onClick={(event) => {
-              event.preventDefault();
-              event.stopPropagation();
-
-              onStatSettingClick(
-                event,
-              );
-            }}
-          >
-            정보 설정
-          </button>
-        ) : null}
+        {(levelLabels.length > 1 || (canEdit && onStatSettingClick)) && (
+          <div className="weapon-card__controls">
+            {levelLabels.length > 1 && (
+              <WeaponLevelSelector
+                name={name}
+                levelLabels={levelLabels}
+                selectedIndex={selectedLevelIndex}
+                onChange={onLevelChange}
+                spiritLayout={isSpirit}
+              />
+            )}
+            {canEdit && onStatSettingClick && (
+              <button type="button" className="weapon-card__settings-button"
+                title="표시할 정보 선택"
+                onClick={event => {
+                  event.preventDefault();
+                  event.stopPropagation();
+                  onStatSettingClick(event);
+                }}>
+                정보 설정
+              </button>
+            )}
+          </div>
+        )}
       </div>
 
       {children}

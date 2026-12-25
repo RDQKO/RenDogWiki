@@ -34,6 +34,7 @@ type Heading = {
 
 type Props = {
   headings: Heading[];
+  currentHeading?: React.MutableRefObject<string>;
   headerOffset?: number;
   right?: number;
   top?: number;
@@ -54,6 +55,7 @@ type StableStep = {
 
 export default function TableOfContents({
   headings,
+  currentHeading,
   headerOffset = 72,
   right = 20,
   top = 100,
@@ -150,6 +152,12 @@ export default function TableOfContents({
   }, [embedded, indexed, scrollRootSelector]);
 
   const [activeDomId, setActiveDomId] = useState('');
+
+  // The desktop outline also tracks the document while hidden on small screens.
+  // Share its selection without re-rendering the article on every scroll.
+  useEffect(() => {
+    if (currentHeading) currentHeading.current = activeDomId;
+  }, [activeDomId, currentHeading]);
 
   const getTargetByDomId = (domId: string) => {
     return document.getElementById(domId);
@@ -897,6 +905,7 @@ export default function TableOfContents({
         ref={tocRef}
         role="navigation"
         aria-label="Table of contents"
+        className={embedded ? undefined : 'rd-outline rd-outline-empty'}
         style={{
           ...boxStyle,
           display: 'flex',
@@ -906,7 +915,7 @@ export default function TableOfContents({
       >
         {!embedded && <p style={titleStyle}>
           <FontAwesomeIcon icon={faListUl} />
-          &nbsp;&nbsp;{title}
+          {title}
           <span className="rd-progress" aria-label={`읽기 진행도 ${progress}%`}>{progress}%</span>
         </p>}
 
@@ -988,13 +997,13 @@ export default function TableOfContents({
     >
       {!embedded && <p style={titleStyle}>
         <FontAwesomeIcon icon={faListUl} />
-        &nbsp;&nbsp;{title}
+        {title}
           <span className="rd-progress" aria-label={`읽기 진행도 ${progress}%`}>{progress}%</span>
       </p>}
 
       <ul className="rd-outline-doc" style={{ ...listStyle, '--reading': progress + '%' } as React.CSSProperties}>
         {hasDocTitle && (
-          <li key="__doc-title" style={{ marginBottom: 6 }}>
+          <li key="__doc-title">
             <button
               type="button"
               onClick={() => {

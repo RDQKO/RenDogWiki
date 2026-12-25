@@ -18,7 +18,6 @@ const globals = { window,document,HTMLElement,CustomEvent,navigator:window.navig
 let fetchMock;
 const load = makeLoader({
   '@/components/common/ManagedImage':mod(({src,...props})=>h('img',{src,...props})),
-  './NpcPictureSlider':mod(()=>null),
   '@/components/auth/AuthProvider':{useAuth:()=>({canWrite:false,isAdmin:false})},
   '@/components/wiki/FaqUpsertModal':mod(()=>null),
   './FaqDetailModal':{FaqDetailModal:()=>null},
@@ -36,6 +35,27 @@ test('both detail dialogs use the existing village aliases; an NPC keeps its own
   const Head=load('app/components/wiki/HeadDetailModal.tsx').default;
   await act(async()=>root.render(h(Head,{head:{id:1,order:1,location_x:1,location_y:2,location_z:3},villageName:'헬스토니아',onClose(){}})));
   assert.equal(document.querySelector('.head-detail-modal').dataset.villageTheme,'hell');
+});
+
+test('home search retains the village and the shared location viewer cycles through its photos', async () => {
+  const { normalizeNpcPayload } = load('app/components/home/homeNpcDetails.ts');
+  const npc = normalizeNpcPayload({
+    id: 8, name: '라임', icon: '🔍', village_name: '슬라임 빌리지',
+    pictures: ['https://example.org/first.webp', 'https://example.org/second.webp'],
+  });
+  const Npc = load('app/components/wiki/NpcDetailModal.tsx').default;
+  await render(h(Npc, { npc, onClose() {} }));
+  const modal = document.querySelector('.npc-detail-modal');
+  assert.equal(modal.dataset.villageTheme, 'slime');
+  assert.equal(modal.querySelector('.npc-modal-profile small').textContent, npc.village_name);
+  const viewer = modal.querySelector('.npc-picture-slider');
+  const count = () => viewer.querySelector('[aria-live]').textContent;
+  assert.equal(count(), '1 / 2');
+  await act(async () => Simulate.click(viewer.querySelector('[aria-label="이전 사진"]')));
+  assert.equal(count(), '2 / 2');
+  assert.equal(viewer.querySelector('img').alt, '라임 위치 2');
+  await act(async () => Simulate.keyDown(viewer, {key:'ArrowRight'}));
+  assert.equal(count(), '1 / 2');
 });
 
 test('FAQ shows nine questions per page, keeps the remaining pages reachable and resets paging after filtering',async()=>{

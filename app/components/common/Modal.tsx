@@ -10,8 +10,10 @@ let savedOverflow = '';
 
 type BaseProps = { open: boolean; onClose: () => void; children: React.ReactNode; ariaLabel?: string; surfaceClassName?: string; overlayClassName?: string };
 
-function ModalSurface({ open, onClose, children, ariaLabel, surfaceClassName, overlayClassName, title, actions, width, card = false }: BaseProps & {
+function ModalSurface({ open, onClose, children, ariaLabel, surfaceClassName, overlayClassName, title, subtitle, headerClassName, actions, width, card = false }: BaseProps & {
   title?: string;
+  subtitle?: React.ReactNode;
+  headerClassName?: string;
   actions?: React.ReactNode;
   width?: number;
   card?: boolean;
@@ -73,9 +75,10 @@ function ModalSurface({ open, onClose, children, ariaLabel, surfaceClassName, ov
       <div ref={panelRef} className={[card ? styles.card : styles.bare, surfaceClassName].filter(Boolean).join(' ')} role="dialog" aria-modal="true"
         aria-labelledby={title ? `${id}-title` : undefined} aria-label={title ? undefined : ariaLabel} tabIndex={-1}
         style={width ? { width } : undefined}>
-        {card && <div className={styles.header}>
+        {card && <div className={[styles.header, headerClassName].filter(Boolean).join(' ')}>
           <h2 id={`${id}-title`} className={styles.title}>{title}</h2>
           <button className={styles.close} type="button" aria-label="닫기" onClick={() => onCloseRef.current()}>×</button>
+          {subtitle}
         </div>}
         <div className={card ? styles.content : undefined}>{children}</div>
         {actions && <div className={styles.actions}>{actions}</div>}
@@ -92,6 +95,8 @@ export function ModalCard(props: {
   open: boolean;
   onClose: () => void;
   title: string;
+  subtitle?: React.ReactNode;
+  headerClassName?: string;
   children?: React.ReactNode;
   actions?: React.ReactNode;
   width?: number;

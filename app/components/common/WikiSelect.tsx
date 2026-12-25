@@ -12,7 +12,7 @@ export default function WikiSelect({
   label: string;
   value: string;
   onChange: (value: string) => void;
-  options: ReadonlyArray<{ value: string; label: string }>;
+  options: ReadonlyArray<{ value: string; label: React.ReactNode }>;
   disabled?: boolean;
 }) {
   const id = useId(),
@@ -37,7 +37,12 @@ export default function WikiSelect({
   };
   useEffect(() => {
     if (!open) return;
-    list.current?.focus({ preventScroll: true });
+    const menu = list.current;
+    menu?.focus({ preventScroll: true });
+    const row = menu?.querySelector<HTMLElement>('[aria-selected="true"]');
+    if (menu && row) {
+      menu.scrollTop = row.offsetTop - (menu.clientHeight - row.offsetHeight) / 2;
+    }
     const outside = (event: PointerEvent) => {
       if (!root.current?.contains(event.target as Node)) setOpen(false);
     };

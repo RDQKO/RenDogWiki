@@ -15,11 +15,11 @@ export function GuideIcon({ icon }: { icon?: string }) {
     : <span aria-hidden>{icon}</span>;
 }
 
-function GuidePhoto({children, caption}:{children:React.ReactNode;caption?:string}) {
+function GuidePhoto({children, caption, align}:{children:React.ReactNode;caption?:string;align?:string}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [source,setSource] = useState('');
   return <figure className="rd-photo">
-    <div>{children}
+    <div data-align={align}>{children}
       <button type="button" aria-label={(caption || '공략 사진') + ' 확대'} onClick={e=>{
         const image = e.currentTarget.parentElement?.querySelector('img');
         if (!image) return;
@@ -33,9 +33,11 @@ function GuidePhoto({children, caption}:{children:React.ReactNode;caption?:strin
     </div>
     {caption && <figcaption>{caption}</figcaption>}
     <dialog aria-label={caption || '확대 사진'} ref={dialog} onClose={()=>setSource('')}
-      onClick={e=>{if(e.target===e.currentTarget)dialog.current?.close()}}>
-      {source && <ManagedImage src={source} alt={caption || '공략 사진'}/>}
-      <button type="button" onClick={()=>dialog.current?.close()}>닫기</button>
+      onClick={()=>dialog.current?.close()}>
+      {source && <button type="button" className="rd-photo-zoomed" aria-label="확대 사진 닫기">
+        <ManagedImage src={source} alt={caption || '공략 사진'}/>
+      </button>}
+      <button type="button" className="rd-photo-close" aria-label="닫기">×</button>
     </dialog>
   </figure>;
 }
@@ -52,7 +54,7 @@ export function GuideBody({ panel, children, id, editing }: { panel: GuidePanel;
   const parts = React.Children.toArray(children).map((part,i)=>{
     const node = nodes[i];
     return step && !editing && node?.type === 'image'
-      ? <GuidePhoto key={i} caption={node.caption}>{part}</GuidePhoto> : part;
+      ? <GuidePhoto key={i} caption={node.caption} align={node.textAlign}>{part}</GuidePhoto> : part;
   });
   const gallery = step && media.length>1 && (!panel.layout || panel.layout==='auto');
   const copy = parts.slice(0, top.length).filter((_,i) => !media.includes(i));

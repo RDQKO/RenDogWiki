@@ -1,5 +1,5 @@
 'use client';
-import { useId, useRef, useState } from 'react';
+import { useId, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/components/auth/AuthProvider';
 import { ModalCard } from '@/components/common/Modal';
@@ -8,21 +8,33 @@ import { REVISION_KINDS, type RevisionKind } from '@/wiki/lib/revisionRequests';
 import { formatWikiDate, wikiDate } from '@/wiki/lib/wikiDate';
 import styles from './revisionWorkflow.module.css';
 
+import type { Heading } from '@/wiki/lib/extractHeadings';
+import { GuideIcon } from '@/components/wiki-render/GuideReader';
+import { revisionSections } from './revisionSections';
+
 export default function DocumentMetaBar({
   documentId,
   title,
+  icon,
+  headings = [],
+  currentHeading,
   updatedAt,
 }: {
   documentId: number;
   title: string;
+  icon?: string | null;
+  headings?: Heading[];
+  currentHeading?: React.RefObject<string>;
   updatedAt?: string | null;
 }) {
   const auth = useAuth(),
     formId = useId();
   const [open, setOpen] = useState(false),
     [kind, setKind] = useState<RevisionKind>('error');
-  const [section, setSection] = useState(''),
+  const sections = useMemo(() => revisionSections(headings), [headings]);
+  const [sectionId, setSectionId] = useState(''),
     [description, setDescription] = useState('');
+  const selected = sections.find((item) => item.value === sectionId);
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(''),
     [resultId, setResultId] = useState<number | null>(null),
@@ -55,7 +67,7 @@ export default function DocumentMetaBar({
         body: JSON.stringify({
           documentId,
           kind,
-          section,
+          section: selected?.section ?? '',
           description,
           clientRequestId: requestId.current,
         }),
@@ -68,7 +80,7 @@ export default function DocumentMetaBar({
       setResultId(Number(data.id));
       window.dispatchEvent(new CustomEvent('rdwiki-revision-requests-changed'));
       setDescription('');
-      setSection('');
+      setSectionId('');
       requestId.current = '';
     } catch (error) {
       setError(
@@ -89,6 +101,9 @@ export default function DocumentMetaBar({
           className={styles.requestButton}
           aria-describedby={`${formId}-updated`}
           onClick={() => {
+            if (!description.trim() && !requestId.current) {
+              setSectionId(currentHeading?.current || '');
+            }
             setResultId(null);
             setOpen(true);
           }}
@@ -108,7 +123,11 @@ export default function DocumentMetaBar({
         open={open}
         onClose={close}
         title={resultId ? '수정 요청 접수 완료' : '문서 수정 요청'}
-        width={580}
+        width={550}
+        headerClassName={styles.requestHeading}
+        subtitle={<p className={styles.documentName}>
+          <GuideIcon icon={icon || undefined} />{title}
+        </p>}
         actions={
           resultId ? (
             <>
@@ -192,38 +211,41 @@ export default function DocumentMetaBar({
           </div>
         ) : (
           <form id={formId} className={styles.form} onSubmit={submit}>
-            <p className={styles.documentName}>{title}</p>
-            <p className={styles.help}>
-              수정할 내용과 해당 목차를 알려주세요. 요청 내용은 본인과 작성자·관리자에게만
-              표시됩니다.
-            </p>
+            <div className={styles.kinds} role="group" aria-label="요청 유형">
+              <span>요청 유형</span>
+              {Object.entries(REVISION_KINDS).map(([value, label]) => (
+                <button type="button" key={value} disabled={busy} aria-pressed={kind === value}
+                  onClick={() => {
+                    if (kind === value) return;
+                    setKind(value as RevisionKind);
+                    changed();
+                  }}>
+                  {label}
+                </button>
+              ))}
+            </div>
             <WikiSelect
-              label="요청 유형"
-              value={kind}
-              disabled={busy}
-              options={Object.entries(REVISION_KINDS).map(([value, label]) => ({ value, label }))}
+              label="목차"
+              value={selected?.value ?? ''}
+              disabled={busy || !sections.length}
+              options={[
+                { value: '', label: '문서 전체' },
+                ...sections.map(({ value, label, level, icon }) => ({
+                  value,
+                  label: <span className={styles.sectionEntry} data-level={level}>
+                    <GuideIcon icon={icon} />{label}
+                  </span>,
+                })),
+              ]}
               onChange={(value) => {
-                setKind(value as RevisionKind);
+                if (value === sectionId) return;
+                setSectionId(value);
                 changed();
               }}
             />
             <label>
               <span className={styles.fieldHead}>
-                목차 <small>선택</small>
-              </span>
-              <input
-                value={section}
-                maxLength={200}
-                disabled={busy}
-                onChange={(e) => {
-                  setSection(e.target.value);
-                  changed();
-                }}
-              />
-            </label>
-            <label>
-              <span className={styles.fieldHead}>
-                수정할 내용 <small>필수 · 10~4,000자</small>
+                수정할 내용 <small>필수 · 10자 이상　{description.length.toLocaleString()} / 4,000</small>
               </span>
               <textarea
                 value={description}
@@ -232,13 +254,16 @@ export default function DocumentMetaBar({
                 maxLength={4000}
                 required
                 disabled={busy}
-                placeholder="수정이 필요한 내용을 구체적으로 알려주세요."
+                placeholder="어느 부분이 어떻게 바뀌면 좋을지 알려주세요."
                 onChange={(e) => {
                   setDescription(e.target.value);
                   changed();
                 }}
               />
             </label>
+            <p className={styles.help}>
+              요청은 본인과 작성자, 관리자만 볼 수 있어요.
+            </p>
             {error && (
               <p role="alert" className={styles.error}>
                 {error}
