@@ -12,7 +12,12 @@ import {
 } from '@/components/wiki-render/price-table/priceGroups';
 import styles from './priceComparison.module.css';
 
-type PriceProps = { node: { items?: PriceTableRawItem[] }; compact?: boolean };
+type ItemRenderer = (item: PriceTablePreparedItem, image: React.ReactNode) => React.ReactNode;
+type PriceProps = {
+  node: { items?: PriceTableRawItem[] };
+  compact?: boolean;
+  renderItem?: (item: PriceTablePreparedItem, index: number, image: React.ReactNode) => React.ReactNode;
+};
 type Layout = 'all' | 'split' | 'stage';
 
 function Search({ value, change, count }: {
@@ -55,7 +60,8 @@ function CopyPrice({ name, stage, value }: { name: string; stage: string; value:
   </button>;
 }
 
-function StageTable({ items, stages }: {
+function StageTable({ items, stages, renderItem }: {
+  renderItem?: ItemRenderer;
   items: PriceTablePreparedItem[]; stages: string[];
 }) {
   const many = stages.length > 2;
@@ -96,32 +102,40 @@ function StageTable({ items, stages }: {
         <thead><tr><th scope="col">아이템</th>
           {visible.map(({ name, i }) => <th key={i} scope="col">{name}</th>)}
         </tr></thead>
-        <tbody>{items.map((item, index) => <tr key={item.viewKey + '-' + index}>
-          <th scope="row"><span className={styles.item}>
-            {item.image && <SmartImage src={withVersion(cdn(item.image))} width={36} height={36}
-              loading="lazy" alt="" />}
-            {item.displayName}
-          </span></th>
-          {visible.map(({ name, i }) => <td key={i}>
-            {layout === 'split' && <small>{name}</small>}
-            <CopyPrice name={item.displayName} stage={name} value={item.prices[i]} />
-          </td>)}
-        </tr>)}</tbody>
+        <tbody>{items.map((item, index) => {
+          const image = item.image && <SmartImage src={withVersion(cdn(item.image))} width={36}
+            height={36} loading="lazy" alt="" />;
+          return <tr key={item.viewKey + '-' + index}>
+            <th scope="row"><span className={styles.item}>
+              {renderItem ? renderItem(item, image) : <>{image}{item.displayName}</>}
+            </span></th>
+            {visible.map(({ name, i }) => <td key={i}>
+              {layout === 'split' && <small>{name}</small>}
+              <CopyPrice name={item.displayName} stage={name} value={item.prices[i]} />
+            </td>)}
+          </tr>;
+        })}</tbody>
       </table>
     </div>
   </section>;
 }
 
-export default function PriceTableReadAdapter({ node, compact = false }: PriceProps) {
+export default function PriceTableReadAdapter({ node, compact = false, renderItem }: PriceProps) {
   const [query, setQuery] = useState('');
   const items = React.useMemo(() => preparePriceTableItems(node.items), [node.items]);
+  // Keep the original row identity through filtering and stage grouping, even for duplicate IDs.
+  const renderRow = React.useMemo(() => {
+    if (!renderItem) return;
+    const indices = new Map(items.map((item, i) => [item, i]));
+    return (item: PriceTablePreparedItem, image: React.ReactNode) => renderItem(item, indices.get(item)!, image);
+  }, [items, renderItem]);
   if (!items.length) return null;
   const filtered = compact ? items : items.filter(item => matchPriceName(item.displayName, query));
   return <div data-wiki-block="price-table-card" className={styles.root}>
     {!compact && <Search value={query} change={setQuery} count={filtered.length} />}
     {!filtered.length && <p>일치하는 아이템이 없습니다.</p>}
     {splitPriceColumns(filtered).map((group, i) =>
-      <StageTable key={i + '-' + group.stages.join('/')} {...group}/>)}
+      <StageTable key={i + '-' + group.stages.join('/')} {...group} renderItem={renderRow}/>)}
   </div>;
 }
 

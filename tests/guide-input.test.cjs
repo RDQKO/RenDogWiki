@@ -35,9 +35,9 @@ test('guide fields keep Korean IME drafts local and commit to the correct Slate 
   const renderElement = props => props.element.type.startsWith('guide-')
     ? h(props.element.type==='guide-comparison' ? ComparisonEditor : GuideEditor,{...props,editor})
     : h('div',props.attributes,props.children);
-  const setValue = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set;
   const compose = (el,type,data='') => act(async()=>el.dispatchEvent(new window.CompositionEvent(type,{bubbles:true,data})));
   const input = (el,value,isComposing=true) => act(async()=>{
+    const setValue = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(el),'value').set;
     setValue.call(el,value);
     el.dispatchEvent(new window.InputEvent('input',{bubbles:true,isComposing}));
   });
@@ -68,6 +68,12 @@ test('guide fields keep Korean IME drafts local and commit to the correct Slate 
     await compose(row,'compositionend','광');
     await input(row,'광물 1',false);
     assert.equal(step().children[1].items[0].label,'광물 1');
+    const detail = document.querySelector('textarea[aria-label="내용 1"]');
+    await act(async()=>detail.focus());
+    await input(detail,'일반 광석\n입장권 1개',false);
+    assert.equal(step().children[1].items[0].value,'일반 광석\n입장권 1개');
+    await act(async()=>editor.undo());
+    assert.equal(detail.value,'');
     assert.equal(SlateNode.string(editor),'본문');
   } finally {
     await act(async()=>root.unmount());

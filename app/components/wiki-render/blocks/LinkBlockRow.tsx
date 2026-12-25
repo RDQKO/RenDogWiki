@@ -23,6 +23,7 @@ export default function LinkBlockRow({
     <div
       ref={ref}
       {...restAttributes}
+      data-wiki-block="link-block-row"
       style={{
         display: 'flex',
         gap: 12,

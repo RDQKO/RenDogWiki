@@ -46,7 +46,7 @@ export function ComparisonEditor({editor,attributes,element,children}:Props){
     ReactEditor.focus(editor);
   }
   const full = items.length >= MAX_COMPARISON_ITEMS;
-  return <div {...attributes}>
+  return <div {...attributes} data-wiki-block="guide-comparison">
     <div contentEditable={false} className="rd-comparison-edit" onKeyDown={e=>controlKeyDown(editor,e)}>
       <div className="rd-controls rd-group-tools">
         <strong><FontAwesomeIcon icon={faTableColumns}/>수량·조건 비교</strong>
@@ -70,8 +70,8 @@ export function ComparisonEditor({editor,attributes,element,children}:Props){
         {items.map((item,i)=><div className="rd-comparison-line" key={i}>
           <span className="rd-item-index" aria-hidden>{i+1}</span>
           <IconPickerButton label={`항목 ${i+1} 아이콘`} icon={item.icon} onClick={()=>setPicker(i)}/>
-          <GuideTextInput aria-label={`항목 ${i+1}`} placeholder="항목 이름" value={item.label} onCommit={label=>change(i,{label})}/>
-          <GuideTextInput aria-label={`내용 ${i+1}`} placeholder="비교 내용" value={item.value} onCommit={value=>change(i,{value})}/>
+          <GuideTextInput multiline aria-label={`항목 ${i+1}`} placeholder="항목 이름" value={item.label} onCommit={label=>change(i,{label})}/>
+          <GuideTextInput multiline aria-label={`내용 ${i+1}`} placeholder="비교 내용" value={item.value} onCommit={value=>change(i,{value})}/>
           <button type="button" className="rd-delete" aria-label={`항목 ${i+1} 삭제`} title="항목 삭제" disabled={items.length<=1}
             onClick={()=>remove(i)}><FontAwesomeIcon icon={faXmark}/></button>
         </div>)}

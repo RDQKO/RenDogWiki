@@ -14,6 +14,7 @@ import {
   Transforms,
 } from 'slate';
 import { ReactEditor } from 'slate-react';
+import { removePriceTable } from './helpers/priceTable';
 
 type Props = {
   editor: Editor & ReactEditor;
@@ -202,31 +203,8 @@ export default function PriceTableContextMenu({ editor }: Props) {
       const node = SlateNode.get(editor, targetPath);
       if (!isPriceTableElement(node)) return;
 
-      Editor.withoutNormalizing(editor, () => {
-        Transforms.removeNodes(editor, { at: targetPath });
-
-        if (editor.children.length === 0) {
-          Transforms.insertNodes(
-            editor,
-            {
-              type: 'paragraph',
-              children: [{ text: '' }],
-            } as any,
-            { at: [0] },
-          );
-        }
-      });
-
-      const nextPath = hasPath(targetPath) ? targetPath : null;
-      const previousPath =
-        targetPath[targetPath.length - 1] > 0
-          ? Path.previous(targetPath)
-          : null;
-      const focusPath =
-        nextPath ??
-        (previousPath && hasPath(previousPath) ? previousPath : []);
-
-      Transforms.select(editor, Editor.start(editor, focusPath));
+      if (!window.confirm('시세표 전체를 삭제할까요?')) return;
+      removePriceTable(editor, targetPath);
       ReactEditor.focus(editor);
     } catch (error) {
       console.error('시세표 삭제 실패', error);

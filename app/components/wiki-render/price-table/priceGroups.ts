@@ -38,6 +38,21 @@ export function mergePriceRows(nodes: Descendant[]): Descendant[] {
   return result;
 }
 
+// Normalize only at an editor load boundary. Running this on every change
+// would invalidate Slate paths, the current selection and undo history.
+export function preparePriceEditorContent(nodes: Descendant[]): Descendant[] {
+  let changed = false;
+  const nested = nodes.map(node => {
+    if (!('children' in node) || isPriceBlock(node)) return node;
+    const children = preparePriceEditorContent(node.children);
+    if (children === node.children) return node;
+    changed = true;
+    return { ...node, children } as Descendant;
+  });
+  const merged = mergePriceRows(changed ? nested : nodes);
+  return changed || merged.length !== nodes.length ? merged : nodes;
+}
+
 export function matchPriceName(value: string, query: string) {
   const fold = (s: string) => s.normalize('NFKC').replace(/\s/g, '').toLowerCase();
   return fold(value).includes(fold(query));
