@@ -109,8 +109,15 @@ test('reader keeps focus, replaces the active table with results and jumps to th
     await act(async()=>document.querySelector('.rd-source').click());
     assert.equal(input.value,'');
     assert.equal(document.querySelector('[aria-selected=true]').textContent,'2');
-    await act(async()=>document.querySelector('.rd-expand').click());
+    const all=document.querySelector('.rd-expand');
+    assert.equal(all.nextElementSibling.getAttribute('role'),'tablist');
+    assert.equal(all.getAttribute('aria-pressed'),'false');
+    await act(async()=>all.click());
+    assert.equal(all.getAttribute('aria-pressed'),'true');
     assert.equal(document.querySelectorAll('[role=tabpanel]:not([hidden])').length,2);
+    await act(async()=>all.click());
+    assert.equal(document.querySelector('[aria-selected=true]').textContent,'2');
+    assert.equal(document.querySelectorAll('[role=tabpanel]:not([hidden])').length,1);
   } finally {
     await act(async()=>root.unmount());
     dom.window.close();

@@ -128,34 +128,42 @@ export default function GuideReader({ group, children, renderCell }: Props) {
   </button>;
 
   return <div className="rd-guide" ref={root}>
-    {tabs && <div className="rd-tab-tools">
-      {group.searchable && <label className="rd-guide-search">
+    {tabs && group.searchable && <div className="rd-tab-tools">
+      <label className="rd-guide-search">
         <svg aria-hidden viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="2">
           <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
         </svg>
         <input type="search" aria-label="전체 탭 검색" placeholder="전체 탭에서 검색" value={query}
           onChange={e => setQuery(e.target.value)} onKeyDown={e => { if (e.key === 'Escape') setQuery(''); }}/>
-      </label>}
-      {panels.length > 1 && <button type="button" className="rd-expand" aria-pressed={expanded && !term}
-        onClick={()=>{setQuery('');setExpanded(!!term || !expanded)}}>
-        {expanded && !term ? '한 탭만 보기' : '전체 펼치기'}
-      </button>}
+      </label>
     </div>}
-    {tabs && <div className="rd-tabs" role="tablist" aria-label="문서 탭" data-numbered={!!group.numbered}>
-      {panels.map((panel, i) => <button type="button" role="tab" key={i}
-        id={prefix + '-tab-' + i} aria-controls={prefix + '-panel-' + i}
-        aria-selected={!term && !expanded && active === i} tabIndex={active === i ? 0 : -1}
-        title={panel.title} aria-label={panel.title || '탭 ' + (i + 1)} onClick={() => select(i)}
-        onKeyDown={event => {
-          const target = ({ ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: panels.length - 1 } as Record<string,number>)[event.key];
-          if (target == null) return;
-          event.preventDefault();
-          const next = (target + panels.length) % panels.length;
-          select(next);
-          document.getElementById(prefix + '-tab-' + next)?.focus();
-        }}>
-        {group.numbered ? i + 1 : <><GuideIcon icon={panel.icon} />{panel.title}</>}
-      </button>)}
+    {tabs && <div className="rd-tabs" data-numbered={!!group.numbered}>
+      {panels.length > 1 && <button type="button" className="rd-expand"
+        aria-label="전체 펼치기" aria-pressed={expanded && !term}
+        title={expanded && !term ? '한 탭만 보기' : '전체 펼치기'}
+        onClick={() => { setQuery(''); setExpanded(!!term || !expanded); }}>
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none"
+          stroke="currentColor" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round">
+          <path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/>
+        </svg>
+        전체
+      </button>}
+      <div className="rd-tab-options" role="tablist" aria-label="문서 탭">
+        {panels.map((panel, i) => <button type="button" role="tab" key={i}
+          id={prefix + '-tab-' + i} aria-controls={prefix + '-panel-' + i}
+          aria-selected={!term && !expanded && active === i} tabIndex={active === i ? 0 : -1}
+          title={panel.title} aria-label={panel.title || '탭 ' + (i + 1)} onClick={() => select(i)}
+          onKeyDown={event => {
+            const target = ({ ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: panels.length - 1 } as Record<string,number>)[event.key];
+            if (target == null) return;
+            event.preventDefault();
+            const next = (target + panels.length) % panels.length;
+            select(next);
+            document.getElementById(prefix + '-tab-' + next)?.focus();
+          }}>
+          {group.numbered ? i + 1 : <><GuideIcon icon={panel.icon} />{panel.title}</>}
+        </button>)}
+      </div>
     </div>}
     {term && <GuideTerm.Provider value={term}><div className="rd-results">
       <div className="rd-result-count">
