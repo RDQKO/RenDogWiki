@@ -84,6 +84,7 @@ function WeaponStatRow({
     ).trim() ||
     '정보';
 
+  const labelRef = React.useRef<HTMLSpanElement>(null);
   const triggerRef =
     React.useRef<HTMLSpanElement | null>(
       null,
@@ -94,10 +95,9 @@ function WeaponStatRow({
       null,
     );
 
-  const [
-    isOverflowing,
-    setIsOverflowing,
-  ] = React.useState(false);
+  const [labelClipped, setLabelClipped] = React.useState(false);
+  const [valueClipped, setValueClipped] = React.useState(false);
+  const isOverflowing = labelClipped || valueClipped;
 
   const [
     open,
@@ -132,17 +132,15 @@ function WeaponStatRow({
       const element =
         triggerRef.current;
 
-      if (!element) return;
+      const caption = labelRef.current;
+      if (!element || !caption) return;
 
-      const overflowed =
-        element.scrollWidth >
-        element.clientWidth;
+      const longLabel = caption.scrollWidth > caption.clientWidth;
+      const longValue = element.scrollWidth > element.clientWidth;
+      setLabelClipped(longLabel);
+      setValueClipped(longValue);
 
-      setIsOverflowing(
-        overflowed,
-      );
-
-      if (!overflowed) {
+      if (!longLabel && !longValue) {
         setOpen(false);
       }
     }, []);
@@ -164,6 +162,7 @@ function WeaponStatRow({
         : null;
 
     observer?.observe(element);
+    if (labelRef.current) observer?.observe(labelRef.current);
 
     window.addEventListener(
       'resize',
@@ -184,6 +183,7 @@ function WeaponStatRow({
     };
   }, [
     fullValue,
+    label,
     measureOverflow,
   ]);
 
@@ -203,9 +203,9 @@ function WeaponStatRow({
         return;
       }
 
-      const triggerRect =
-        triggerRef.current
-          .getBoundingClientRect();
+      const anchor = valueClipped ? triggerRef.current : labelRef.current;
+      if (!anchor) return;
+      const triggerRect = anchor.getBoundingClientRect();
 
       const tooltipRect =
         tooltipRef.current
@@ -266,7 +266,7 @@ function WeaponStatRow({
       });
 
       setMeasured(true);
-    }, []);
+    }, [valueClipped]);
 
   React.useLayoutEffect(() => {
     if (
@@ -423,12 +423,12 @@ function WeaponStatRow({
     >
       <span className="weapon-card__stat-label">
         <WeaponStatIcon label={label} />
-        <span>{label}</span>
+        <span ref={labelRef} data-truncated={labelClipped}>{label}</span>
       </span>
       <span className="weapon-card__stat-value-wrap">
         <span
           ref={triggerRef}
-          data-truncated={isOverflowing}
+          data-truncated={valueClipped}
           className="weapon-card__stat-value"
         >
           {value || '-'}{unit && <small> {unit}</small>}
