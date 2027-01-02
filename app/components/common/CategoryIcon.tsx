@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import PixelIcon from './PixelIcon';
 import type { SiteCategoryKey } from '@/wiki/lib/siteNavigation';
 import { categoryIconImages } from './categoryIconImages';
 
@@ -10,8 +11,11 @@ export default function CategoryIcon({ kind, size = 32, className }: {
   size?: number;
   className?: string;
 }) {
-  return <Image src={categoryIconImages[kind]} alt="" aria-hidden="true"
+  const image = <Image src={categoryIconImages[kind]} alt="" aria-hidden="true"
     className={className} width={size} height={size} unoptimized
     data-category-icon={kind}
     style={{ display: 'block', flex: '0 0 auto', objectFit: 'contain', imageRendering: pixelIcons.includes(kind) ? 'pixelated' : 'auto' }} />;
+  return size <= 32 && pixelIcons.includes(kind)
+    ? <PixelIcon key={kind}>{image}</PixelIcon>
+    : image;
 }

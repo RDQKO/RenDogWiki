@@ -4,10 +4,12 @@
 import React, { CSSProperties } from 'react';
 import Image, { type ImageProps } from 'next/image';
 import { toProxyUrl } from '@lib/cdn';
+import PixelIcon from './PixelIcon';
 import { useResolvedImage } from '@/components/image/ImageReplacementProvider';
 
 type Props = Omit<ImageProps, 'src'> & {
   src: string;
+  pixelIcon?: boolean;
   rounded?: number | string;
   unoptimized?: boolean;
 
@@ -29,6 +31,7 @@ function isLikelyLocalAsset(src: string) {
 
 export default function SmartImage({
   src,
+  pixelIcon,
   rounded,
   style,
   unoptimized,
@@ -101,7 +104,7 @@ export default function SmartImage({
   const finalQuality = finalUnoptimized ? undefined : quality ?? 75;
   const finalSrc = isLocalAsset ? src : proxied;
 
-  return (
+  const image = (
     <Image
       src={finalSrc}
       alt={alt ?? ''}
@@ -116,4 +119,5 @@ export default function SmartImage({
       {...rest}
     />
   );
+  return pixelIcon ? <PixelIcon key={finalSrc}>{image}</PixelIcon> : image;
 }

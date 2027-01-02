@@ -2703,6 +2703,7 @@ export default function WikiPageInner({ user: initialUser }: Props) {
                       {currentDoc?.icon ? (
                         currentDoc.icon.startsWith('http') ? (
                           <ManagedImage
+                            pixelIcon
                             src={toProxyUrl(currentDoc.icon)}
                             alt="icon"
                             className="wiki-doc-icon-img"

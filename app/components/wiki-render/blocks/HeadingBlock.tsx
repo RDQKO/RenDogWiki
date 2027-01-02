@@ -112,6 +112,7 @@ function HeadingIcon({
     >
       {shouldRenderAsImage ? (
         <SmartImage
+          pixelIcon
           src={withVersion(cdn(safeIcon))}
           alt=""
           width={imageRequestSize}
