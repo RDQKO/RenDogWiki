@@ -11,7 +11,7 @@ import PriceTableReadAdapter from '@/wiki/lib/read/PriceTableReadAdapter';
 export function GuideIcon({ icon }: { icon?: string }) {
   if (!icon) return null;
   return /^(?:https?:\/\/|\/images\/)/i.test(icon)
-    ? <ManagedImage src={cdn(icon)} alt="" width={28} height={28} />
+    ? <ManagedImage pixelIcon src={cdn(icon)} alt="" width={28} height={28} />
     : <span aria-hidden>{icon}</span>;
 }
 

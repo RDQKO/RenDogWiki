@@ -193,8 +193,9 @@ export default function LinkCardRenderer({
         <SmartImage
           src={withVersion(cdn(resolvedDocIcon))}
           alt="doc icon"
-          width={22}
-          height={22}
+          pixelIcon
+          width={40}
+          height={40}
           className="wiki-link-card-doc-image"
         />
       ) : (

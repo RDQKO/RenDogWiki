@@ -68,7 +68,7 @@
   color:var(--link-card-icon-color);
 }
 :root .wiki-app:not([data-palette]) .wiki-link-card-read
-  :is(.wiki-link-card-favicon,.wiki-link-card-doc-image) {
+  .wiki-link-card-favicon {
   width:28px; height:28px;
 }
 :root .wiki-app:not([data-palette]) .wiki-link-card-read .wiki-link-card-arrow svg {

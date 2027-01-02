@@ -949,6 +949,7 @@ export default function TableOfContents({
             >
               {resolvedDocIcon?.startsWith('http') ? (
                 <ManagedImage
+                  pixelIcon
                   src={toProxyUrl(resolvedDocIcon)}
                   alt=""
                   width={36}
@@ -1036,6 +1037,7 @@ export default function TableOfContents({
             >
                 {resolvedDocIcon?.startsWith('http') ? (
                   <ManagedImage
+                    pixelIcon
                     src={toProxyUrl(resolvedDocIcon)}
                     alt=""
                     width={36}
@@ -1146,6 +1148,7 @@ export default function TableOfContents({
                 >
                   {h.icon?.startsWith('http') ? (
                     <ManagedImage
+                      pixelIcon
                       src={toProxyUrl(h.icon)}
                       onError={e => { e.currentTarget.style.visibility = 'hidden'; }}
                       onLoad={e => { e.currentTarget.style.visibility = 'visible'; }}

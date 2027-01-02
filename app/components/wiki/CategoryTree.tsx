@@ -542,6 +542,7 @@ const CategoryTree: React.FC<Props> = ({
               <span className="wiki-cat-icon-token">
                 {node.icon?.startsWith("http") ? (
                   <ManagedImage
+                    pixelIcon
                     src={toProxyUrl(node.icon)}
                     alt=""
                     aria-hidden="true"
@@ -643,6 +644,7 @@ const CategoryTree: React.FC<Props> = ({
                       >
                         {doc.icon?.startsWith("http") ? (
                           <ManagedImage
+                            pixelIcon
                             src={toProxyUrl(doc.icon)}
                             alt=""
                             className="wiki-doc-icon-img"
@@ -708,6 +710,7 @@ const CategoryTree: React.FC<Props> = ({
                   <span className="wiki-cat-icon-token">
                     {doc.icon?.startsWith("http") ? (
                       <ManagedImage
+                        pixelIcon
                         src={toProxyUrl(doc.icon)}
                         alt=""
                         aria-hidden="true"

@@ -9,6 +9,7 @@ import { useImageUrlResolver } from '@/components/image/ImageReplacementProvider
 // =============================================
 
 import React from 'react';
+import PixelIcon from '../common/PixelIcon';
 import { toProxyUrl } from '@lib/cdn';
 
 type CategoryNode = {
@@ -97,15 +98,17 @@ export default function Breadcrumb({
               >
                 {item.icon ? (
                   isImageUrl(item.icon) ? (
-                    <img
-                      src={resolveImageUrl(toProxyUrl(item.icon))}
-                      alt=""
-                      aria-hidden="true"
-                      loading="lazy"
-                      decoding="async"
-                      draggable={false}
-                      className="wiki-breadcrumb-icon-img"
-                    />
+                    <PixelIcon key={item.icon}>
+                      <img
+                        src={resolveImageUrl(toProxyUrl(item.icon))}
+                        alt=""
+                        aria-hidden="true"
+                        loading="lazy"
+                        decoding="async"
+                        draggable={false}
+                        className="wiki-breadcrumb-icon-img"
+                      />
+                    </PixelIcon>
                   ) : (
                     <span className="wiki-breadcrumb-icon-emoji" aria-hidden="true">
                       {item.icon}
