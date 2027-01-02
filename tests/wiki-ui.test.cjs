@@ -532,7 +532,7 @@ test('direct management entry shows a complete denial dialog for guests and ordi
   assert.match(document.querySelector('[role="dialog"]').textContent, /권한이 없습니다/);
 });
 
-test('document navigation clears stale TOC hashes, stays at the top, and shows the admin FAQ add action', async () => {
+test('a shared TOC opens once, modified link clicks stay native, and tree navigation resets to the top', async () => {
   await cleanup();
   window.history.replaceState({}, '', '/wiki?id=74#heading-target--0');
   let params = new URLSearchParams(window.location.search);
@@ -561,7 +561,9 @@ test('document navigation clears stale TOC hashes, stays at the top, and shows t
     './NpcDetailModal': mod(noop), './HeadDetailModal': mod(noop), './DocQuickBadges': mod(noop),
     './FaqList': { ...mod(noop), FaqDetailModal: noop },
     '@/components/wiki/FaqUpsertModal': mod(noop),
-    '@/wiki/lib/WikiReadRenderer': mod(() => h('h2', { id: 'heading-target--0' }, 'Target')),
+    '@/wiki/lib/WikiReadRenderer': mod(() => h('section', null,
+      h('h2', { id: 'heading-target--0' }, 'Target'),
+      h('a', { href: '/wiki?id=75' }, h('span', { id: 'wiki-card-label' }, 'FAQ')))),
     '@fortawesome/react-fontawesome': { FontAwesomeIcon: () => null },
   }, { ...globals, performance, Blob, URL, URLSearchParams });
   const Wiki = wikiLoad('app/components/wiki/WikiPageInner.tsx').default;
@@ -583,8 +585,17 @@ test('document navigation clears stale TOC hashes, stays at the top, and shows t
     root.style.overflowY = 'auto';
     Object.defineProperty(root, 'clientHeight', { configurable: true, value: 500 });
     Object.defineProperty(root, 'scrollHeight', { configurable: true, value: 2500 });
-    assert.equal(window.location.hash, '');
-    assert.equal(scrolls.some(s => s.top > 0), false, 'stale URL did not move to a heading');
+    assert.equal(window.location.hash, '#heading-target--0');
+    assert.ok(scrolls.some(s => s.top === 928), 'shared heading scrolled with the header offset');
+    const label = document.getElementById('wiki-card-label');
+    for (const options of [{ ctrlKey: true }, { metaKey: true }, { shiftKey: true }, { altKey: true }, { button: 1 }]) {
+      // Cancel only after the delegated handler, so jsdom does not follow the link.
+      let intercepted = true;
+      document.addEventListener('click', e => { intercepted = e.defaultPrevented; e.preventDefault(); }, { once: true });
+      await act(async () => label.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ...options })));
+      assert.equal(intercepted, false, JSON.stringify(options));
+      assert.equal(window.location.search, '?id=74');
+    }
     await act(async () => window.dispatchEvent(new CustomEvent('rdwiki:search-hash-nav', { detail: { domId: 'heading-target--0' } })));
     await act(async () => { await new Promise(r => setTimeout(r, 60)); });
     assert.equal(root.scrollTop, 928);

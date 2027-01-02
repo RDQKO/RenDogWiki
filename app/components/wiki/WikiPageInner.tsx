@@ -1307,14 +1307,22 @@ export default function WikiPageInner({ user: initialUser }: Props) {
     }
     if (!popNavigationRef.current && lastOpenedUrlRef.current === documentUrl) return;
 
-    const idParam = resolveWikiDocumentId(new URL(window.location.href));
+    const entryUrl = new URL(window.location.href);
+    const idParam = resolveWikiDocumentId(entryUrl);
+    // A shared URL carries its own section. Never replay the last section on
+    // tree navigation, metadata refreshes or history scroll restoration.
+    const entryHash =
+      lastOpenedUrlRef.current === null && !popNavigationRef.current &&
+      /^(?:#heading-.+|#rd-tab-\d+)$/.test(entryUrl.hash)
+        ? entryUrl.hash
+        : '';
     const pathParam = searchParams.get('path');
     const titleParamRaw = searchParams.get('title');
     const titleParam = titleParamRaw ? titleParamRaw.replace(/_/g, ' ') : null;
 
     if (idParam != null) {
       lastOpenedUrlRef.current = documentUrl;
-      const requestedHash = consumeNextDocumentHeading(idParam);
+      const requestedHash = consumeNextDocumentHeading(idParam) || entryHash;
       if (typeof window !== 'undefined') {
         preparePendingScrollForOpen(requestedHash, popNavigationRef.current);
       }
@@ -1345,7 +1353,7 @@ export default function WikiPageInner({ user: initialUser }: Props) {
     lastOpenedUrlRef.current = documentUrl;
 
     if (typeof window !== 'undefined') {
-      preparePendingScrollForOpen('', popNavigationRef.current);
+      preparePendingScrollForOpen(entryHash, popNavigationRef.current);
     }
 
     const openByIdIfFound = (isRoot: boolean, id?: number, presetPath?: number[] | null) => {
@@ -1357,7 +1365,7 @@ export default function WikiPageInner({ user: initialUser }: Props) {
           skipUrlSync: false,
           deferVisibleState: true,
           presetPath: isRoot ? [] : (presetPath ?? []),
-          requestedHash: '',
+          requestedHash: entryHash,
           isPopNavigation: popNavigationRef.current,
         });
         return true;
@@ -1384,7 +1392,7 @@ export default function WikiPageInner({ user: initialUser }: Props) {
         skipUrlSync: false,
         deferVisibleState: true,
         presetPath: [],
-        requestedHash: '',
+        requestedHash: entryHash,
         isPopNavigation: popNavigationRef.current,
       });
     } else {
@@ -1397,7 +1405,7 @@ export default function WikiPageInner({ user: initialUser }: Props) {
           skipUrlSync: false,
           deferVisibleState: true,
           presetPath: fullPath,
-          requestedHash: '',
+          requestedHash: entryHash,
           isPopNavigation: popNavigationRef.current,
         });
       }
@@ -2073,6 +2081,7 @@ export default function WikiPageInner({ user: initialUser }: Props) {
     if (!el) return;
 
     const handler = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
       const target = e.target as HTMLElement | null;
       const aTag = target?.closest('a') as HTMLAnchorElement | null;
       if (!aTag) return;
